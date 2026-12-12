@@ -5,7 +5,6 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
-import android.graphics.RectF;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -19,9 +18,9 @@ import java.time.ZonedDateTime;
  * + 12 tail. Second hand red rgb(235,0,0): 1.4 stick from 16.5 behind the centre to 26 ahead, disc of
  * 10.5 diameter centred 31.2 from the centre. Motion comes from {@link SbbClock}.
  *
- * The clock sits on the flat #111 card every widget shares ({@link Stage#fill}), with no glow round it (Nova; until
- * 3.0 the face was lit from within and bloomed into the song's light). The clock itself keeps SBB's own black, white
- * and red.
+ * Just the clock: the face fills the widget, with nothing behind it, so the home screen shows round it (until 3.3 it
+ * sat on the #111 card every other widget has, and until 3.0 it was lit from within and bloomed into the song's
+ * light). It keeps SBB's own black, white and red.
  */
 final class SbbRenderer {
     private SbbRenderer() {}
@@ -30,30 +29,6 @@ final class SbbRenderer {
 
     private static Bitmap face;
     private static int faceSize;
-    /** The clock on its panel: the card every widget sits on, with the face on it. */
-    private static Bitmap lit;
-    private static String litKey = "";
-    /** The face's size, as a share of the panel. */
-    private static final float FACE = 0.8f;
-
-    private static synchronized Bitmap lit(int n, Scene scene) {
-        String key = n + "|" + scene.tag();
-        if (lit != null && key.equals(litKey)) return lit;
-        Bitmap b = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(b);
-        float corner = n * 0.19f, px = n / 150f; // the panel stands for a widget about 150 dp across
-        RectF box = new RectF(0, 0, n, n);
-        float[] corners = Stage.round(corner);
-        Stage.fill(c, box, corners, scene, px, 0f, null);
-        // the face on the card, plain: Nova has no glow (until 3.0 it was lit from within, blooming into the haze)
-        int f = Math.round(n * FACE);
-        c.drawBitmap(face(f), (n - f) / 2f, (n - f) / 2f, null);
-        c.restore();
-        Stage.rim(c, box, corners, px);
-        lit = b;
-        litKey = key;
-        return b;
-    }
 
     private static synchronized Bitmap face(int n) {
         if (face != null && faceSize == n) return face;
@@ -94,8 +69,8 @@ final class SbbRenderer {
 
         Canvas c = new Canvas(out);
         c.drawColor(0, PorterDuff.Mode.CLEAR);
-        c.drawBitmap(lit(n, Ambience.scene()), 0, 0, null);
-        float s = n * FACE / 112f;
+        c.drawBitmap(face(n), 0, 0, null);
+        float s = n / 112f;
         c.translate(n / 2f, n / 2f);
         c.scale(s, s);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
