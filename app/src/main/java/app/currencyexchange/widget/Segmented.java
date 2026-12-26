@@ -12,18 +12,18 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Nova's switch, after a car's mode selector: cells side by side on the ground (#171717), no line round them, the
- * chosen one lighter (#2C2C2C) with its word in clay at the same weight, the others #8F8F8F. A change fades over: the
+ * Nova's switch, after a car's mode selector: cells side by side on the ground (#1B1A17), no line round them, the
+ * chosen one lighter (#4A463E) with its word in ecru at the same weight, the others #9C958A. A change fades over: the
  * word's colour in 480 ms, the cell's ground in 360 ms; nothing slides, no glint, no glow. 44 dp tall in 12 type.
  * Tap a word or swipe across; a change ticks ({@link Theme#feel}). Square. (Until 25 December 2026, cells stepping
- * from black to grey inside a 1 px #333 line, with a lit frame sliding to the choice and a glint through it.)
+ * from black to grey inside a 1 px #3A3731 line, with a lit frame sliding to the choice and a glint through it.)
  */
 final class Segmented extends LinearLayout {
     interface Listener { void picked(int index); }
 
-    /** Chosen and not chosen, as the tab bar uses them: ink and label. (The switch's own chosen word is clay.) */
-    static final int ON = 0xFFF2F2F2, OFF = 0xFF8F8F8F;
-    private static final int CLAY = 0xFFC18B68, GROUND = 0xFF171717, CHOSEN = 0xFF2C2C2C;
+    /** Chosen and not chosen, as the tab bar uses them: clay and label. (The switch's own chosen word is ecru.) */
+    static final int ON = 0xFFC18B68, OFF = 0xFF9C958A;
+    private static final int WORD = 0xFFE9E0D0, GROUND = 0xFF1B1A17, CHOSEN = 0xFF4A463E;
     /** How long the word's colour and the cell's ground take to change, as on the web (ms). */
     private static final long COLOUR = 480, FILL = 360;
 
@@ -32,6 +32,8 @@ final class Segmented extends LinearLayout {
     private final Glyph[] icons;
     private final Listener listener;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** What the cells sit on: the ground, a step lighter inside a card, where the ground would hardly show. */
+    private int ground = GROUND;
     private final int slop;
     private int selected;
     /** How chosen each cell looks (0 to 1): its ground ({@link #fill}) and its word ({@link #ink}). */
@@ -76,7 +78,7 @@ final class Segmented extends LinearLayout {
             option.setPadding(Math.round(8 * px), 0, Math.round(8 * px), 0);
             if (glyphs != null) {
                 ImageView icon = new ImageView(c);
-                icons[i] = new Glyph(glyphs[i], i == selected ? CLAY : OFF, false, 1.5f);
+                icons[i] = new Glyph(glyphs[i], i == selected ? WORD : OFF, false, 1.5f);
                 icon.setImageDrawable(icons[i]);
                 LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(Math.round(16 * px), Math.round(16 * px));
                 ip.rightMargin = Math.round(7 * px);
@@ -93,7 +95,7 @@ final class Segmented extends LinearLayout {
             t.setTextSize(12f / Theme.FONT_SCALE); // 12, as Nova's switch
             t.setTypeface(Theme.uiMedium(c)); // the chosen word changes colour, not weight
             t.setLetterSpacing(0.1f);
-            t.setTextColor(i == selected ? CLAY : OFF);
+            t.setTextColor(i == selected ? WORD : OFF);
             t.setSingleLine(true);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
             labels[i] = t;
@@ -123,7 +125,7 @@ final class Segmented extends LinearLayout {
 
     /**
      * Picks option {@code index}, the old cell darkening and its word fading back as the new one lightens and its word
-     * turns clay (or at once, without {@code animate}). Tapping the chosen one again does nothing.
+     * turns ecru (or at once, without {@code animate}). Tapping the chosen one again does nothing.
      */
     void select(int index, boolean animate) {
         if (index == selected) return;
@@ -164,10 +166,10 @@ final class Segmented extends LinearLayout {
             new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f);
     private static float ease(float t) { return EASE.getInterpolation(t); }
 
-    /** The words and icons: clay when chosen, #8F8F8F otherwise, blending as they change. */
+    /** The words and icons: ecru when chosen, #9C958A otherwise, blending as they change. */
     private void paintLabels() {
         for (int i = 0; i < labels.length; i++) {
-            int c = Scene.mix(OFF, CLAY, ink[i]);
+            int c = Scene.mix(OFF, WORD, ink[i]);
             labels[i].setTextColor(c);
             if (icons[i] != null) icons[i].setColour(c);
         }
@@ -203,6 +205,15 @@ final class Segmented extends LinearLayout {
         return true;
     }
 
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        ground = GROUND;
+        for (android.view.ViewParent p = getParent(); p instanceof android.view.View; p = p.getParent()) {
+            if (((android.view.View) p).getBackground() instanceof Theme.Card) ground = Theme.RAISED;
+        }
+    }
+
     /** Each cell on the ground, lighter as it is chosen. */
     @Override
     protected void onDraw(Canvas canvas) {
@@ -211,7 +222,7 @@ final class Segmented extends LinearLayout {
         paint.setStyle(Paint.Style.FILL);
         for (int i = 0; i < n; i++) {
             android.view.View option = getChildAt(i);
-            paint.setColor(Scene.mix(GROUND, CHOSEN, fill[i]));
+            paint.setColor(Scene.mix(ground, CHOSEN, fill[i]));
             canvas.drawRect(option.getLeft(), 0, option.getRight(), h, paint);
         }
     }

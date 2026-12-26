@@ -249,7 +249,7 @@ final class TextBmp {
     }
 
     /**
-     * As {@link #ink}, as the app's big figures ({@link Theme.Chrome}): plain ink (#F2F2F2), a touch tighter, as Nova's
+     * As {@link #ink}, as the app's big figures ({@link Theme.Chrome}): plain ink (#E9E0D0), a touch tighter, as Nova's
      * figures (polished silver from 2.23 to 2.62).
      */
     static Bitmap chrome(Typeface tf, float px, String s) {

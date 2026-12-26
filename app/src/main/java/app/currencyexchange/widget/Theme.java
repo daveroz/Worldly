@@ -15,8 +15,8 @@ import android.graphics.drawable.StateListDrawable;
 import android.widget.TextView;
 
 /**
- * Worldly's look: Nova, the driver display (see the Nova_Visuals repository). A black page; flat #111 cards, square,
- * with #262626 hairlines between rows; greys from black to ink (#F2F2F2) and one warm accent, clay (#C18B68), for
+ * Worldly's look: Nova, the driver display (see the Nova_Visuals repository). A black page; flat #12110F cards, square,
+ * with #2A2824 hairlines between rows; greys from black to ink (#E9E0D0) and one warm accent, clay (#C18B68), for
  * what's chosen and what's live; sage (#AAA58C) for "fine". Labels in spaced capitals and everything you read in
  * sentence case; a switch after a car's mode selector ({@link Segmented}) and a black tab bar with a white light that
  * glides along its top line ({@link GlassBar}). No glass, no glow, no gradients, no frames: what can be tapped sits on
@@ -31,27 +31,31 @@ final class Theme {
 
     // the greys, black to ink
     static final int BG = 0xFF000000;        // the page: black, all over
-    static final int SUNK = 0xFF0A0A0A;      // below a card
-    /** A card: flat #111, square, no line round it. */
-    static final int CARD = 0xFF111111;
+    static final int SUNK = 0xFF0B0A09;      // below a card
+    /** A card: flat #12110F, square, no line round it. */
+    static final int CARD = 0xFF12110F;
     /** What can be tapped: a switch's cells, a button, a round button's disc, a tag, a result. */
-    static final int GROUND = 0xFF171717;
-    static final int PRESS = 0xFF181818;     // a card or row while pressed
+    static final int GROUND = 0xFF1B1A17;
+    static final int PRESS = 0xFF1B1A17;     // a card or row while pressed
     /** A box to type in, the chosen tile. */
-    static final int RAISED = 0xFF1C1C1C;
+    static final int RAISED = 0xFF22201D;
     /** A box being typed in. */
-    static final int TYPING = 0xFF242424;
-    /** The chosen cell of a switch, today in the calendar, a button while held. */
-    static final int CHOSEN = 0xFF2C2C2C;
-    static final int DIV = 0xFF262626;       // hairlines between rows
-    static final int EDGE = 0xFF333333;      // the tab bar's line
-    static final int RING = 0xFF4D4D4D;      // the bar at a typed box's foot
+    static final int TYPING = 0xFF2B2925;
+    /** A button while held, a tag on a card. */
+    static final int CHOSEN = 0xFF36332D;
+    /** The chosen cell of a switch and today in the calendar, their word in ecru. */
+    static final int PICKED = 0xFF4A463E;
+    /** Burnt sienna: the main button, the floating pill, play; their words in ecru. Held, darker. */
+    static final int FILL = 0xFF8B5333, FILL_DOWN = 0xFF60402E;
+    static final int DIV = 0xFF2A2824;       // hairlines between rows
+    static final int EDGE = 0xFF3A3731;      // a line round something, where one is needed
+    static final int RING = 0xFF5C574E;      // the bar at a typed box's foot
     // text
-    static final int TEXT = 0xFFF2F2F2;      // ink: titles, values
-    static final int TEXT_SOFT = 0xFFB2B2B2; // soft: details
-    static final int MUTED = 0xFF8F8F8F;     // label: kickers, hints
-    static final int DIM = 0xFF737373;       // tick: the quietest text, axis ticks
-    /** Chosen and not chosen (the tab bar's: ink and label). */
+    static final int TEXT = 0xFFE9E0D0;      // ecru, for words and figures only: titles, values
+    static final int TEXT_SOFT = 0xFFBDB6A9; // soft: details
+    static final int MUTED = 0xFF9C958A;     // label: kickers, hints
+    static final int DIM = 0xFF7F796F;       // tick: the quietest text, axis ticks
+    /** Chosen and not chosen in the tab bar: clay and label. */
     static final int ON = Segmented.ON, OFF = Segmented.OFF;
     /** Ink on lit things (the filled button, a lit tile): black. */
     static final int INK = 0xFF000000;
@@ -63,7 +67,7 @@ final class Theme {
     /** "Fine": sage, always with words. */
     static final int GREEN = SAGE;
     /** A flag's place while it downloads: a step above a card. */
-    static final int SURFACE_HI = 0xFF1A1A1A;
+    static final int SURFACE_HI = 0xFF1B1A17;
     /** The record's deepest black, under its grooves. */
     static final int DEEP = SUNK;
 
@@ -79,12 +83,12 @@ final class Theme {
         return LIGHT.key;
     }
 
-    /** A hairline between rows: #262626. */
+    /** A hairline between rows: #2A2824. */
     static int hairline() {
         return DIV;
     }
 
-    /** A line in the greys (#B2B2B2), {@code strength} strong (0 to 1). */
+    /** A line in the greys (#BDB6A9), {@code strength} strong (0 to 1). */
     static int line(float strength) {
         return Scene.alpha(LIGHT.line, strength);
     }
@@ -208,13 +212,13 @@ final class Theme {
         return g;
     }
 
-    /** A card: flat #111, square, no line round it (the radius is kept for the callers; Nova's corners are square). */
+    /** A card: flat #12110F, square, no line round it (the radius is kept for the callers; Nova's corners are square). */
     static Drawable card(Context c, float radiusDp) {
         return new Card(0, dp(c, 1), CARD);
     }
 
     /**
-     * A card floating over anything (the converter, a picker): #111 as opaque as {@code fill} is, so the numbers read
+     * A card floating over anything (the converter, a picker): #12110F as opaque as {@code fill} is, so the numbers read
      * over any wallpaper; no line round it, as Nova's dialogs (the dim behind it sets it off).
      */
     static Drawable card(Context c, float radiusDp, int fill) {
@@ -226,7 +230,7 @@ final class Theme {
         return new Card(0, dp(c, 1), lifted ? RAISED : CARD);
     }
 
-    /** A ring round something round: 1 dp, #4D4D4D, nothing inside it. */
+    /** A ring round something round: 1 dp, #5C574E, nothing inside it. */
     static Drawable ring(Context c) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
@@ -235,7 +239,7 @@ final class Theme {
         return g;
     }
 
-    /** A round button's face: a disc on the ground (#171717), no ring. */
+    /** A round button's face: a disc on the ground (#1B1A17), no ring. */
     static Drawable disc(Context c) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
@@ -243,7 +247,7 @@ final class Theme {
         return g;
     }
 
-    /** A pill (the floating action): round ends, {@code fill}, and a 1 dp #333 line round it when {@code edged}. */
+    /** A pill (the floating action): round ends, {@code fill}, and a 1 dp #3A3731 line round it when {@code edged}. */
     static GradientDrawable pill(Context c, int fill, boolean edged) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
@@ -261,8 +265,8 @@ final class Theme {
     }
 
     /**
-     * A box to type in: #1C1C1C with a 2 dp #4D4D4D bar along its foot, the sign of a box to type in; while typing,
-     * #242424 with the bar in clay. No frame. Square. A box that is only tapped (a picker) has no bar.
+     * A box to type in: #22201D with a 2 dp #5C574E bar along its foot, the sign of a box to type in; while typing,
+     * #2B2925 with the bar in clay. No frame. Square. A box that is only tapped (a picker) has no bar.
      */
     static Drawable well(Context c, float radiusDp, boolean active) {
         GradientDrawable face = new GradientDrawable(), bar = new GradientDrawable();
@@ -275,9 +279,9 @@ final class Theme {
         return g;
     }
 
-    /** A result (the converter's market and Visa figures): on the ground, no frame, as Nova's {@code .result}. */
+    /** A result (the converter's market and Visa figures): a step above the dialog, no frame, as Nova's {@code .result}. */
     static Drawable result(Context c) {
-        return box(c, GROUND, 0, 0);
+        return box(c, RAISED, 0, 0);
     }
 
     /** A card ({@link #card}): a flat fill in its shape, and a line round it when it has one. */
@@ -325,26 +329,26 @@ final class Theme {
     }
 
     /**
-     * A button with words: a pill, the floating action's shape (its ends half its height round), on the ground or, for
-     * the screen's main action, filled in ink; held, a step lighter. Only the shape is the pill's.
+     * A button with words: a pill, the floating action's shape (its ends half its height round), on the raised ground, which shows on a card, or, for
+     * the screen's main action, filled in burnt sienna (#8B5333) with ecru words; held, a step lighter (sienna, darker). Only the shape is the pill's.
      */
     static Drawable button(Context c, boolean lit, boolean pressed) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(lit ? (pressed ? TEXT_SOFT : TEXT) : (pressed ? CHOSEN : GROUND));
+        g.setColor(lit ? (pressed ? FILL_DOWN : FILL) : (pressed ? CHOSEN : RAISED));
         g.setCornerRadius(dp(c, 22));
         return g;
     }
 
     /**
-     * Something that's on (a switch's cell): filled in ink (#F2F2F2) with black words; pressed, soft (#B2B2B2).
+     * Something that's on: filled in burnt sienna (#8B5333) with ecru words; pressed, #60402E.
      * Square; a button with words is {@link #button}.
      */
     static Drawable lit(Context c, float radiusDp, boolean pressed) {
-        int fill = pressed ? TEXT_SOFT : TEXT;
+        int fill = pressed ? FILL_DOWN : FILL;
         return box(c, fill, fill, 0);
     }
 
-    /** A quiet button's fill: the ground; held, #2C2C2C. */
+    /** A quiet button's fill: the ground; held, #36332D. */
     static int darkFill() {
         return GROUND;
     }
@@ -364,14 +368,14 @@ final class Theme {
         return 0;
     }
 
-    /** A lit button's fill (the Sound widget's play): ink, whatever plays; the song's colour stays in its lights. */
+    /** A lit button's fill (the Sound widget's play): burnt sienna, whatever plays; the song's colour stays in its lights. */
     static int litFill(Scene s) {
-        return TEXT;
+        return FILL;
     }
 
-    /** A lit button's line: its own ink, so it reads as one solid disc. */
+    /** A lit button's line: its own colour, so it reads as one solid disc. */
     static int litEdge(Scene s) {
-        return TEXT;
+        return FILL;
     }
 
     /** Text or a symbol on something solid in {@code colour}: black on a light one, ink on a dark one. */
@@ -415,16 +419,16 @@ final class Theme {
                 android.graphics.Shader.TileMode.CLAMP);
     }
 
-    /** Something that's off (a switch's cell): on the ground (#171717), no line; held, #2C2C2C. Square; a button with words is {@link #button}. */
+    /** Something that's off (a switch's cell): on the ground (#1B1A17), no line; held, #36332D. Square; a button with words is {@link #button}. */
     static Drawable dark(Context c, float radiusDp, boolean pressed) {
         return box(c, pressed ? CHOSEN : GROUND, 0, 0);
     }
 
-    /** A round button for an icon alone (44, the converter's swap): a disc on the ground, no ring; held, #2C2C2C. */
+    /** A round button for an icon alone (44, the converter's swap): a disc on the raised ground, which shows on a card, no ring; held, #36332D. */
     static Drawable iconButton(Context c, boolean pressed) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
-        g.setColor(pressed ? CHOSEN : GROUND);
+        g.setColor(pressed ? CHOSEN : RAISED);
         return g;
     }
 

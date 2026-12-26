@@ -260,7 +260,7 @@ public class ConverterActivity extends Activity {
     }
 
     /**
-     * The card floats over the home screen: Nova's dialog, #111 nearly opaque so the numbers read over any wallpaper,
+     * The card floats over the home screen: Nova's dialog, #12110F nearly opaque so the numbers read over any wallpaper,
      * square, no line round it.
      */
     private Drawable room() {
