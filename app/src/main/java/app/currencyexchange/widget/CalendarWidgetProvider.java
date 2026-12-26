@@ -175,7 +175,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
 
         // week row, Sunday first; today sits on a solid tile in the song's colour, covering its day name and number
         LocalDate sunday = today.minusDays(today.getDayOfWeek().getValue() % 7);
-        int onTile = Theme.CLAY; // today is chosen, as in Nova's switch: a lighter ground, its words in clay (3.4)
+        int onTile = Theme.TEXT; // today is chosen, as in Nova's switch: a lighter ground, its words in ecru
         for (int i = 0; i < 7; i++) {
             LocalDate d = sunday.plusDays(i);
             boolean isToday = d.equals(today);
@@ -266,7 +266,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         return rv;
     }
 
-    /** The "+": a round button as Nova's, black in a 1 dp #4D4D4D ring, its "+" in ink. */
+    /** The "+": a round button as Nova's, black in a 1 dp #5C574E ring, its "+" in ink. */
     private static android.graphics.Bitmap addButton(Scene scene) {
         float px = 3f;
         int s = Math.round(44 * px);

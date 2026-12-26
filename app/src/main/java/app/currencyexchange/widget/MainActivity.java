@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
         bottomFade.setVisibility(View.GONE);
         room.addView(bottomFade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150), Gravity.BOTTOM));
 
-        // ---- the tab bar: black, a #333 line along its top with a light that glides to the chosen tab ----
+        // ---- the tab bar: black, a #3A3731 line along its top with a light that glides to the chosen tab ----
         dock = new GlassBar(this, behind, 0, true);
         dock.setOrientation(LinearLayout.HORIZONTAL);
         dock.setGravity(Gravity.CENTER_VERTICAL);
@@ -163,13 +163,13 @@ public class MainActivity extends Activity {
         pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setPadding(dp(22), 0, dp(18), 0);
         pill.setMinimumHeight(dp(44));
-        pill.setBackground(Theme.pressable(Theme.pill(this, Theme.TEXT, false), Theme.pill(this, Theme.TEXT_SOFT, false)));
-        pillWord = plain("Refresh", 12, Theme.uiBold(this), Theme.INK);
+        pill.setBackground(Theme.pressable(Theme.pill(this, Theme.FILL, false), Theme.pill(this, Theme.FILL_DOWN, false)));
+        pillWord = plain("Refresh", 12, Theme.uiBold(this), Theme.TEXT);
         pillWord.setAllCaps(true); // a button: Bold capitals, spaced +0.1em, as Nova's
         pillWord.setLetterSpacing(0.1f);
         pill.addView(pillWord);
         ImageView pillIcon = new ImageView(this);
-        pillIcon.setImageDrawable(new Glyph(Glyph.REFRESH, Theme.INK, false, 2f));
+        pillIcon.setImageDrawable(new Glyph(Glyph.REFRESH, Theme.TEXT, false, 2f));
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(18), dp(18));
         ip.leftMargin = dp(10);
         pill.addView(pillIcon, ip);
@@ -984,7 +984,7 @@ public class MainActivity extends Activity {
         d.setContentView(root);
         if (d.getWindow() != null) {
             d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
-            d.getWindow().setDimAmount(0.72f); // Nova's dialog: a #111 square on black dimmed to 72%, no line
+            d.getWindow().setDimAmount(0.72f); // Nova's dialog: a #12110F square on black dimmed to 72%, no line
             d.getWindow().setLayout(Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f), ViewGroup.LayoutParams.WRAP_CONTENT);
             d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
@@ -1097,7 +1097,7 @@ public class MainActivity extends Activity {
         col.addView(t);
     }
 
-    /** A tile: a flat #111 card, square; {@code lifted}, the chosen one, a step lighter. Pressed, #181818. */
+    /** A tile: a flat #12110F card, square; {@code lifted}, the chosen one, a step lighter. Pressed, #1B1A17. */
     private LinearLayout tile(boolean lifted) {
         LinearLayout t = vbox();
         t.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1138,7 +1138,7 @@ public class MainActivity extends Activity {
         return c;
     }
 
-    /** A box to type in: #1C1C1C with a 2 dp bar along its foot that turns clay while typing; no frame. */
+    /** A box to type in: #22201D with a 2 dp bar along its foot that turns clay while typing; no frame. */
     private EditText input(String value, int inputType, boolean mono, String hint) {
         final EditText e = new Theme.FringeEdit(this);
         e.setInputType(inputType);

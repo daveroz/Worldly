@@ -144,7 +144,7 @@ final class CurrencyView {
     }
 
     /**
-     * The mood as a picture (3.0, Nova; until then the app's robot eyes, glad or sad): an arrow in a 1 dp #4D4D4D ring
+     * The mood as a picture (3.0, Nova; until then the app's robot eyes, glad or sad): an arrow in a 1 dp #5C574E ring
      * as big as the row's flags (28 dp across, in its 38 dp place), pointing the way the rate went since the last day
      * kept ({@link #mood(JSONObject, String, double)}): down in sage when it fell (good for whoever converts), a level
      * line in sage when it held, up in clay when it rose. Square ends, as Nova's lines.
@@ -283,12 +283,12 @@ final class CurrencyView {
         Bitmap out = Bitmap.createBitmap(130, 64, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(out);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(0xFF262626); // a square chip, as Nova's marks (rounded and lighter until 3.0)
+        p.setColor(0xFF2A2824); // a square chip, as Nova's marks (rounded and lighter until 3.0)
         c.drawRect(new RectF(0, 0, 130, 64), p);
         android.graphics.drawable.Drawable mark = ctx.getDrawable(R.drawable.visa_mark);
         if (mark != null) {
             mark = mark.mutate();
-            mark.setTint(0xFFF2F2F4);
+            mark.setTint(Theme.TEXT);
             int mw = 92, mh = Math.round(mw * 8.2f / 24f); // the mark's own proportions
             int x = (130 - mw) / 2, y = (64 - mh) / 2;
             mark.setBounds(x, y, x + mw, y + mh);

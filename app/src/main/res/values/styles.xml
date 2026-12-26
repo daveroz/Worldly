@@ -7,7 +7,7 @@
         <item name="android:windowBackground">#000000</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:textColorHint">#737373</item>
+        <item name="android:textColorHint">#7F796F</item>
     </style>
 
     <!-- Converter: a floating card over the home screen, dimmed behind; a tap outside closes it -->
@@ -19,6 +19,6 @@
         <item name="android:windowCloseOnTouchOutside">true</item>
         <item name="android:colorAccent">#C18B68</item>
         <item name="android:colorControlActivated">#C18B68</item>
-        <item name="android:textColorHint">#737373</item>
+        <item name="android:textColorHint">#7F796F</item>
     </style>
 </resources>

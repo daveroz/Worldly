@@ -19,7 +19,7 @@ import java.time.ZonedDateTime;
  * 10.5 diameter centred 31.2 from the centre. Motion comes from {@link SbbClock}.
  *
  * Just the clock: the face fills the widget, with nothing behind it, so the home screen shows round it (until 3.3 it
- * sat on the #111 card every other widget has, and until 3.0 it was lit from within and bloomed into the song's
+ * sat on the #12110F card every other widget has, and until 3.0 it was lit from within and bloomed into the song's
  * light). It keeps SBB's own black, white and red.
  */
 final class SbbRenderer {
