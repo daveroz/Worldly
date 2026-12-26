@@ -175,7 +175,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
 
         // week row, Sunday first; today sits on a solid tile in the song's colour, covering its day name and number
         LocalDate sunday = today.minusDays(today.getDayOfWeek().getValue() % 7);
-        int onTile = Theme.TEXT; // today's tile is grey glass (2.26): its words white
+        int onTile = Theme.CLAY; // today is chosen, as in Nova's switch: a lighter ground, its words in clay (3.4)
         for (int i = 0; i < 7; i++) {
             LocalDate d = sunday.plusDays(i);
             boolean isToday = d.equals(today);
@@ -273,7 +273,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(s, s, android.graphics.Bitmap.Config.ARGB_8888);
         android.graphics.Canvas c = new android.graphics.Canvas(b);
         // the disc fills its box, so its edges line up with the day number's top, the week row's and the card's right edge
-        Theme.glassCircle(c, s / 2f, s / 2f, s / 2f, px, Theme.BG, Theme.RING, Theme.DARK_RIM);
+        Theme.glassCircle(c, s / 2f, s / 2f, s / 2f, px, Theme.GROUND, 0, Theme.DARK_RIM); // a disc on the ground
         Glyph plus = new Glyph(Glyph.PLUS, Theme.TEXT, false, 1.5f);
         int half = Math.round(10 * px);
         plus.setBounds(s / 2 - half, s / 2 - half, s / 2 + half, s / 2 + half);

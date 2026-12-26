@@ -44,10 +44,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The app (2.20): four tabs, after the references. A frosted glass tab bar across the bottom (the pages blur through
- * it), each tab an icon over its name, the open one white and filled; a floating "Refresh" pill just above it. Each page
- * opens as the car app's screen does: the crystal globe in a glass ring with the page's name. Choices are segmented
- * controls ({@link Segmented}). Cities and currencies are picked from lists. (2.20 had a Home tab too; it went in 2.22.)
+ * The app: four tabs, each an icon over its name along a black tab bar, the open one in ink at the same weight; a
+ * floating "Refresh" pill just above it. Each page opens with a kicker over its name; sections are medium capitals,
+ * 32 dp over and 12 under, their blocks 16 apart. Choices are Nova's switch ({@link Segmented}); a button with words is
+ * a pill; cities and currencies are picked from lists. (Nova as of 26 December 2026: until 3.4 lines and the lit frame.)
  */
 public class MainActivity extends Activity {
     private static final int CLOCKS = 0, RATES = 1, WIDGETS = 2, STATUS = 3;
@@ -161,7 +161,8 @@ public class MainActivity extends Activity {
         // ---- the floating pill: refresh everything ----
         pill = hbox();
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(22), dp(12), dp(18), dp(12));
+        pill.setPadding(dp(22), 0, dp(18), 0);
+        pill.setMinimumHeight(dp(44));
         pill.setBackground(Theme.pressable(Theme.pill(this, Theme.TEXT, false), Theme.pill(this, Theme.TEXT_SOFT, false)));
         pillWord = plain("Refresh", 12, Theme.uiBold(this), Theme.INK);
         pillWord.setAllCaps(true); // a button: Bold capitals, spaced +0.1em, as Nova's
@@ -290,7 +291,7 @@ public class MainActivity extends Activity {
             pages[i].setVisibility(on ? View.VISIBLE : View.GONE);
             tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, on ? 2f : 1.5f));
             tabWord[i].setTextColor(on ? Theme.ON : Theme.OFF);
-            tabWord[i].setTypeface(on ? Theme.uiBold(this) : Theme.uiMedium(this));
+            tabWord[i].setTypeface(Theme.uiMedium(this)); // the open tab changes colour, not weight
         }
         if (same) {
             pages[t].smoothScrollTo(0, 0); // the open tab tapped again: back to its top
@@ -343,7 +344,7 @@ public class MainActivity extends Activity {
             fillClockTiles();
             refreshNow("Updating…");
         });
-        col.addView(count, matchWrap(0));
+        add(col, count);
         hint(col, "Up to four clocks sit in one row; six or eight in two even rows, so every clock keeps its shape.");
 
         section(col, "Sky motion");
@@ -352,7 +353,7 @@ public class MainActivity extends Activity {
                     Store.setAnimateSkies(this, i == 0);
                     redrawWidgets(WidgetProvider::updateAll);
                 });
-        col.addView(skies, matchWrap(0));
+        add(col, skies);
         hint(col, "Animated: the stars twinkle, the clouds drift, the trees sway with the wind and now and then a plane "
                 + "crosses far away, while the screen is on. It needs the same small notification as the Sound widget and "
                 + "uses a little more battery; with Screen use allowed (Access) it uses none while another app is in "
@@ -370,7 +371,7 @@ public class MainActivity extends Activity {
             fillRates();
             refreshNow("Updating rates…");
         });
-        col.addView(count, matchWrap(0));
+        add(col, count);
         section(col, "Convert to");
         toList = listCard(col);
         section(col, "Visa fee");
@@ -378,8 +379,8 @@ public class MainActivity extends Activity {
         LinearLayout row = listRow(feeCard, true);
         LinearLayout words = vbox();
         words.addView(text("Your bank's fee", 16, Theme.uiMedium(this), Theme.TEXT));
-        TextView d = text("Added to Visa's rate, as on your statement", 12.5f, Theme.uiMedium(this), Theme.MUTED);
-        d.setPadding(0, dp(2), 0, 0);
+        TextView d = text("Added to Visa's rate, as on your statement", 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        d.setPadding(0, dp(4), 0, 0);
         words.addView(d);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         fee = input(Store.feeText(this), InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, true, "0");
@@ -451,10 +452,10 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             name = "";
         }
-        TextView n = text(name, 12.5f, Theme.uiMedium(this), Theme.MUTED);
+        TextView n = text(name, 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        n.setPadding(0, dp(2), 0, 0);
+        n.setPadding(0, dp(4), 0, 0);
         words.addView(n);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (!value.isEmpty()) {
@@ -500,10 +501,10 @@ public class MainActivity extends Activity {
             top.addView(plus, new LinearLayout.LayoutParams(dp(20), dp(20)));
             t.addView(top, matchWrap(0));
             t.addView(new View(this), new LinearLayout.LayoutParams(1, dp(12), 1f)); // a short gap; a taller neighbour's room goes here
-            TextView name = text((String) all[i][0], 16, Theme.uiBold(this), Theme.TEXT);
+            TextView name = text((String) all[i][0], 16, Theme.uiMedium(this), Theme.TEXT);
             t.addView(name);
-            TextView d = text((String) all[i][1], 12.5f, Theme.uiMedium(this), Theme.MUTED);
-            d.setPadding(0, dp(3), 0, 0);
+            TextView d = text((String) all[i][1], 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
+            d.setPadding(0, dp(4), 0, 0);
             t.addView(d);
             t.setClickable(true);
             t.setOnClickListener(v -> {
@@ -524,7 +525,7 @@ public class MainActivity extends Activity {
                     Store.sp(this).edit().putString("sbbMode", MODES[i]).apply();
                     redrawWidgets(SbbWidgetProvider::updateAll);
                 });
-        col.addView(modes, matchWrap(0));
+        add(col, modes);
         hint(col, "Smooth: the second hand runs a lap in 58.5 s and the minute hand swings like the real clock. Second: one "
                 + "picture a second. Minute: a still picture each minute, with no notification. The clock always shows the "
                 + "time where you are.");
@@ -710,7 +711,7 @@ public class MainActivity extends Activity {
                 v -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_ALL));
     }
 
-    /** An access line: its icon, name and what it's for; on the right a check when it's allowed, or an Allow pill. */
+    /** An access line: its icon, name and what it's for; on the right a check when it's allowed, or an Allow pill on the ground. */
     private void accessRow(boolean first, int glyph, String name, String detail, boolean ok, View.OnClickListener allow) {
         LinearLayout row = listRow(accessList, first);
         ImageView g = new ImageView(this);
@@ -720,7 +721,7 @@ public class MainActivity extends Activity {
         row.addView(g, gp);
         LinearLayout words = vbox();
         words.addView(text(name, 16, Theme.uiMedium(this), Theme.TEXT));
-        TextView d = text(detail, 12.5f, Theme.uiMedium(this), Theme.MUTED);
+        TextView d = text(detail, 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(2), 0, 0);
         words.addView(d);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -736,7 +737,7 @@ public class MainActivity extends Activity {
             b.setGravity(Gravity.CENTER);
             b.setMinHeight(dp(44));
             b.setPadding(dp(16), 0, dp(16), 0);
-            b.setBackground(Theme.pressable(Theme.dark(this, 0, false), Theme.dark(this, 0, true)));
+            b.setBackground(Theme.pressable(Theme.button(this, false, false), Theme.button(this, false, true)));
             b.setClickable(true);
             b.setOnClickListener(v -> {
                 Theme.feel(v, Theme.TAP);
@@ -830,7 +831,7 @@ public class MainActivity extends Activity {
             cityName[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(cityName[i]);
             t.addView(new View(this), new LinearLayout.LayoutParams(1, dp(8), 1f)); // a short gap; a taller neighbour's room goes here
-            cityWhen[i] = text("", 12.5f, Theme.uiMedium(this), Theme.MUTED);
+            cityWhen[i] = text("", 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
             t.addView(cityWhen[i]);
             cityTime[i] = chrome("", 38);
             t.addView(cityTime[i]);
@@ -955,7 +956,7 @@ public class MainActivity extends Activity {
                 r.setPadding(dp(10), dp(10), dp(10), dp(10));
                 Item it = shown.get(i);
                 r.addView(text(it.title, 16, Theme.uiMedium(MainActivity.this), Theme.TEXT));
-                if (!it.sub.isEmpty()) r.addView(text(it.sub, 12.5f, Theme.uiMedium(MainActivity.this), Theme.MUTED));
+                if (!it.sub.isEmpty()) r.addView(text(it.sub, 13, Theme.uiMedium(MainActivity.this), Theme.TEXT_SOFT));
                 return r;
             }
         };
@@ -983,6 +984,7 @@ public class MainActivity extends Activity {
         d.setContentView(root);
         if (d.getWindow() != null) {
             d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+            d.getWindow().setDimAmount(0.72f); // Nova's dialog: a #111 square on black dimmed to 72%, no line
             d.getWindow().setLayout(Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f), ViewGroup.LayoutParams.WRAP_CONTENT);
             d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
@@ -1030,14 +1032,14 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    /** Big figures: ink, Bold, tabular, a touch tighter (−0.02em), as Nova's ({@link Theme.Chrome}). */
+    /** Figures: ink, the medium cut, tabular, a touch tighter (−0.01em), as Nova's ({@link Theme.Chrome}). */
     private TextView chrome(String s, float sp) {
         TextView t = new Theme.Chrome(this);
         t.setText(s);
         t.setTextSize(sp);
-        t.setTypeface(Theme.uiBold(this));
+        t.setTypeface(Theme.uiMedium(this));
         t.setTextColor(Theme.TEXT);
-        t.setLetterSpacing(-0.02f);
+        t.setLetterSpacing(-0.01f);
         t.setIncludeFontPadding(false);
         return t;
     }
@@ -1060,27 +1062,42 @@ public class MainActivity extends Activity {
         name.setPadding(0, dp(10), 0, 0);
         words.addView(name);
         LinearLayout.LayoutParams lp = matchWrap(0);
-        lp.bottomMargin = dp(14);
+        lp.bottomMargin = dp(20);
+        words.setTag(HEAD);
         col.addView(words, lp);
     }
 
-    /** A heading over a group: 13, Bold capitals, soft, spaced +0.1em, as Nova's sections. */
+    /** What marks a page's head, so a section right under it doesn't add its own room above. */
+    private static final Object HEAD = new Object();
+
+    /**
+     * A heading over a group: 13, medium capitals (only a page's title is Bold), soft, spaced +0.1em, as Nova's
+     * sections: 32 dp above it (none right under the page's head, which has its own 20) and 12 under it.
+     */
     private void section(LinearLayout col, String s) {
-        TextView t = text(s.toUpperCase(Locale.getDefault()), 13 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT_SOFT);
+        TextView t = text(s.toUpperCase(Locale.getDefault()), 13 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         t.setLetterSpacing(0.1f);
-        t.setPadding(0, dp(28), 0, dp(12));
+        int n = col.getChildCount();
+        boolean underHead = n > 0 && col.getChildAt(n - 1).getTag() == HEAD;
+        t.setPadding(0, underHead ? 0 : dp(32), 0, dp(12));
         col.addView(t);
     }
 
-    /** A note under a group, small and dim. */
+    /** A switch in a group: full width; its words close up where they don't fit their cells. */
+    private void add(LinearLayout col, Segmented s) {
+        col.addView(s, matchWrap(0));
+        s.post(s::fit);
+    }
+
+    /** A note under a group: 13, the label grey, 12 dp under what it explains, as Nova's hint. */
     private void hint(LinearLayout col, String s) {
-        TextView t = text(s, 12.5f, Theme.uiMedium(this), Theme.MUTED);
-        t.setPadding(0, dp(10), 0, 0);
+        TextView t = text(s, 13, Theme.uiMedium(this), Theme.MUTED);
+        t.setPadding(0, dp(12), 0, 0);
         t.setLineSpacing(dp(2), 1f);
         col.addView(t);
     }
 
-    /** A tile: a flat #111 card, square; {@code lifted}, the chosen one, in Nova's lit frame. Pressed, #181818. */
+    /** A tile: a flat #111 card, square; {@code lifted}, the chosen one, a step lighter. Pressed, #181818. */
     private LinearLayout tile(boolean lifted) {
         LinearLayout t = vbox();
         t.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1121,7 +1138,7 @@ public class MainActivity extends Activity {
         return c;
     }
 
-    /** A well: sunk #0A0A0A, square, a #333 line that turns clay while typing. */
+    /** A box to type in: #1C1C1C with a 2 dp bar along its foot that turns clay while typing; no frame. */
     private EditText input(String value, int inputType, boolean mono, String hint) {
         final EditText e = new Theme.FringeEdit(this);
         e.setInputType(inputType);
@@ -1153,7 +1170,7 @@ public class MainActivity extends Activity {
         row.addView(dot, lp);
         LinearLayout txt = vbox();
         txt.addView(text(name, 16, Theme.uiMedium(this), Theme.TEXT));
-        TextView d = text(detail, 12.5f, Theme.uiMedium(this), Theme.MUTED);
+        TextView d = text(detail, 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(2), 0, 0);
         txt.addView(d);
         row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

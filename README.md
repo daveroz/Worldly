@@ -109,9 +109,12 @@ stays at Friday's close.
 ## Visual language: Nova, the driver display (since 3.0)
 Worldly, LotoLab, Fuji Remote, SAB Monitor, the trip planner and Deco share one design system, Nova (the
 Nova_Visuals repository): a car's driver display, not any carmaker's.
-- **Black, flat #111 cards, square.** No glass, no glow, no gradients, no colour fringe: things read by 1 px lines.
-  Hairlines between rows are #262626, a button's or a well's line #333, a readout's frame or a round button's ring
-  #4D4D4D. On the widgets too (`Stage`): every widget but the SBB clock (just the clock, since 3.3) is a flat #111 card with square corners (the launcher rounds
+- **Black, flat #111 cards, square, and no frames** (since 3.4, Nova as of 26 December 2026). No glass, no glow, no
+  gradients, no colour fringe. What can be tapped sits on a lighter ground (#171717: a switch's cells, a button, the
+  converter's results), what's chosen on a lighter one still (#2C2C2C) with its word in clay at the same weight, and a
+  box to type in is #1C1C1C with a 2 dp bar along its foot that turns clay while typing. Hairlines between rows are
+  #262626. The switch fades its choice over (the word in 480 ms, the ground in 360) and closes up words that don't
+  fit; until 3.4 it was a 1 px #333 line with a lit frame sliding to the choice and a glint. On the widgets too (`Stage`): every widget but the SBB clock (just the clock, since 3.3) is a flat #111 card with square corners (the launcher rounds
   them where it must), and the world clocks' skies are separated by black.
 - **Greys and one warm accent.** Text runs from ink (#F2F2F2: titles, values) through soft (#B2B2B2), label grey
   (#8F8F8F) and the quietest tick grey (#737373). Clay (#C18B68) marks what's chosen, live or needs a look; sage
@@ -119,17 +122,21 @@ Nova_Visuals repository): a car's driver display, not any carmaker's.
 - **The song's light stays on the music.** The Sound widget's lights and the record keep the playing song's colour
   (`Ambience`, `Scene`; clay when nothing plays), and the Sound, Music and Calendar widgets' few lit words follow it.
   The app's screens are always in clay (until 3.0 they were redrawn in the song's colour).
-- **Buttons**: the main action filled in ink with black words; quiet ones black with a #333 line; round ones (the
-  Music widget's play, pause and skips, the Calendar's "+", the converter's swap) in a 1 px ring, play filled in ink.
-- **Figures** are Futura 100 Bold, tabular, a touch tighter (−0.02em), in ink: the clock tiles' times, the converter's
-  results, the Calendar's day. Labels are small capitals spaced +0.08em; section headings 13, Bold, spaced +0.1em.
+- **Buttons**: a button with words is a pill (Refresh filled in ink, Allow on the ground); a button for an icon is a
+  disc on the ground with no ring (the Music widget's skips, the Calendar's "+", the converter's swap), play filled in
+  ink. In the Calendar, today is the chosen cell: the lighter ground, its day in clay.
+- **Figures** are Futura 100's medium cut, tabular, a touch tighter (−0.01em), in ink: the clock tiles' times, the
+  converter's amount and results; a widget's one figure (the Calendar's day) is Bold. The converter's amount box holds
+  the figure alone, the currency typed in labelled above it. Labels are small capitals spaced +0.08em; section headings
+  13, medium (only a page's title is Bold), spaced +0.1em, 32 dp above and 12 under; row details 13 in soft; notes 13.
+- **Dialogs** (the pickers, the converter) are #111 squares with no line, over black dimmed to 72%.
 - **The Rates widget's mood** is an arrow in a 1 px ring: down in sage when the rate fell since the last day kept, a
   level line when it held, up in clay when it rose (until 3.0 the robot's eyes, glad or sad).
 - **Motion**: Nova's ease (quick out of the gate, landing softly), and nothing longer than 1.2 s from the touch. The
   widgets' own motion (the SBB clock's hands, the skies, the Sound widget's lights) is what they show, not decoration.
 
-The type is Futura 100 (`assets/fonts`): Text Medium, the cut made for small sizes, for text and numbers, and Bold
-for titles, labels and figures. It replaced Carbon+ in 1.85; every size was tuned for Carbon+, so text is drawn at
+The type is Futura 100 (`assets/fonts`): Text Medium, the cut made for small sizes, for text, labels and figures,
+and Bold for a page's title, a button's words and a widget's one figure. It replaced Carbon+ in 1.85; every size was tuned for Carbon+, so text is drawn at
 Carbon+'s capital height (`Theme.FONT_SCALE`, and `TextBmp` lays text out by its capitals). Colours, cards, wells,
 buttons and haptics live in `Theme.java`; the settings screen, the converter and the widgets all read from there.
 

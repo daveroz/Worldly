@@ -121,19 +121,25 @@ public class ConverterActivity extends Activity {
                 refreshPair();
             });
             card.addView(chips, matchWrap(18));
+            chips.post(chips::fit);
         }
 
-        // amount: flag + code of the currency typed in, then the number, in a well whose line is clay while typing
+        // amount: what's typed in is labelled above its box (the flag and the code, as Nova's field label), and the
+        // box holds the figure alone, a bar along its foot that turns clay while typing
+        LinearLayout inLabel = hbox();
+        inLabel.setGravity(Gravity.CENTER_VERTICAL);
+        inLabel.setPadding(dp(2), 0, 0, dp(8));
+        inFlag = new ImageView(this);
+        inLabel.addView(inFlag, new LinearLayout.LayoutParams(dp(20), dp(20)));
+        inCode = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
+        inCode.setLetterSpacing(0.08f);
+        inCode.setPadding(dp(8), 0, 0, 0);
+        inLabel.addView(inCode);
+        card.addView(inLabel, matchWrap(16));
         amountBox = hbox();
         amountBox.setGravity(Gravity.CENTER_VERTICAL);
         amountBox.setPadding(dp(16), dp(10), dp(16), dp(10));
-        amountBox.setBackground(Theme.well(this, 0, true));
-        inFlag = new ImageView(this);
-        amountBox.addView(inFlag, new LinearLayout.LayoutParams(dp(30), dp(30)));
-        inCode = text("", 15, Theme.uiBold(this), Theme.TEXT_SOFT);
-        inCode.setLetterSpacing(0.08f);
-        inCode.setPadding(dp(10), 0, dp(8), 0);
-        amountBox.addView(inCode);
+        amountBox.setBackground(Theme.well(this, 0, false));
         amount = new Theme.FringeEdit(this);
         amount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         // "," must pass: the key listener also filters the text, and the thousands' commas are put in by the watcher
@@ -143,9 +149,10 @@ public class ConverterActivity extends Activity {
         amount.setSingleLine(true);
         amount.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         amount.setTextSize(30);
-        amount.setTypeface(Theme.uiBold(this)); // a figure: Bold, tabular, a touch tighter
+        amount.setTypeface(Theme.uiMedium(this)); // a figure: the medium cut, tabular, a touch tighter
         amount.setFontFeatureSettings("tnum");
-        amount.setLetterSpacing(-0.02f);
+        amount.setLetterSpacing(-0.01f);
+        amount.setOnFocusChangeListener((v, focused) -> amountBox.setBackground(Theme.well(this, 0, focused)));
         amount.setTextColor(Theme.TEXT);
         amount.setHint("0");
         amount.setHintTextColor(Theme.DIM);
@@ -202,9 +209,9 @@ public class ConverterActivity extends Activity {
             return false;
         });
         amountBox.addView(amount, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        card.addView(amountBox, matchWrap(14));
+        card.addView(amountBox, matchWrap(0));
 
-        // swap direction: a round button in a 1 dp #4D4D4D ring, its arrows in ink
+        // swap direction: a round button, a disc on the ground, its arrows in ink
         FrameLayout swap = new FrameLayout(this);
         swap.setBackground(Theme.pressable(Theme.iconButton(this, false), Theme.iconButton(this, true)));
         ImageView arrows = new ImageView(this);
@@ -217,20 +224,20 @@ public class ConverterActivity extends Activity {
             reverse = !reverse;
             refreshPair();
         });
-        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(dp(40), dp(40));
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(dp(44), dp(44));
         sl.gravity = Gravity.CENTER_HORIZONTAL;
-        sl.topMargin = dp(10);
-        sl.bottomMargin = dp(10);
+        sl.topMargin = dp(12);
+        sl.bottomMargin = dp(12);
         card.addView(swap, sl);
 
-        // results: market and Visa, readouts in a 1 dp #4D4D4D frame as on the display, a hairline between them
+        // results: market and Visa on the ground, as Nova's results, no frame; a hairline between them
         LinearLayout res = vbox();
-        res.setBackground(Theme.box(this, 0, Theme.RING, 0));
+        res.setBackground(Theme.result(this));
         res.setPadding(dp(16), 0, dp(16), 0);
         TextView mktLbl = text("MARKET", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
         mktLbl.setLetterSpacing(0.08f);
         mktVal = chrome(26);
-        mktCode = text("", 13, Theme.uiBold(this), Theme.MUTED);
+        mktCode = text("", 13, Theme.uiMedium(this), Theme.MUTED);
         res.addView(resultRow(mktLbl, mktVal, mktCode));
         View div = new View(this);
         div.setBackgroundColor(Theme.hairline());
@@ -241,7 +248,7 @@ public class ConverterActivity extends Activity {
         visa.setScaleType(ImageView.ScaleType.FIT_START);
         visa.setLayoutParams(new LinearLayout.LayoutParams(dp(36), dp(20)));
         visaVal = chrome(26);
-        visaCode = text("", 13, Theme.uiBold(this), Theme.MUTED);
+        visaCode = text("", 13, Theme.uiMedium(this), Theme.MUTED);
         res.addView(resultRow(visa, visaVal, visaCode));
         card.addView(res, matchWrap(0));
 
@@ -254,7 +261,7 @@ public class ConverterActivity extends Activity {
 
     /**
      * The card floats over the home screen: Nova's dialog, #111 nearly opaque so the numbers read over any wallpaper,
-     * square, a 1 dp #333 line round it.
+     * square, no line round it.
      */
     private Drawable room() {
         return Theme.card(this, 0, 0xF7000000);
@@ -275,7 +282,7 @@ public class ConverterActivity extends Activity {
         return r;
     }
 
-    /** Big figures: ink, Bold, tabular, a touch tighter, as the app's ({@link Theme.Chrome}). */
+    /** Figures: ink, the medium cut, tabular, a touch tighter, as the app's ({@link Theme.Chrome}). */
     private TextView chrome(float sp) {
         TextView t = new Theme.Chrome(this);
         t.setTextSize(sp);
