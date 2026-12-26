@@ -34,6 +34,8 @@ final class Segmented extends LinearLayout {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** What the cells sit on: the ground, a step lighter inside a card, where the ground would hardly show. */
     private int ground = GROUND;
+    /** The chosen cell: warm grey, or burnt sienna in a strip ({@link #strip}). */
+    private int chosen = CHOSEN;
     private final int slop;
     private int selected;
     /** How chosen each cell looks (0 to 1): its ground ({@link #fill}) and its word ({@link #ink}). */
@@ -106,6 +108,12 @@ final class Segmented extends LinearLayout {
         }
     }
 
+    /** A strip, which picks what the page shows rather than a setting: its chosen cell in burnt sienna, as Nova's strips. */
+    Segmented strip() {
+        chosen = Theme.FILL;
+        return this;
+    }
+
     /**
      * Words that don't fit their cells close their letters up (0.03 em, 2 dp each side), as {@code .seg.tight} does on
      * the web. Call once laid out.
@@ -139,7 +147,7 @@ final class Segmented extends LinearLayout {
             change.setDuration(COLOUR);
             change.setInterpolator(new android.view.animation.LinearInterpolator()); // each part eases itself below
             change.addUpdateListener(a -> {
-                float ms = a.getCurrentPlayTime();
+                float ms = a.getAnimatedFraction() * COLOUR; // not the play time, which stays 0 with the phone's animations off
                 // the CSS "ease" curve, over each part's own time
                 float f = ease(Math.min(1f, ms / FILL)), k = ease(Math.min(1f, ms / (float) COLOUR));
                 for (int i = 0; i < fill.length; i++) {
@@ -222,7 +230,7 @@ final class Segmented extends LinearLayout {
         paint.setStyle(Paint.Style.FILL);
         for (int i = 0; i < n; i++) {
             android.view.View option = getChildAt(i);
-            paint.setColor(Scene.mix(ground, CHOSEN, fill[i]));
+            paint.setColor(Scene.mix(ground, chosen, fill[i]));
             canvas.drawRect(option.getLeft(), 0, option.getRight(), h, paint);
         }
     }

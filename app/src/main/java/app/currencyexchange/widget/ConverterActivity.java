@@ -32,8 +32,8 @@ import java.util.Locale;
  * shows the market and Visa values, from the same cached rates as the widget, then from the live market rate it
  * fetches as it opens. The swap button converts the other
  * way (from the target currency), the chips switch between the configured currencies. Taps outside close it.
- * Since 2.23 it's drawn as the app is: its head with the crystal globe, the currencies as a segmented control, the
- * swap as an icon disc, the results as lines of a list card with their figures in polished silver.
+ * It's drawn as the app is: its head on the sand light with the rate's last 30 days along its foot (3.7), the currencies
+ * as a switch, the swap as an icon disc, the results as readouts on the ground.
  */
 public class ConverterActivity extends Activity {
     static final String EXTRA_ROW = "row";
@@ -52,6 +52,7 @@ public class ConverterActivity extends Activity {
     private ImageView inFlag;
     private TextView inCode, mktVal, mktCode, visaVal, visaCode, rateLine, note;
     private EditText amount;
+    private RateChart month;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -63,6 +64,7 @@ public class ConverterActivity extends Activity {
         int w = Math.min(Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f), dp(420));
         getWindow().setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT);
         refreshPair();
+        month.play(RateChart.SECTION);
         amount.requestFocus();
         amount.selectAll();
     }
@@ -91,21 +93,27 @@ public class ConverterActivity extends Activity {
     // ------------------------------------------------------------------ layout
 
     private View build() {
-        LinearLayout card = vbox();
-        card.setBackground(room());
-        card.setPadding(dp(18), dp(18), dp(18), dp(18));
+        LinearLayout whole = vbox(), card = vbox();
+        whole.setBackground(room());
+        card.setPadding(dp(18), 0, dp(18), dp(18));
 
-        // its head, as Nova's dialogs: CONVERTER (22, Bold capitals), and the rate under it in the label grey
+        // its head: CONVERTER (22, Bold capitals) and the rate under it on the sand light, and the rate's last 30 days
+        // as a line along its foot (3.7)
         LinearLayout head = vbox();
+        head.setBackground(new Light(this, Light.SAND));
+        head.setPadding(dp(18), dp(18), dp(18), 0);
         TextView title = text("CONVERTER", 22 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
         title.setLetterSpacing(0.02f);
         title.setIncludeFontPadding(false);
         head.addView(title);
-        rateLine = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
+        rateLine = text("", 13 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.soft(Light.SAND));
         rateLine.setFontFeatureSettings("tnum");
-        rateLine.setPadding(0, dp(8), 0, 0);
+        rateLine.setPadding(0, dp(8), 0, dp(14));
         head.addView(rateLine);
-        card.addView(head);
+        month = new RateChart(this, false);
+        head.addView(month, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58)));
+        whole.addView(head, matchWrap(0));
+        whole.addView(card, matchWrap(0));
 
         // the configured currencies, as the app's segmented control: a flag and a code each, the chosen one raised
         int n = Store.count(this);
@@ -119,6 +127,7 @@ public class ConverterActivity extends Activity {
             chips = new Segmented(this, codes, flags, row, i -> {
                 row = i;
                 refreshPair();
+                month.play(RateChart.SECTION);
             });
             card.addView(chips, matchWrap(18));
             chips.post(chips::fit);
@@ -256,7 +265,7 @@ public class ConverterActivity extends Activity {
         note.setPadding(0, dp(10), 0, 0);
         note.setVisibility(View.GONE);
         card.addView(note);
-        return card;
+        return whole;
     }
 
     /**
@@ -321,6 +330,7 @@ public class ConverterActivity extends Activity {
         visaVal.setText((estimate ? "~" : "") + Util.fmtMoney(convert(amt, visa)));
         note.setText("Visa didn't answer: estimated as the market rate plus your bank's fee");
         note.setVisibility(estimate ? View.VISIBLE : View.GONE);
+        month.show(from.equals(to) ? null : Trend.month(Store.hist(this, to), from, market, java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
         if (Double.isNaN(market)) {
             rateLine.setText("No rate yet · open Worldly to refresh");
         } else {
