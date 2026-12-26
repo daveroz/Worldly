@@ -19,8 +19,8 @@ import android.widget.TextView;
  * with #2A2824 hairlines between rows; greys from black to ink (#E9E0D0) and one warm accent, clay (#C18B68), for
  * what's chosen and what's live; sage (#AAA58C) for "fine". Labels in spaced capitals and everything you read in
  * sentence case; a switch after a car's mode selector ({@link Segmented}) and a black tab bar with a white light that
- * glides along its top line ({@link GlassBar}). No glass, no glow, no gradients, no frames: what can be tapped sits on
- * a lighter ground ({@link #GROUND}), what's chosen or held on a lighter one still ({@link #CHOSEN}), and a box to type
+ * glides along its top line ({@link GlassBar}). No glass, no frames, and light only on a screen's main card
+ * ({@link Light}) and in the chart ({@link RateChart}): what can be tapped sits on a lighter ground ({@link #GROUND}), what's chosen or held on a lighter one still ({@link #CHOSEN}), and a box to type
  * in has a 2 dp bar along its foot ({@link #well}). Buttons with words are pills, a button for an icon a disc. Type
  * is Futura 100: Text Medium for reading and figures, Bold for a page's title and a button's words. Buttons and
  * switches tick ({@link #feel}). The Sound widget's lights keep the playing song's colour ({@link Ambience}).

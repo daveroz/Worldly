@@ -45,16 +45,18 @@ Four tabs, in Nova, the driver display (see "Visual language"):
   along the bar's top edge from the old tab to the new one (900 ms) and the page rises into place (28 dp, 520 ms). The
   **Refresh** pill (burnt sienna, ecru words) floats just above it; it shows what it's doing while it works.
 - **Pages** open with a kicker in small grey capitals (what the page is for) over the page's name in big Bold
-  capitals. **Clocks** (the first): the cities as tiles with their day, UTC offset and time, and the skies' motion.
-  **Rates**: your currencies as lines with their flags and rates, how many rows the widget shows, what they convert
-  to, your bank's fee (kept as you type). **Widgets**: a tile for each widget (tap to add it), and the SBB clock's
+  capitals. **Clocks** (the first): the first city on one big card (since 3.7), the others as tiles, each with its day,
+  UTC offset and time (one left without a neighbour takes the row), and the skies' motion.
+  **Rates**: since 3.7 a strip of your currencies over a card with the picked one's rate, how it moved in 30 days, those
+  days as a line, and the lowest and highest; then your currencies as lines with their flags, rates and move (down in
+  sage, up in clay), how many rows the widget shows, what they convert to, your bank's fee (kept as you type). **Widgets**: a tile for each widget (tap to add it), and the SBB clock's
   motion. The clock and widget tiles are only as tall as what's in them, about 116 dp (150 dp until 3.2). **Status**: access (each with an Allow button until it's allowed) and live data, each line with a square
   dot (sage: fine, clay: needs a look).
 - **Capitals where they label or act**: page titles, the headings over each group, buttons (REFRESH, ALLOW), the tab
   names and the switches' choices are spaced capitals; what you read (descriptions, list lines, notes) stays in
   sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
-- **The converter** (tap a currency row): a Nova dialog, #12110F with no line round it, CONVERTER with the rate under
-  it, the currencies as a switch with their flags, the amount in a box whose bar is clay while typing (with a comma
+- **The converter** (tap a currency row): a Nova dialog, #12110F with no line round it, CONVERTER with the rate and its last 30 days as a
+  small line under it, on the sand light (since 3.7), the currencies as a switch with their flags, the amount in a box whose bar is clay while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
   as a disc on the ground, and MARKET and Visa as readouts on the ground, their figures in ecru.
 - **Choices are switches** (`Segmented`), after a car's mode selector: the options side by side in square cells on one
@@ -110,13 +112,19 @@ stays at Friday's close.
 Worldly, LotoLab, Fuji Remote, SAB Monitor, the trip planner and Deco share one design system, Nova (the
 Nova_Visuals repository): a car's driver display, not any carmaker's.
 - **Black, flat #12110F cards, square, and no frames** (since 3.4; Nova's warm palette since 3.6: every grey leans the
-  way of ecru, muted and earthy). No glass, no glow, no
-  gradients, no colour fringe. What can be tapped sits on a lighter ground (#1B1A17: a switch's cells, a button, the
+  way of ecru, muted and earthy). No glass, no
+  colour fringe, and light in one place only: a screen's main card (below). What can be tapped sits on a lighter ground (#1B1A17: a switch's cells, a button, the
   converter's results), what's chosen on a lighter one still (#4A463E) with its word in ecru at the same weight, and a
   box to type in is #22201D with a 2 dp bar along its foot that turns clay while typing. Hairlines between rows are
   #2A2824. The switch fades its choice over (the word in 480 ms, the ground in 360) and closes up words that don't
   fit; until 3.4 it was a 1 px #3A3731 line with a lit frame sliding to the choice and a glint. On the widgets too (`Stage`): every widget but the SBB clock (just the clock, since 3.3) is a flat #12110F card with square corners (the launcher rounds
   them where it must), and the world clocks' skies are separated by black.
+- **The light** (since 3.7; `Light`): the page's main card, one on a screen, sits on Nova's light, one shape for all, only
+  the colours change: navy for the first clock, sand for the rate and the converter's head.
+- **The chart** (since 3.7; `RateChart`): a 2 dp line in earthy browns, brighter toward today, a soft light under it,
+  hairlines at two to five round values, today a dot. It draws in from the left a little bright (2.05 times, 1.75 once
+  whole) and settles to its own colours, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
+  page, 160 to 900 when a currency is picked. With the phone's animations off it is simply there.
 - **Ecru is for words.** Text runs from ecru (#E9E0D0: titles, values; never a bar, a card or a button) through soft (#BDB6A9), label grey
   (#9C958A) and the quietest tick grey (#7F796F). Burnt sienna (#8B5333) fills the main action, its words in ecru.
   Clay (#C18B68) marks the open tab, what's live or needs a look; sage
@@ -162,7 +170,7 @@ light strikes, haze and halation (`Optics`, `Lens` and `Look` keep their names; 
   (about 30 small requests), then one new day a day, after the rates so they never wait for it.
 
 ## Code map (`app/src/main/java/app/currencyexchange/widget/`)
-`Renderer` draws everything onto one bitmap; `Trend` sets the rate history's window (no longer drawn since 2.01); `Fetcher` does all network calls; `Store` holds settings
+`Renderer` draws everything onto one bitmap; `Trend` sets the rate history's window and what it says (drawn by `RateChart`); `Fetcher` does all network calls; `Store` holds settings
 and cache; `SunCalc` offline sun times; `WidgetProvider` + `RefreshJobService` handle updates;
 `MainActivity` is the app (its four tabs; `Segmented` its switches, `Glyph` its icons: Nova 2's set, drawn from the
 `Nova_Visuals` repository's `icons/icons.js` path data, 1.5 units with square ends, the open tab in 2 with solid parts

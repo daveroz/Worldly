@@ -101,6 +101,21 @@ final class Util {
         return f.format(v);
     }
 
+    /** A rate on its own, with the decimals it moves in: 4,410, 25.43, 1.1785, 0.000267. */
+    static String fmtRate(double v) {
+        return Double.isNaN(v) || Double.isInfinite(v) ? "--" : rateFormat(v).format(v);
+    }
+
+    /** The format {@link #fmtRate} shows {@code v} in. */
+    static NumberFormat rateFormat(double v) {
+        double a = Math.abs(v);
+        int dec = a >= 1000 || a == 0 ? 0 : a >= 10 ? 2 : a >= 0.1 ? 4 : Math.min(10, 3 - (int) Math.floor(Math.log10(a)));
+        NumberFormat f = NumberFormat.getNumberInstance(Locale.US);
+        f.setMinimumFractionDigits(dec);
+        f.setMaximumFractionDigits(dec);
+        return f;
+    }
+
     /** "mexico city" -> "Mexico City". */
     static String capWords(String s) {
         if (s == null) return "";
