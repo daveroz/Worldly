@@ -17,4 +17,5 @@
     <string name="sound_play_pause">Play or pause</string>
     <string name="sound_next">Next</string>
     <string name="sound_seek">Song position: tap to jump</string>
+    <string name="new_event">New event</string>
 </resources>

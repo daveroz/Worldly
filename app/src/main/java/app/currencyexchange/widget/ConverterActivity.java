@@ -102,7 +102,7 @@ public class ConverterActivity extends Activity {
         LinearLayout head = vbox();
         head.setBackground(new Light(this, Light.SAND));
         head.setPadding(dp(18), dp(18), dp(18), 0);
-        TextView title = text("CONVERTER", 22 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
+        TextView title = text(Say.s("CONVERTER"), 22 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
         title.setLetterSpacing(0.02f);
         title.setIncludeFontPadding(false);
         head.addView(title);
@@ -226,7 +226,7 @@ public class ConverterActivity extends Activity {
         ImageView arrows = new ImageView(this);
         arrows.setImageDrawable(new Glyph(Glyph.SWAP, Theme.TEXT, false, 1.5f));
         swap.addView(arrows, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
-        swap.setContentDescription("Swap direction");
+        swap.setContentDescription(Say.s("Swap direction"));
         swap.setClickable(true);
         swap.setOnClickListener(v -> {
             Theme.feel(v, Theme.TAP);
@@ -243,7 +243,7 @@ public class ConverterActivity extends Activity {
         LinearLayout res = vbox();
         res.setBackground(Theme.result(this));
         res.setPadding(dp(16), 0, dp(16), 0);
-        TextView mktLbl = text("MARKET", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
+        TextView mktLbl = text(Say.s("MARKET"), 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
         mktLbl.setLetterSpacing(0.08f);
         mktVal = chrome(26);
         mktCode = text("", 13, Theme.uiMedium(this), Theme.MUTED);
@@ -328,11 +328,11 @@ public class ConverterActivity extends Activity {
         double amt = Util.parseAmount(amount.getText().toString());
         mktVal.setText(Util.fmtMoney(convert(amt, market)));
         visaVal.setText((estimate ? "~" : "") + Util.fmtMoney(convert(amt, visa)));
-        note.setText("Visa didn't answer: estimated as the market rate plus your bank's fee");
+        note.setText(Say.s("Visa didn't answer: estimated as the market rate plus your bank's fee"));
         note.setVisibility(estimate ? View.VISIBLE : View.GONE);
         month.show(from.equals(to) ? null : Trend.month(Store.hist(this, to), from, market, java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
         if (Double.isNaN(market)) {
-            rateLine.setText("No rate yet · open Worldly to refresh");
+            rateLine.setText(Say.s("No rate yet · open Worldly to refresh"));
         } else {
             long at = Store.marketAt(this) > 0 ? Store.marketAt(this) : Store.lastFetch(this);
             String when = at <= 0 ? "" : "  ·  " + Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())

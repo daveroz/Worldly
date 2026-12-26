@@ -252,10 +252,10 @@ final class CurrencyView {
 
     /** "Market", without the clear margins round its ink, so centred in the labels' column it sits exactly over the badge. */
     private static Bitmap marketLabel(Typeface tf, int colour) {
-        String key = "m|" + Look.get().tag() + "|" + System.identityHashCode(tf) + "|" + colour;
+        String key = "m|" + Say.spanish() + Look.get().tag() + "|" + System.identityHashCode(tf) + "|" + colour;
         Bitmap hit = PICS.get(key);
         if (hit != null) return hit;
-        Bitmap b = tight(tf, CITY_SP, "Market", colour);
+        Bitmap b = tight(tf, CITY_SP, Say.s("Market"), colour);
         int w = b.getWidth(), h = b.getHeight(), start = 0, end = w;
         int[] col = new int[h];
         while (end > 1 && clear(b, col, end - 1)) end--;

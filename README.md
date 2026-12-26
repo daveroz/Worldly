@@ -45,13 +45,18 @@ Four tabs, in Nova, the driver display (see "Visual language"):
   along the bar's top edge from the old tab to the new one (900 ms) and the page rises into place (28 dp, 520 ms). The
   **Refresh** pill (burnt sienna, ecru words) floats just above it; it shows what it's doing while it works.
 - **Pages** open with a kicker in small grey capitals (what the page is for) over the page's name in big Bold
-  capitals. **Clocks** (the first): the first city on one big card (since 3.7), the others as tiles, each with its day,
-  UTC offset and time (one left without a neighbour takes the row), and the skies' motion.
-  **Rates**: since 3.7 a strip of your currencies over a card with the picked one's rate, how it moved in 30 days, those
-  days as a line, and the lowest and highest; then your currencies as lines with their flags, rates and move (down in
-  sage, up in clay), how many rows the widget shows, what they convert to, your bank's fee (kept as you type). **Widgets**: a tile for each widget (tap to add it), and the SBB clock's
+  capitals. **Clocks** (the first): how many clocks the widget shows, then the cities as tiles, each with
+  its day, UTC offset and time, all as tall and in the same sizes (since 3.8; the first across the page on the navy
+  light, one left without a neighbour across it too), and the skies' motion.
+  **Rates**: how many rows the widget shows; your currencies as lines with their flags, rates and move in 30 days (down in
+  sage, up in clay); a strip of them over a card with the picked one's rate, its last 30 days as a line, and the lowest
+  and highest (3.7); what they convert to, your bank's fee (kept as you type). **Widgets**: a tile for each widget (tap to add it), and the SBB clock's
   motion. The clock and widget tiles are only as tall as what's in them, about 116 dp (150 dp until 3.2). **Status**: access (each with an Allow button until it's allowed) and live data, each line with a square
   dot (sage: fine, clay: needs a look).
+- **English or Spanish** (since 3.8), the app and its widgets: Spanish when the phone is set to Spanish (any region),
+  English otherwise. On Android 13 and later the app can have its own language in Settings, Apps, Worldly, Language.
+  Cities, countries, currencies and days have their Spanish names, and a search finds them in either language, with or
+  without accents. Amounts keep the same digits in both (1,250,000.50). The words are in `Say`.
 - **Capitals where they label or act**: page titles, the headings over each group, buttons (REFRESH, ALLOW), the tab
   names and the switches' choices are spaced capitals; what you read (descriptions, list lines, notes) stays in
   sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
@@ -124,7 +129,7 @@ Nova_Visuals repository): a car's driver display, not any carmaker's.
 - **The chart** (since 3.7; `RateChart`): a 2 dp line in earthy browns, brighter toward today, a soft light under it,
   hairlines at two to five round values, today a dot. It draws in from the left a little bright (2.05 times, 1.75 once
   whole) and settles to its own colours, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
-  page, 160 to 900 when a currency is picked. With the phone's animations off it is simply there.
+  page, 160 to 900 when a currency is picked, or over 700 ms once it is scrolled to (3.8). With the phone's animations off it is simply there.
 - **Ecru is for words.** Text runs from ecru (#E9E0D0: titles, values; never a bar, a card or a button) through soft (#BDB6A9), label grey
   (#9C958A) and the quietest tick grey (#7F796F). Burnt sienna (#8B5333) fills the main action, its words in ecru.
   Clay (#C18B68) marks the open tab, what's live or needs a look; sage

@@ -66,7 +66,7 @@ final class CalendarData {
                     day = Instant.ofEpochMilli(Math.max(begin, now - 1)).atZone(zone).toLocalDate();
                     if (begin < now) day = today;
                 }
-                if (title == null || title.trim().isEmpty()) title = "(No title)";
+                if (title == null || title.trim().isEmpty()) title = Say.s("(No title)");
                 out.add(new Event(title.trim(), day, allDay, begin, end, color));
             }
         } catch (SecurityException | IllegalArgumentException e) {

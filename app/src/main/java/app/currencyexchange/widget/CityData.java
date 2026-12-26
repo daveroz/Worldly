@@ -23,7 +23,7 @@ final class CityData {
             this.name = name; this.cc = cc; this.tz = tz; this.lat = lat; this.lon = lon;
         }
 
-        String country() { return new Locale("", cc).getDisplayCountry(Locale.ENGLISH); }
+        String country() { return new Locale("", cc).getDisplayCountry(Say.names()); }
 
         JSONObject toGeo() {
             try {

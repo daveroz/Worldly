@@ -13,7 +13,6 @@ import android.util.TypedValue;
 import android.view.View;
 
 import java.text.NumberFormat;
-import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
@@ -22,8 +21,8 @@ import java.util.Locale;
  * line alone (the converter's head). It starts with Nova's flash, at Nova's speed ({@link #play}).
  */
 final class RateChart extends View {
-    /** Nova's times for a chart that comes in with its page and with a section just picked: from the touch, start and landing (ms). */
-    static final long[] PAGE = {380, Theme.SETTLED}, SECTION = {160, 900};
+    /** Nova's times for a chart that comes in with its page, with a section just picked (from the touch, start and landing, ms) and scrolled to (from then). */
+    static final long[] PAGE = {380, Theme.SETTLED}, SECTION = {160, 900}, SEEN = {0, 700};
     /** The flash: how bright the line comes in, how bright it is once whole ({@link #WHOLE} of the way), and then its own colours. */
     private static final float BRIGHT = 2.05f, STILL_BRIGHT = 1.75f, WHOLE = 0.75f;
     private static final int[] LINE = {0xFF625241, 0xFF7E6C54, 0xFFB5A18A};
@@ -39,9 +38,15 @@ final class RateChart extends View {
     private double[] axis;
     private String[] values;
     private float[] valueY;
-    /** When the start-up counts from ({@code uptimeMillis}; 0: from the first frame drawn), and its times; null when still. */
+    /** When the start-up counts from ({@code uptimeMillis}), and its times; null when still. */
     private long from;
     private long[] when;
+    /** The start-up to play once at least half of the chart is in sight ({@link #look}), and whether it had to wait for it. */
+    private long[] next;
+    private boolean waited;
+    /** How much of the window's foot something covers (the tab bar), in pixels. */
+    java.util.function.IntSupplier covered = () -> 0;
+    private final android.view.ViewTreeObserver.OnPreDrawListener look = this::look;
 
     RateChart(Context c, boolean axes) {
         super(c);
@@ -65,13 +70,45 @@ final class RateChart extends View {
 
     /**
      * Draws the line in from the left, bright, then settling to its own colours, at {@code times} ({@link #PAGE} or
-     * {@link #SECTION}) after the touch that brought it in. With the phone's animations off it is simply there.
+     * {@link #SECTION}) after the touch that brought it in; out of sight, it waits and starts when it is scrolled to
+     * ({@link #SEEN}). With the phone's animations off it is simply there.
      */
     void play(long[] times) {
+        when = next = null;
         if (month == null || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
-        when = times;
-        from = touched();
+        next = times;
+        waited = false;
         invalidate();
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnPreDrawListener(look);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnPreDrawListener(look);
+        super.onDetachedFromWindow();
+    }
+
+    /** Before each frame, laid out and scrolled: starts what waits once the chart is in sight. */
+    private boolean look() {
+        if (next == null || getHeight() == 0) return true;
+        android.graphics.Rect r = new android.graphics.Rect();
+        boolean seen = isShown() && getGlobalVisibleRect(r)
+                && Math.min(r.bottom, getRootView().getHeight() - covered.getAsInt()) - r.top >= getHeight() / 2;
+        if (seen) {
+            when = waited ? SEEN : next;
+            long touch = waited ? 0 : touched();
+            from = touch == 0 ? SystemClock.uptimeMillis() : touch;
+            next = null;
+            invalidate();
+        } else {
+            waited = true;
+        }
+        return true;
     }
 
     /** When the touch that started what's happening now began, or 0 when it wasn't a touch in the app. */
@@ -148,10 +185,10 @@ final class RateChart extends View {
     protected void onDraw(Canvas c) {
         if (month == null || getWidth() <= 0) return;
         if (axes) scale(c);
+        if (next != null) return; // its line comes in once it is in sight
         float k = 1; // how far along the start-up is, eased
         if (when != null) {
             long now = SystemClock.uptimeMillis();
-            if (from == 0) from = now;
             float t = (now - from - when[0]) / (float) (when[1] - when[0]);
             if (t >= 1) when = null;
             else {
@@ -186,6 +223,8 @@ final class RateChart extends View {
         }
     }
 
+    private static String day(java.time.LocalDate d) { return Say.date(d, "d MMM"); }
+
     /** The round values as hairlines, the axis, and the first day, the middle one and today under it. */
     private void scale(Canvas c) {
         float w = getWidth(), mid = (words.descent() + words.ascent()) / 2;
@@ -197,17 +236,16 @@ final class RateChart extends View {
             words.setTextAlign(Paint.Align.RIGHT);
             c.drawText(values[i], x0 - 8 * px, valueY[i] - mid, words);
         }
-        DateTimeFormatter f = DateTimeFormatter.ofPattern("d MMM", Locale.getDefault());
         float y = foot + 5 * px - words.ascent();
         words.setTextAlign(Paint.Align.LEFT);
-        c.drawText(month.days[0].format(f), x0, y, words);
+        c.drawText(day(month.days[0]), x0, y, words);
         if (month.span() >= 10) {
             words.setTextAlign(Paint.Align.CENTER);
             int half = month.span() / 2;
-            c.drawText(month.days[0].plusDays(half).format(f), x0 + (x1 - x0) * half / month.span(), y, words);
+            c.drawText(day(month.days[0].plusDays(half)), x0 + (x1 - x0) * half / month.span(), y, words);
         }
         words.setTextAlign(Paint.Align.RIGHT);
         words.setColor(Theme.TEXT);
-        c.drawText("Today", w, y, words);
+        c.drawText(Say.s("Today"), w, y, words);
     }
 }

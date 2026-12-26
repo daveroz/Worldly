@@ -27,9 +27,9 @@ final class Words {
 
     /** The lines for what's playing (or for nothing: {@code idle}, or for no access): {label, source, title, detail}. */
     static String[] of(NowPlaying.Track track, boolean access, String what, String idle) {
-        if (!access) return new String[]{what, null, "Media access needed", "Tap to turn it on in Worldly"};
-        if (track == null) return new String[]{what, null, "Nothing playing", idle};
-        return new String[]{track.playing ? "Now playing" : "Paused", track.app,
+        if (!access) return new String[]{what, null, Say.s("Media access needed"), Say.s("Tap to turn it on in Worldly")};
+        if (track == null) return new String[]{what, null, Say.s("Nothing playing"), idle};
+        return new String[]{track.playing ? Say.s("Now playing") : Say.s("Paused"), track.app,
                 track.title.isEmpty() ? track.app : track.title, track.artist};
     }
 

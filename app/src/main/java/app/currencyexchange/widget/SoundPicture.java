@@ -144,7 +144,7 @@ final class SoundPicture {
 
     /** The words with their glow, at the picture's top left: drawn again only when they, the light or the size change. */
     private Bitmap words(Context ctx, int w, int h, float pad, float band, float width, float dp) {
-        String[] say = Words.of(track, access, "Sound", "Music from any app lights this up");
+        String[] say = Words.of(track, access, Say.s("Sound"), Say.s("Music from any app lights this up"));
         int lw = Math.max(1, Math.min(w, (int) Math.ceil(pad + width + 14 * dp)));
         int lh = Math.max(1, Math.min(h, (int) Math.ceil(pad + band + 14 * dp)));
         String key = Arrays.toString(say) + '|' + scene.tag() + '|' + lw + 'x' + lh + '|' + band + '|' + width + '|' + dp;

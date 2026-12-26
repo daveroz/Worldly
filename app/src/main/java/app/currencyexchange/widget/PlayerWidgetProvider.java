@@ -256,7 +256,7 @@ public class PlayerWidgetProvider extends AppWidgetProvider {
     /** What the picture shows (the panel in the light, or "Nothing playing"): it's drawn again only when this changes. */
     private static String pictureKey(int id) {
         float[] s = SIZES.get(id);
-        return (track == null ? "none" : "track") + "|" + scene.tag() + "|" + access + "|" + (s == null ? "" : s[0] + "x" + s[1]);
+        return (track == null ? "none" : "track") + Say.spanish() + "|" + scene.tag() + "|" + access + "|" + (s == null ? "" : s[0] + "x" + s[1]);
     }
 
     private static Bitmap picture(Context ctx, int id) {

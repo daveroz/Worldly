@@ -65,7 +65,13 @@ public class WidgetProvider extends AppWidgetProvider {
     public void onReceive(Context ctx, Intent intent) {
         super.onReceive(ctx, intent); // dispatches APPWIDGET_* actions
         String a = intent.getAction();
+        if (Intent.ACTION_LOCALE_CHANGED.equals(a)) { // the phone speaks another language: every widget says its words again
+            CalendarWidgetProvider.updateAll(ctx);
+            SoundWidgetProvider.updateAll(ctx);
+            PlayerWidgetProvider.updateAll(ctx);
+        }
         if (ACTION_TICK.equals(a)
+                || Intent.ACTION_LOCALE_CHANGED.equals(a)
                 || Intent.ACTION_BOOT_COMPLETED.equals(a)
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)
                 || Intent.ACTION_TIME_CHANGED.equals(a)
