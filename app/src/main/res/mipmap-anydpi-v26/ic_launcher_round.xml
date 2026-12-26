@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Worldly's icon (3.0, Nova): on black, three tiles in a light grey line and the fourth turned and filled in
-     clay (tools/make_icon.py). The monochrome layer is for themed icons (Android 13 and up). -->
+<!-- The app's icon, in Nova's app icon family (drawn by tools/make_icon.py): its mark in white over its light, and its
+     silhouette for themed icons. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
