@@ -378,8 +378,8 @@ public class MainActivity extends Activity {
         LinearLayout feeCard = listCard(col);
         LinearLayout row = listRow(feeCard, true);
         LinearLayout words = vbox();
-        words.addView(text("Your bank's fee", 16, Theme.uiMedium(this), Theme.TEXT));
-        TextView d = text("Added to Visa's rate, as on your statement", 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        words.addView(text("Your bank's fee", 16, Theme.uiBook(this), Theme.TEXT));
+        TextView d = text("Added to Visa's rate, as on your statement", 13, Theme.uiBook(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(4), 0, 0);
         words.addView(d);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -396,7 +396,7 @@ public class MainActivity extends Activity {
             }
         });
         row.addView(fee, new LinearLayout.LayoutParams(dp(78), ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView pct = text("%", 16, Theme.uiMedium(this), Theme.MUTED);
+        TextView pct = text("%", 16, Theme.uiBook(this), Theme.MUTED);
         pct.setPadding(dp(8), 0, 0, 0);
         row.addView(pct);
         fillRates();
@@ -445,21 +445,21 @@ public class MainActivity extends Activity {
         fp.rightMargin = dp(14);
         row.addView(flag, fp);
         LinearLayout words = vbox();
-        words.addView(text(c, 16, Theme.uiMedium(this), Theme.TEXT));
+        words.addView(text(c, 16, Theme.uiBook(this), Theme.TEXT));
         String name;
         try {
             name = Currency.getInstance(c).getDisplayName(Locale.ENGLISH);
         } catch (Exception e) {
             name = "";
         }
-        TextView n = text(name, 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        TextView n = text(name, 13, Theme.uiBook(this), Theme.TEXT_SOFT);
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         n.setPadding(0, dp(4), 0, 0);
         words.addView(n);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (!value.isEmpty()) {
-            TextView v = text(value, 14, Theme.uiMedium(this), Theme.TEXT_SOFT);
+            TextView v = text(value, 14, Theme.uiBook(this), Theme.TEXT_SOFT);
             v.setPadding(dp(8), 0, dp(6), 0);
             row.addView(v);
         }
@@ -501,9 +501,9 @@ public class MainActivity extends Activity {
             top.addView(plus, new LinearLayout.LayoutParams(dp(20), dp(20)));
             t.addView(top, matchWrap(0));
             t.addView(new View(this), new LinearLayout.LayoutParams(1, dp(12), 1f)); // a short gap; a taller neighbour's room goes here
-            TextView name = text((String) all[i][0], 16, Theme.uiMedium(this), Theme.TEXT);
+            TextView name = text((String) all[i][0], 16, Theme.uiBook(this), Theme.TEXT);
             t.addView(name);
-            TextView d = text((String) all[i][1], 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
+            TextView d = text((String) all[i][1], 13, Theme.uiBook(this), Theme.TEXT_SOFT);
             d.setPadding(0, dp(4), 0, 0);
             t.addView(d);
             t.setClickable(true);
@@ -720,8 +720,8 @@ public class MainActivity extends Activity {
         gp.rightMargin = dp(14);
         row.addView(g, gp);
         LinearLayout words = vbox();
-        words.addView(text(name, 16, Theme.uiMedium(this), Theme.TEXT));
-        TextView d = text(detail, 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        words.addView(text(name, 16, Theme.uiBook(this), Theme.TEXT));
+        TextView d = text(detail, 13, Theme.uiBook(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(2), 0, 0);
         words.addView(d);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -826,12 +826,12 @@ public class MainActivity extends Activity {
             LinearLayout t = tile(false);
             t.setGravity(Gravity.START);
             t.setPadding(dp(16), dp(14), dp(16), dp(12));
-            cityName[i] = text("", 17, Theme.uiMedium(this), Theme.TEXT);
+            cityName[i] = text("", 17, Theme.uiBook(this), Theme.TEXT);
             cityName[i].setSingleLine(true);
             cityName[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(cityName[i]);
             t.addView(new View(this), new LinearLayout.LayoutParams(1, dp(8), 1f)); // a short gap; a taller neighbour's room goes here
-            cityWhen[i] = text("", 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
+            cityWhen[i] = text("", 13, Theme.uiBook(this), Theme.TEXT_SOFT);
             t.addView(cityWhen[i]);
             cityTime[i] = chrome("", 38);
             t.addView(cityTime[i]);
@@ -955,8 +955,8 @@ public class MainActivity extends Activity {
                 LinearLayout r = vbox();
                 r.setPadding(dp(10), dp(10), dp(10), dp(10));
                 Item it = shown.get(i);
-                r.addView(text(it.title, 16, Theme.uiMedium(MainActivity.this), Theme.TEXT));
-                if (!it.sub.isEmpty()) r.addView(text(it.sub, 13, Theme.uiMedium(MainActivity.this), Theme.TEXT_SOFT));
+                r.addView(text(it.title, 16, Theme.uiBook(MainActivity.this), Theme.TEXT));
+                if (!it.sub.isEmpty()) r.addView(text(it.sub, 13, Theme.uiBook(MainActivity.this), Theme.TEXT_SOFT));
                 return r;
             }
         };
@@ -1037,7 +1037,7 @@ public class MainActivity extends Activity {
         TextView t = new Theme.Chrome(this);
         t.setText(s);
         t.setTextSize(sp);
-        t.setTypeface(Theme.uiMedium(this));
+        t.setTypeface(Theme.fig(this));
         t.setTextColor(Theme.TEXT);
         t.setLetterSpacing(-0.01f);
         t.setIncludeFontPadding(false);
@@ -1091,7 +1091,7 @@ public class MainActivity extends Activity {
 
     /** A note under a group: 13, the label grey, 12 dp under what it explains, as Nova's hint. */
     private void hint(LinearLayout col, String s) {
-        TextView t = text(s, 13, Theme.uiMedium(this), Theme.MUTED);
+        TextView t = text(s, 13, Theme.uiBook(this), Theme.MUTED);
         t.setPadding(0, dp(12), 0, 0);
         t.setLineSpacing(dp(2), 1f);
         col.addView(t);
@@ -1146,7 +1146,7 @@ public class MainActivity extends Activity {
         e.setText(value);
         e.setHint(hint);
         e.setTextSize(16);
-        e.setTypeface(mono ? Theme.monoMedium(this) : Theme.uiMedium(this));
+        e.setTypeface(mono ? Theme.fig(this) : Theme.uiBook(this)); // a figure, or words
         e.setTextColor(Theme.TEXT);
         e.setHintTextColor(Theme.DIM);
         e.setHighlightColor(Scene.alpha(Theme.accent().key, 0.33f));
@@ -1169,8 +1169,8 @@ public class MainActivity extends Activity {
         lp.leftMargin = dp(7);
         row.addView(dot, lp);
         LinearLayout txt = vbox();
-        txt.addView(text(name, 16, Theme.uiMedium(this), Theme.TEXT));
-        TextView d = text(detail, 13, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        txt.addView(text(name, 16, Theme.uiBook(this), Theme.TEXT));
+        TextView d = text(detail, 13, Theme.uiBook(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(2), 0, 0);
         txt.addView(d);
         row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

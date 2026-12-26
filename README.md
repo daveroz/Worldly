@@ -135,8 +135,12 @@ Nova_Visuals repository): a car's driver display, not any carmaker's.
 - **Motion**: Nova's ease (quick out of the gate, landing softly), and nothing longer than 1.2 s from the touch. The
   widgets' own motion (the SBB clock's hands, the skies, the Sound widget's lights) is what they show, not decoration.
 
-The type is Futura 100 (`assets/fonts`): Text Medium, the cut made for small sizes, for text, labels and figures,
-and Bold for a page's title, a button's words and a widget's one figure. It replaced Carbon+ in 1.85; every size was tuned for Carbon+, so text is drawn at
+The type is Futura 100 in its four cuts, as in every Nova app: Text Book for what you read (a row's name and detail,
+a note), Text Medium for labels, switches, tabs and headings, Medium (the display cut) for figures, and Bold for a
+page's title, a button's words and a widget's one figure. Futura 100 is a licensed face, so its files are never in
+the repository (since 3.5; before, two cuts sat in `assets/fonts`): `.github/futura100.tar.enc` holds the four cuts
+locked with AES-256, and the build unlocks them into `app/src/main/assets/fonts` with the `FUTURA100_KEY` secret,
+the same one Budgetwise and the trip planner use. Without the secret the APK shows the system's sans. It replaced Carbon+ in 1.85; every size was tuned for Carbon+, so text is drawn at
 Carbon+'s capital height (`Theme.FONT_SCALE`, and `TextBmp` lays text out by its capitals). Colours, cards, wells,
 buttons and haptics live in `Theme.java`; the settings screen, the converter and the widgets all read from there.
 

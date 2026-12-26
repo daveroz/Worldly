@@ -149,7 +149,7 @@ public class ConverterActivity extends Activity {
         amount.setSingleLine(true);
         amount.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         amount.setTextSize(30);
-        amount.setTypeface(Theme.uiMedium(this)); // a figure: the medium cut, tabular, a touch tighter
+        amount.setTypeface(Theme.fig(this)); // a figure: the figures' cut, tabular, a touch tighter
         amount.setFontFeatureSettings("tnum");
         amount.setLetterSpacing(-0.01f);
         amount.setOnFocusChangeListener((v, focused) -> amountBox.setBackground(Theme.well(this, 0, focused)));
@@ -252,7 +252,7 @@ public class ConverterActivity extends Activity {
         res.addView(resultRow(visa, visaVal, visaCode));
         card.addView(res, matchWrap(0));
 
-        note = text("", 12, Theme.uiMedium(this), Theme.MUTED);
+        note = text("", 13, Theme.uiBook(this), Theme.MUTED);
         note.setPadding(0, dp(10), 0, 0);
         note.setVisibility(View.GONE);
         card.addView(note);
@@ -282,13 +282,13 @@ public class ConverterActivity extends Activity {
         return r;
     }
 
-    /** Figures: ink, the medium cut, tabular, a touch tighter, as the app's ({@link Theme.Chrome}). */
+    /** Figures: ink, the figures' cut (500), tabular, a touch tighter, as the app's ({@link Theme.Chrome}). */
     private TextView chrome(float sp) {
         TextView t = new Theme.Chrome(this);
         t.setTextSize(sp);
-        t.setTypeface(Theme.uiBold(this));
+        t.setTypeface(Theme.fig(this));
         t.setTextColor(Theme.TEXT);
-        t.setLetterSpacing(-0.02f);
+        t.setLetterSpacing(-0.01f);
         t.setIncludeFontPadding(false);
         t.setMaxLines(1);
         return t;

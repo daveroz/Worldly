@@ -141,7 +141,7 @@ final class Theme {
         return new android.view.animation.PathInterpolator(0.2f, 0.8f, 0.2f, 1f);
     }
 
-    private static Typeface uiMedium, uiSemi, uiBold, monoMedium, monoSemi, monoBold;
+    private static Typeface uiBook, uiMedium, uiSemi, uiBold, fig, monoMedium, monoSemi, monoBold;
 
     /**
      * How large text is drawn for a given size. Every size was tuned for Carbon+, the font before Futura, whose capitals
@@ -152,16 +152,19 @@ final class Theme {
     private static synchronized void init(Context c) {
         if (uiMedium != null) return;
         Context app = c.getApplicationContext();
-        // Futura 100 everywhere: Text Medium (cut for small sizes) for text and numbers, Bold for titles, labels
-        // and the big clock digits.
-        Typeface regular = load(app, "fonts/futura100-text-medium.otf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        Typeface bold = load(app, "fonts/futura100-bold.otf", Typeface.create("sans-serif", Typeface.BOLD));
-        uiMedium = regular;
-        uiSemi = regular;
-        uiBold = bold;
-        monoMedium = regular;
-        monoSemi = regular;
-        monoBold = bold;
+        // Futura 100 in its four cuts, as every Nova app: Text Book (400) for what you read, Text Medium (500) for labels,
+        // switches, tabs and headings, Medium (500, the display cut) for figures, Bold (700) for a page's title, a
+        // button's words and a widget's one figure. The files are never in the repository: the build unlocks them from
+        // .github/futura100.tar.enc with the FUTURA100_KEY secret. Without them, the system's sans.
+        Typeface medium = load(app, "fonts/futura100-text-500.otf", Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        uiBook = load(app, "fonts/futura100-text-400.otf", Typeface.create("sans-serif", Typeface.NORMAL));
+        uiMedium = medium;
+        uiSemi = medium;
+        uiBold = load(app, "fonts/futura100-700.otf", Typeface.create("sans-serif", Typeface.BOLD));
+        fig = load(app, "fonts/futura100-figures-500.otf", medium);
+        monoMedium = fig;
+        monoSemi = fig;
+        monoBold = uiBold;
     }
 
     private static Typeface load(Context c, String asset, Typeface fallback) {
@@ -172,7 +175,12 @@ final class Theme {
         }
     }
 
+    /** Text Book (400): what you read, a row's name and detail, a note. */
+    static Typeface uiBook(Context c) { init(c); return uiBook; }
+    /** Text Medium (500): labels, switches, tabs, section headings. */
     static Typeface uiMedium(Context c) { init(c); return uiMedium; }
+    /** Medium (500, the display cut): figures. */
+    static Typeface fig(Context c) { init(c); return fig; }
     static Typeface uiSemi(Context c) { init(c); return uiSemi; }
     static Typeface uiBold(Context c) { init(c); return uiBold; }
     static Typeface monoMedium(Context c) { init(c); return monoMedium; }
