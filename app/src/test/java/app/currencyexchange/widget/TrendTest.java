@@ -12,6 +12,9 @@ import java.util.TreeMap;
 
 /** The month behind a currency (3.7): which days it takes, what it says of the change, and round values for its axis. */
 public class TrendTest {
+    @org.junit.Before
+    public void english() { java.util.Locale.setDefault(java.util.Locale.US); }
+
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 26);
 
     private static Trend.Month month(double live, Object... daysAgoAndRate) {

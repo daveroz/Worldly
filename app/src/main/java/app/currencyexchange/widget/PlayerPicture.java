@@ -30,8 +30,8 @@ final class PlayerPicture {
         if (!access || track == null) {
             // as a line of the app's Status tab: the note in a round button's ring, what's up in ink capitals and what
             // to do in grey; in the card's middle, as the controls are (2.26)
-            String title = (!access ? "Media access needed" : "Nothing playing").toUpperCase(Locale.getDefault());
-            String detail = !access ? "Tap to turn it on in Worldly" : "Play something to control it here";
+            String title = (!access ? Say.s("Media access needed") : Say.s("Nothing playing")).toUpperCase(Locale.getDefault());
+            String detail = !access ? Say.s("Tap to turn it on in Worldly") : Say.s("Play something to control it here");
             float cy = h / 2f, x = 18 * dp, r = 21 * dp;
             Theme.glassCircle(c, x + r, cy, r, dp, Theme.GROUND, 0, Theme.DARK_RIM); // Nova's round button: a disc on the ground
             Glyph note = new Glyph(Glyph.NOTE, Theme.TEXT, false, 1.5f);

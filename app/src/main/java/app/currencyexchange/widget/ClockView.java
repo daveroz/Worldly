@@ -146,7 +146,6 @@ final class ClockView {
         }
         rv.setImageViewBitmap(R.id.clk_rim, Stage.edge(Math.round(rowW * 1.5f), Math.round(cardH * 1.5f),
                 Stage.round(28 * 1.5f), 1.5f));
-        DateTimeFormatter dayF = DateTimeFormatter.ofPattern("EEEE", Locale.getDefault());
         DateTimeFormatter timeF = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault());
         long nowMs = System.currentTimeMillis();
         Clock[] clocks = clocks(ctx, nowMs, n);
@@ -159,9 +158,9 @@ final class ClockView {
             rv.setImageViewBitmap(id(ctx, "clk_bg_" + i),
                     cell(k, i, n, widthDp, heightDp).frame(nowMs).copy(Bitmap.Config.ARGB_8888, false));
             // the day, time and city in front of the sky stay white whatever is playing
-            rv.setImageViewBitmap(id(ctx, "clk_day_" + i), TextBmp.fringed(reg, 11 * 2.5f, 0.8f, now.format(dayF), white));
+            rv.setImageViewBitmap(id(ctx, "clk_day_" + i), TextBmp.fringed(reg, 11 * 2.5f, 0.8f, Say.date(now, "EEEE"), white));
             rv.setImageViewBitmap(id(ctx, "clk_time_" + i), TextBmp.fringed(reg, 22 * 2.5f, 0.8f, now.format(timeF), white));
-            rv.setImageViewBitmap(id(ctx, "clk_city_" + i), TextBmp.fringed(reg, 11 * 2.5f, 0.8f, Util.capWords(k.city), white));
+            rv.setImageViewBitmap(id(ctx, "clk_city_" + i), TextBmp.fringed(reg, 11 * 2.5f, 0.8f, Say.city(k.city), white));
         }
         return rv;
     }

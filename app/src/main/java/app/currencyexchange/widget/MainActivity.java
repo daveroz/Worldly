@@ -147,14 +147,14 @@ public class MainActivity extends Activity {
             ImageView icon = new ImageView(this);
             tabIcon[i] = icon;
             item.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
-            TextView word = text(TABS[i].toUpperCase(Locale.getDefault()), 10 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.OFF);
+            TextView word = text(Say.s(TABS[i]).toUpperCase(Locale.getDefault()), 10 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.OFF);
             word.setLetterSpacing(0.1f);
             word.setPadding(0, dp(6), 0, 0);
             word.setGravity(Gravity.CENTER_HORIZONTAL);
             tabWord[i] = word;
             item.addView(word);
             item.setClickable(true);
-            item.setContentDescription(TABS[i]);
+            item.setContentDescription(Say.s(TABS[i]));
             item.setOnClickListener(v -> {
                 Theme.feel(v, Theme.TAP);
                 selectTab(t, true);
@@ -170,7 +170,7 @@ public class MainActivity extends Activity {
         pill.setPadding(dp(22), 0, dp(18), 0);
         pill.setMinimumHeight(dp(44));
         pill.setBackground(Theme.pressable(Theme.pill(this, Theme.FILL, false), Theme.pill(this, Theme.FILL_DOWN, false)));
-        pillWord = plain("Refresh", 12, Theme.uiBold(this), Theme.TEXT);
+        pillWord = plain(Say.s("Refresh"), 12, Theme.uiBold(this), Theme.TEXT);
         pillWord.setAllCaps(true); // a button: Bold capitals, spaced +0.1em, as Nova's
         pillWord.setLetterSpacing(0.1f);
         pill.addView(pillWord);
@@ -331,15 +331,10 @@ public class MainActivity extends Activity {
 
     // ------------------------------------------------------------------ pages
 
-    /** Clocks: the first city on the navy light, the others as tiles (tap one to change it), and how their skies move. */
+    /** Clocks: how many the widget shows, the cities as tiles, the first on the navy light (tap one to change it), and how their skies move. */
     private void buildClocks(LinearLayout col) {
-        header(col, "Clocks", "The cities on your World clocks widget");
-        cityGrid = vbox();
-        col.addView(cityGrid, matchWrap(0));
-        fillClockTiles();
-        hint(col, "Tap a city to choose another. Every place in the list has its own 3D scene.");
-
-        section(col, "Clocks on the widget");
+        header(col, Say.s("Clocks"), Say.s("The cities on your World clocks widget"));
+        section(col, Say.s("Clocks on the widget"));
         int at = 0;
         String[] counts = new String[ClockView.COUNTS.length];
         for (int k = 0; k < counts.length; k++) {
@@ -349,45 +344,52 @@ public class MainActivity extends Activity {
         Segmented count = new Segmented(this, counts, (int[]) null, at, k -> {
             Store.setClockCount(this, ClockView.COUNTS[k]);
             fillClockTiles();
-            refreshNow("Updating…");
+            refreshNow(Say.s("Updating…"));
         });
         add(col, count);
-        hint(col, "Up to four clocks sit in one row; six or eight in two even rows, so every clock keeps its shape.");
+        hint(col, Say.s("Up to four clocks sit in one row; six or eight in two even rows, so every clock keeps its shape."));
 
-        section(col, "Sky motion");
-        Segmented skies = new Segmented(this, new String[]{"Animated", "Still"}, new int[]{Glyph.SPARKLE, Glyph.IMAGE},
+        section(col, Say.s("Your cities"));
+        cityGrid = vbox();
+        col.addView(cityGrid, matchWrap(0));
+        fillClockTiles();
+        hint(col, Say.s("Tap a city to choose another. Every place in the list has its own 3D scene."));
+
+        section(col, Say.s("Sky motion"));
+        Segmented skies = new Segmented(this, new String[]{Say.s("Animated"), Say.s("Still")}, new int[]{Glyph.SPARKLE, Glyph.IMAGE},
                 Store.animateSkies(this) ? 0 : 1, i -> {
                     Store.setAnimateSkies(this, i == 0);
                     redrawWidgets(WidgetProvider::updateAll);
                 });
         add(col, skies);
-        hint(col, "Animated: the stars twinkle, the clouds drift, the trees sway with the wind and now and then a plane "
+        hint(col, Say.s("Animated: the stars twinkle, the clouds drift, the trees sway with the wind and now and then a plane "
                 + "crosses far away, while the screen is on. It needs the same small notification as the Sound widget and "
                 + "uses a little more battery; with Screen use allowed (Access) it uses none while another app is in "
-                + "front. Still: one picture a minute.");
+                + "front. Still: one picture a minute."));
     }
 
-    /** Rates: a currency's month ({@link #buildMonth}), the currencies (tap one to change it), how many rows, what they convert to, the bank's fee. */
+    /** Rates: how many rows the widget shows, the currencies (tap one to change it), one's month ({@link #buildMonth}), what they convert to, the bank's fee. */
     private void buildRates(LinearLayout col) {
-        header(col, "Rates", "Market and Visa, side by side");
-        buildMonth(col);
-        section(col, "Your currencies");
-        ratesList = listCard(col);
-        section(col, "Rows on the widget");
+        header(col, Say.s("Rates"), Say.s("Market and Visa, side by side"));
+        section(col, Say.s("Rows on the widget"));
         Segmented count = new Segmented(this, new String[]{"1", "2", "3", "4", "5", "6"}, (int[]) null, Store.count(this) - 1, i -> {
             Store.setCount(this, i + 1);
             fillRates();
-            refreshNow("Updating rates…");
+            refreshNow(Say.s("Updating rates…"));
         });
         add(col, count);
-        section(col, "Convert to");
+        section(col, Say.s("Your currencies"));
+        ratesList = listCard(col);
+        section(col, Say.s("Last 30 days"));
+        buildMonth(col);
+        section(col, Say.s("Convert to"));
         toList = listCard(col);
-        section(col, "Visa fee");
+        section(col, Say.s("Visa fee"));
         LinearLayout feeCard = listCard(col);
         LinearLayout row = listRow(feeCard, true);
         LinearLayout words = vbox();
-        words.addView(text("Your bank's fee", 16, Theme.uiBook(this), Theme.TEXT));
-        TextView d = text("Added to Visa's rate, as on your statement", 13, Theme.uiBook(this), Theme.TEXT_SOFT);
+        words.addView(text(Say.s("Your bank's fee"), 16, Theme.uiBook(this), Theme.TEXT));
+        TextView d = text(Say.s("Added to Visa's rate, as on your statement"), 13, Theme.uiBook(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(4), 0, 0);
         words.addView(d);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -441,6 +443,7 @@ public class MainActivity extends Activity {
         monthCard.addView(head, matchWrap(0));
 
         monthChart = new RateChart(this, true);
+        monthChart.covered = () -> dock.getHeight();
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(160));
         cp.setMargins(dp(16), dp(16), dp(16), dp(16));
         monthCard.addView(monthChart, cp);
@@ -450,11 +453,11 @@ public class MainActivity extends Activity {
         line.setBackgroundColor(Theme.hairline());
         lowHigh.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1))));
         LinearLayout two = hbox();
-        monthLow = readout(two, "Lowest");
+        monthLow = readout(two, Say.s("Lowest"));
         View between = new View(this);
         between.setBackgroundColor(Theme.hairline());
         two.addView(between, new LinearLayout.LayoutParams(Math.max(1, dp(1)), ViewGroup.LayoutParams.MATCH_PARENT));
-        monthHigh = readout(two, "Highest");
+        monthHigh = readout(two, Say.s("Highest"));
         lowHigh.addView(two, matchWrap(0));
         monthCard.addView(lowHigh, matchWrap(0));
     }
@@ -503,8 +506,8 @@ public class MainActivity extends Activity {
         String name = currencyName(code);
         monthOf.setText("1 " + (name.isEmpty() ? code : name));
         monthTo.setText(to);
-        monthNote.setText(m != null ? m.words() : code.equals(to) ? "What your rates convert to"
-                : "Its last 30 days show here after a refresh");
+        monthNote.setText(m != null ? m.words() : code.equals(to) ? Say.s("What your rates convert to")
+                : Say.s("Its last 30 days show here after a refresh"));
         if (times == null) Count.set(monthFig, rate);
         else Count.up(monthFig, rate, times == RateChart.PAGE ? 300 : 100, times[1]);
         monthChart.show(m);
@@ -512,14 +515,14 @@ public class MainActivity extends Activity {
         if (m == null) return;
         monthLow.setText(Util.fmtRate(m.low));
         monthHigh.setText(Util.fmtRate(m.high));
-        monthChart.setContentDescription(code + " in " + to + " over the last " + m.span() + " days: from " + Util.fmtRate(m.rates[0])
-                + " to " + Util.fmtRate(m.last()));
+        monthChart.setContentDescription(Say.s("%s in %s over the last %d days: from %s to %s", code, to, m.span(),
+                Util.fmtRate(m.rates[0]), Util.fmtRate(m.last())));
         if (times != null) monthChart.play(times);
     }
 
     private static String currencyName(String code) {
         try {
-            return Currency.getInstance(code).getDisplayName(Locale.ENGLISH);
+            return Say.cap(Currency.getInstance(code).getDisplayName(Say.names()));
         } catch (Exception e) {
             return "";
         }
@@ -547,17 +550,17 @@ public class MainActivity extends Activity {
             double market = Store.rate(this, code.trim().toUpperCase(Locale.ROOT), to.trim().toUpperCase(Locale.ROOT));
             Trend.Month m = code.trim().equalsIgnoreCase(to.trim()) ? null : Trend.month(hist, code, market, today);
             currencyRow(ratesList, i == 0, code, Double.isNaN(market) ? "" : rateText(market) + " " + to, m,
-                    v -> pickCurrency("Currency " + (idx + 1), c -> {
+                    v -> pickCurrency(Say.s("Currency %d", idx + 1), c -> {
                         Store.sp(this).edit().putString("fx" + idx, c).apply();
                         fillRates();
-                        refreshNow("Updating rates…");
+                        refreshNow(Say.s("Updating rates…"));
                     }));
         }
         toList.removeAllViews();
-        currencyRow(toList, true, to, "", null, v -> pickCurrency("Convert to", c -> {
+        currencyRow(toList, true, to, "", null, v -> pickCurrency(Say.s("Convert to"), c -> {
             Store.sp(this).edit().putString("to", c).apply();
             fillRates();
-            refreshNow("Updating rates…");
+            refreshNow(Say.s("Updating rates…"));
         }));
         fillMonth(null);
     }
@@ -605,14 +608,14 @@ public class MainActivity extends Activity {
 
     /** Widgets: a tile for each (tap to add it to the home screen), and how the SBB clock moves. */
     private void buildWidgets(LinearLayout col) {
-        header(col, "Widgets", "Tap one to add it to your home screen");
+        header(col, Say.s("Widgets"), Say.s("Tap one to add it to your home screen"));
         Object[][] all = {
-                {"Clocks", "World clocks on their skies", Glyph.GLOBE, ClockWidgetProvider.class},
-                {"Rates", "Market and Visa rates", Glyph.RATES, WidgetProvider.class},
-                {"SBB clock", "The Swiss railway clock", Glyph.CLOCK, SbbWidgetProvider.class},
-                {"Calendar", "Your week and next events", Glyph.CALENDAR, CalendarWidgetProvider.class},
-                {"Sound", "Lights that follow the music", Glyph.LEVELS, SoundWidgetProvider.class},
-                {"Music", "Play, pause, skip and seek", Glyph.NOTE, PlayerWidgetProvider.class}};
+                {Say.s("Clocks"), Say.s("World clocks on their skies"), Glyph.GLOBE, ClockWidgetProvider.class},
+                {Say.s("Rates"), Say.s("Market and Visa rates"), Glyph.RATES, WidgetProvider.class},
+                {Say.s("SBB clock"), Say.s("The Swiss railway clock"), Glyph.CLOCK, SbbWidgetProvider.class},
+                {Say.s("Calendar"), Say.s("Your week and next events"), Glyph.CALENDAR, CalendarWidgetProvider.class},
+                {Say.s("Sound"), Say.s("Lights that follow the music"), Glyph.LEVELS, SoundWidgetProvider.class},
+                {Say.s("Music"), Say.s("Play, pause, skip and seek"), Glyph.NOTE, PlayerWidgetProvider.class}};
         LinearLayout row = null;
         for (int i = 0; i < all.length; i++) {
             final Class<?> provider = (Class<?>) all[i][3];
@@ -652,30 +655,30 @@ public class MainActivity extends Activity {
             row.addView(t, lp);
         }
 
-        section(col, "SBB clock motion");
+        section(col, Say.s("SBB clock motion"));
         int mode = 0;
         for (int i = 0; i < 3; i++) if (MODES[i].equals(Store.sbbMode(this))) mode = i;
-        Segmented modes = new Segmented(this, new String[]{"Smooth", "Second", "Minute"},
+        Segmented modes = new Segmented(this, new String[]{Say.s("Smooth"), Say.s("Second"), Say.s("Minute")},
                 new int[]{Glyph.WAVE, Glyph.STOPWATCH, Glyph.CLOCK}, mode, i -> {
                     Store.sp(this).edit().putString("sbbMode", MODES[i]).apply();
                     redrawWidgets(SbbWidgetProvider::updateAll);
                 });
         add(col, modes);
-        hint(col, "Smooth: the second hand runs a lap in 58.5 s and the minute hand swings like the real clock. Second: one "
+        hint(col, Say.s("Smooth: the second hand runs a lap in 58.5 s and the minute hand swings like the real clock. Second: one "
                 + "picture a second. Minute: a still picture each minute, with no notification. The clock always shows the "
-                + "time where you are.");
+                + "time where you are."));
     }
 
     /** Status: what the widgets are allowed to use, and how the live data is doing. */
     private void buildStatus(LinearLayout col) {
-        header(col, "Status", "Access and live data");
-        section(col, "Access");
+        header(col, Say.s("Status"), Say.s("Access and live data"));
+        section(col, Say.s("Access"));
         accessList = listCard(col);
-        section(col, "Live data");
+        section(col, Say.s("Live data"));
         liveList = listCard(col);
-        hint(col, "Clocks update every minute and rates and weather about every 30 minutes, with no notification. Only "
+        hint(col, Say.s("Clocks update every minute and rates and weather about every 30 minutes, with no notification. Only "
                 + "moving pictures (the SBB clock's second hand, animated skies, the Sound widget) need a small "
-                + "notification, because Android requires one for live animation.");
+                + "notification, because Android requires one for live animation."));
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -750,7 +753,7 @@ public class MainActivity extends Activity {
             if (!Double.isNaN(Util.parseNum(feeIn))) e.putString("feeTxt", feeIn);
             e.apply();
         }
-        refreshNow("Refreshing…");
+        refreshNow(Say.s("Refreshing…"));
     }
 
     /**
@@ -788,7 +791,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (shown && --busy <= 0) {
                     busy = 0;
-                    pillWord.setText("Refresh");
+                    pillWord.setText(Say.s("Refresh"));
                 }
                 updateStatus();
                 fillRates();
@@ -804,13 +807,13 @@ public class MainActivity extends Activity {
         accessList.removeAllViews();
         // no Location row since 2.51: nothing the app shows needs where you are (each clock is its own city)
         boolean cal = CalendarData.allowed(this);
-        accessRow(true, Glyph.CALENDAR, "Calendar", cal ? "The Calendar widget shows your next events"
-                : "For the Calendar widget. Events never leave your phone", cal,
+        accessRow(true, Glyph.CALENDAR, Say.s("Calendar"), cal ? Say.s("The Calendar widget shows your next events")
+                : Say.s("For the Calendar widget. Events never leave your phone"), cal,
                 v -> requestPermissions(new String[]{Manifest.permission.READ_CALENDAR}, REQ_ALL));
         android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
         boolean bat = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
-        accessRow(false, Glyph.BATTERY, "Background", bat ? "The clocks keep ticking every minute"
-                : "Battery saving may pause the clocks", bat, v -> {
+        accessRow(false, Glyph.BATTERY, Say.s("Background"), bat ? Say.s("The clocks keep ticking every minute")
+                : Say.s("Battery saving may pause the clocks"), bat, v -> {
             try {
                 startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                         android.net.Uri.parse("package:" + getPackageName())));
@@ -819,8 +822,8 @@ public class MainActivity extends Activity {
             }
         });
         boolean use = ScreenUse.granted(this);
-        accessRow(false, Glyph.BATTERY, "Screen use", use ? "Animations stop while another app is in front"
-                : "So the animations use no battery while another app is in front", use, v -> {
+        accessRow(false, Glyph.BATTERY, Say.s("Screen use"), use ? Say.s("Animations stop while another app is in front")
+                : Say.s("So the animations use no battery while another app is in front"), use, v -> {
             try {
                 startActivity(new android.content.Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS,
                         android.net.Uri.parse("package:" + getPackageName())));
@@ -831,21 +834,21 @@ public class MainActivity extends Activity {
             }
         });
         boolean media = NowPlaying.hasAccess(this);
-        accessRow(false, Glyph.NOTE, "Media", media ? "Sound and Music see what's playing in any app"
-                : "For Sound and Music to see what's playing. No notifications are read", media, v -> openMediaAccess());
+        accessRow(false, Glyph.NOTE, Say.s("Media"), media ? Say.s("Sound and Music see what's playing in any app")
+                : Say.s("For Sound and Music to see what's playing. No notifications are read"), media, v -> openMediaAccess());
         boolean levels = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
         String heard = Store.sp(this).getString("soundStatus", "");
         String levelsText;
         if (!levels) {
-            levelsText = "So the lights follow the real sound (the phone's own, never the microphone)";
+            levelsText = Say.s("So the lights follow the real sound (the phone's own, never the microphone)");
         } else if ("FOLLOWING".equals(heard)) {
-            levelsText = "The lights follow the real sound";
+            levelsText = Say.s("The lights follow the real sound");
         } else if ("PHONE_SILENT".equals(heard) || "UNAVAILABLE".equals(heard)) {
-            levelsText = "This phone keeps its sound to itself, so the lights move on their own";
+            levelsText = Say.s("This phone keeps its sound to itself, so the lights move on their own");
         } else {
-            levelsText = "The lights follow the sound once something plays";
+            levelsText = Say.s("The lights follow the sound once something plays");
         }
-        accessRow(false, Glyph.LEVELS, "Sound levels", levelsText, levels,
+        accessRow(false, Glyph.LEVELS, Say.s("Sound levels"), levelsText, levels,
                 v -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_ALL));
     }
 
@@ -870,7 +873,7 @@ public class MainActivity extends Activity {
             cp.leftMargin = dp(10);
             row.addView(check, cp);
         } else {
-            TextView b = text("ALLOW", 12 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
+            TextView b = text(Say.s("ALLOW"), 12 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
             b.setLetterSpacing(0.1f);
             b.setGravity(Gravity.CENTER);
             b.setMinHeight(dp(44));
@@ -911,15 +914,15 @@ public class MainActivity extends Activity {
         long t = Store.lastFetch(this);
         String last = t == 0 ? null
                 : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(t));
-        statusRow(true, "Data refresh", last != null, last == null ? "Not refreshed yet" : "Last successful: " + last);
+        statusRow(true, Say.s("Data refresh"), last != null, last == null ? Say.s("Not refreshed yet") : Say.s("Last successful: %s", last));
 
         String mktErr = Store.sp(this).getString("mktErr", "");
-        statusRow(false, "Market rate", mktErr.isEmpty() && Store.marketAt(this) > 0,
-                Store.marketAt(this) == 0 ? "Waiting for first update"
-                        : mktErr.isEmpty() ? "Live mid-market rate from Wise" : mktErr);
+        statusRow(false, Say.s("Market rate"), mktErr.isEmpty() && Store.marketAt(this) > 0,
+                Store.marketAt(this) == 0 ? Say.s("Waiting for first update")
+                        : mktErr.isEmpty() ? Say.s("Live mid-market rate from Wise") : Say.note(mktErr));
 
         String visaErr = Store.sp(this).getString("visaErr", "");
-        statusRow(false, "Visa rate", visaErr.isEmpty(), visaErr.isEmpty() ? "Live rate from Visa" : visaErr);
+        statusRow(false, Say.s("Visa rate"), visaErr.isEmpty(), visaErr.isEmpty() ? Say.s("Live rate from Visa") : Say.note(visaErr));
 
 
         int scenes = 0; // the real cities behind the clocks (2.31), and the credit their map data asks for
@@ -927,57 +930,56 @@ public class MainActivity extends Activity {
             String[] list = getAssets().list("scenes");
             scenes = list == null ? 0 : list.length;
         } catch (java.io.IOException ignored) { }
-        statusRow(false, "City scenes", scenes > 0, scenes + " places · map © OpenStreetMap contributors, Overture Maps"
+        statusRow(false, Say.s("City scenes"), scenes > 0, Say.s("%d places · map © OpenStreetMap contributors, Overture Maps"
                 + " (ODbL) · landmarks CC0 (alexwohlbruck/landmarks) · Eiffel Tower after Florian Cassayre's drawing (MIT) · boats Kenney's Watercraft Kit (CC0) · terrain Mapzen"
-                + " · helicopter \u201cHELICOPTER\u201d by pranav27, Sketchfab (CC BY 4.0), simplified");
+                + " · helicopter \u201cHELICOPTER\u201d by pranav27, Sketchfab (CC BY 4.0), simplified", scenes));
 
         SharedPreferences sp = Store.sp(this);
         long ok = sp.getLong("clockOkAt", 0), bad = sp.getLong("clockErrAt", 0);
         java.text.SimpleDateFormat hms = new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault());
         if (bad > ok) {
-            statusRow(false, "Clock updates", false, "Failed at " + hms.format(new Date(bad)) + " ("
-                    + sp.getString("clockErrWho", "") + "): " + sp.getString("clockErrMsg", ""));
+            statusRow(false, Say.s("Clock updates"), false, Say.s("Failed at %s (%s): %s", hms.format(new Date(bad)),
+                    Say.note(sp.getString("clockErrWho", "")), sp.getString("clockErrMsg", "")));
         } else {
             long nx = sp.getLong("clockNextAt", 0);
-            String next = nx == 0 ? "" : " · next " + hms.format(new Date(nx)) + " (" + sp.getString("clockNextWho", "") + ")";
-            statusRow(false, "Clock updates", ok > 0 && System.currentTimeMillis() - ok < 3 * 60_000L,
-                    (ok == 0 ? "No update yet" : "Last " + hms.format(new Date(ok)) + " (" + sp.getString("clockOkWho", "")
-                            + ")") + next);
+            String next = nx == 0 ? "" : Say.s(" · next %s (%s)", hms.format(new Date(nx)), Say.note(sp.getString("clockNextWho", "")));
+            statusRow(false, Say.s("Clock updates"), ok > 0 && System.currentTimeMillis() - ok < 3 * 60_000L,
+                    (ok == 0 ? Say.s("No update yet") : Say.s("Last %s (%s)", hms.format(new Date(ok)), Say.note(sp.getString("clockOkWho", ""))))
+                            + next);
         }
 
         String geoErr = Store.sp(this).getString("geoErr", "");
-        statusRow(false, "Cities", geoErr.isEmpty(), geoErr.isEmpty() ? "All cities found" : geoErr);
+        statusRow(false, Say.s("Cities"), geoErr.isEmpty(), geoErr.isEmpty() ? Say.s("All cities found") : Say.note(geoErr));
 
     }
 
-    /** The clock tiles, two to a row, one for each of the widget's clocks (tap one to change its city). */
+    /**
+     * The clock tiles, one for each of the widget's clocks (tap one to change its city): the first across the page on the
+     * navy light, then two to a row, one left without a neighbour across it too. All as tall, their words the same sizes.
+     */
     private void fillClockTiles() {
         cityGrid.removeAllViews();
         int n = Store.clockCount(this);
-        cityGrid.addView(firstClock(), matchWrap(0));
         LinearLayout row = null;
-        for (int i = 1; i < n; i++) {
+        for (int i = 0; i < n; i++) {
             final int slot = i;
-            if (i % 2 == 1) {
+            boolean first = i == 0, starts = first || i % 2 == 1;
+            if (starts) {
                 row = hbox();
-                cityGrid.addView(row, matchWrap(10));
+                cityGrid.addView(row, matchWrap(first ? 0 : 10));
             }
-            boolean wide = i % 2 == 1 && i == n - 1; // the last one with no neighbour takes the row, its time on the right
-            LinearLayout t = tile(false), words = wide ? vbox() : t;
-            t.setGravity(wide ? Gravity.CENTER_VERTICAL : Gravity.START);
+            LinearLayout t = tile(false);
+            if (first) t.setBackground(Theme.pressable(new Light(this, Light.NAVY), Theme.box(this, Theme.PRESS, 0, 0)));
+            t.setGravity(Gravity.START);
             t.setPadding(dp(16), dp(14), dp(16), dp(12));
             cityName[i] = text("", 17, Theme.uiBook(this), Theme.TEXT);
             cityName[i].setSingleLine(true);
             cityName[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
-            words.addView(cityName[i]);
-            words.addView(new View(this), new LinearLayout.LayoutParams(1, dp(8), wide ? 0f : 1f)); // a short gap; a taller neighbour's room goes here
-            cityWhen[i] = text("", 13, Theme.uiBook(this), Theme.TEXT_SOFT);
-            words.addView(cityWhen[i]);
+            t.addView(cityName[i]);
+            t.addView(new View(this), new LinearLayout.LayoutParams(1, dp(8), 1f)); // a short gap; a taller neighbour's room goes here
+            cityWhen[i] = text("", 13, Theme.uiBook(this), first ? Light.soft(Light.NAVY) : Theme.TEXT_SOFT);
+            t.addView(cityWhen[i]);
             cityTime[i] = chrome("", 38);
-            if (wide) {
-                t.setOrientation(LinearLayout.HORIZONTAL);
-                t.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            }
             t.addView(cityTime[i]);
             t.setClickable(true);
             t.setOnClickListener(v -> {
@@ -986,50 +988,26 @@ public class MainActivity extends Activity {
             });
             // as tall as what's in it (3.2; 150 dp until then), and as tall as the other in its row
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-            lp.leftMargin = i % 2 == 1 ? 0 : dp(10);
+            lp.leftMargin = starts ? 0 : dp(10);
             row.addView(t, lp);
         }
         updateClockTiles();
     }
 
-    /** The first city (3.7): the page's main card, across it, on the navy light, its time big. */
-    private View firstClock() {
-        LinearLayout t = vbox();
-        t.setBackground(Theme.pressable(new Light(this, Light.NAVY), Theme.box(this, Theme.PRESS, 0, 0)));
-        t.setPadding(dp(16), dp(16), dp(16), dp(16));
-        cityName[0] = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.label(Light.NAVY));
-        cityName[0].setSingleLine(true); // before the capitals, which it would undo
-        cityName[0].setAllCaps(true);
-        cityName[0].setLetterSpacing(0.08f);
-        cityName[0].setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.addView(cityName[0]);
-        cityTime[0] = chrome("", 52 / Theme.FONT_SCALE);
-        t.addView(cityTime[0], matchWrap(8));
-        cityWhen[0] = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Light.soft(Light.NAVY));
-        t.addView(cityWhen[0], matchWrap(6));
-        t.setClickable(true);
-        t.setOnClickListener(v -> {
-            Theme.feel(v, Theme.TAP);
-            pickCity(0);
-        });
-        return t;
-    }
-
     /** The clock tiles: each city's name, day and offset, and its time now. */
     private void updateClockTiles() {
         if (cityName[0] == null || cityGrid == null) return;
-        int n = Math.min(Store.clockCount(this), cityGrid.getChildCount() * 2 - 1); // the first alone, then two a row
+        int n = Math.min(Store.clockCount(this), Math.max(0, cityGrid.getChildCount() * 2 - 1)); // the first alone, then two a row
         ClockView.Clock[] ks = ClockView.clocks(this, System.currentTimeMillis(), n);
-        DateTimeFormatter dayF = DateTimeFormatter.ofPattern("EEEE", Locale.getDefault());
         DateTimeFormatter timeF = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault());
         for (int i = 0; i < n; i++) {
             if (cityName[i] == null) continue;
             ZonedDateTime now = ZonedDateTime.now(ks[i].zone);
-            cityName[i].setText(Util.capWords(ks[i].city));
+            cityName[i].setText(Say.city(ks[i].city));
             int off = now.getOffset().getTotalSeconds() / 60;
             String utc = "UTC" + (off < 0 ? "−" : "+") + Math.abs(off) / 60 + (Math.abs(off) % 60 == 0 ? ""
                     : String.format(Locale.US, ":%02d", Math.abs(off) % 60));
-            cityWhen[i].setText(now.format(dayF) + " · " + utc);
+            cityWhen[i].setText(Say.date(now, "EEEE") + " · " + utc);
             cityTime[i].setText(now.format(timeF));
         }
     }
@@ -1053,7 +1031,7 @@ public class MainActivity extends Activity {
         if (awm != null && awm.isRequestPinAppWidgetSupported()) {
             awm.requestPinAppWidget(new ComponentName(this, provider), null, null);
         } else {
-            Toast.makeText(this, "Long-press your home screen > Widgets > Worldly.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Say.s("Long-press your home screen > Widgets > Worldly."), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1062,26 +1040,32 @@ public class MainActivity extends Activity {
     private interface Pick<T> { void on(T value); }
 
     private static final class Item {
-        final String title, sub;
+        final String title, sub, hay;
         final Object payload;
-        Item(String title, String sub, Object payload) { this.title = title; this.sub = sub; this.payload = payload; }
-        String hay() { return (title + " " + sub).toLowerCase(Locale.ROOT); }
+        /** {@code also}: its English name, found by a search too. */
+        Item(String title, String sub, String also, Object payload) {
+            this.title = title;
+            this.sub = sub;
+            this.payload = payload;
+            hay = Say.plain(title + " " + sub + " " + also);
+        }
     }
 
     /** A clock's city: only the list's places with their own 3D scene (2.41; no online search, which found places without one). */
     private void pickCity(final int slot) {
         List<Item> items = new ArrayList<>();
         for (CityData.City c : CityData.all(this)) {
-            if (WorldScene.has(this, c.name, c.cc)) items.add(new Item(c.name, c.country() + "  ·  " + c.tz, c));
+            if (WorldScene.has(this, c.name, c.cc)) items.add(new Item(Say.city(c.name), c.country() + "  ·  " + c.tz, c.name, c));
         }
-        showPicker("City " + (slot + 1), items, p -> {
+        if (Say.spanish()) items.sort((a, b) -> Say.plain(a.title).compareTo(Say.plain(b.title)));
+        showPicker(Say.s("City %d", slot + 1), items, p -> {
             CityData.City c = (CityData.City) p.payload;
             String name = c.name;
             JSONObject geo = c.toGeo();
             Store.putGeo(this, name, geo);
             Store.sp(this).edit().putString("city" + slot, name).apply();
             updateClockTiles();
-            refreshNow("Updating…");
+            refreshNow(Say.s("Updating…"));
         });
     }
 
@@ -1092,7 +1076,7 @@ public class MainActivity extends Activity {
         for (Currency c : all) {
             String code = c.getCurrencyCode();
             if (code.startsWith("X") || code.length() != 3) continue; // metals, test codes, supranational units
-            items.add(new Item(code, c.getDisplayName(Locale.ENGLISH), code));
+            items.add(new Item(code, Say.cap(c.getDisplayName(Say.names())), c.getDisplayName(Locale.ENGLISH), code));
         }
         showPicker(title, items, p -> done.on((String) p.payload));
     }
@@ -1108,7 +1092,7 @@ public class MainActivity extends Activity {
         t.setLetterSpacing(0.02f);
         t.setPadding(dp(4), 0, 0, dp(12));
         root.addView(t);
-        final EditText q = input("", InputType.TYPE_CLASS_TEXT, false, "Search");
+        final EditText q = input("", InputType.TYPE_CLASS_TEXT, false, Say.s("Search"));
         root.addView(q);
         final ListView lv = new ListView(this);
         lv.setDividerHeight(0);
@@ -1141,9 +1125,9 @@ public class MainActivity extends Activity {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
             @Override public void afterTextChanged(Editable s) {
-                final String f = s.toString().trim().toLowerCase(Locale.ROOT);
+                final String f = Say.plain(s.toString().trim());
                 shown.clear();
-                for (Item it : base) if (f.isEmpty() || it.hay().contains(f)) shown.add(it);
+                for (Item it : base) if (f.isEmpty() || it.hay.contains(f)) shown.add(it);
                 ad.notifyDataSetChanged();
             }
         });

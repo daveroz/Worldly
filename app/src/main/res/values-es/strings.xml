@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android itself shows (the widget list), in the phone's language; the app's own words are in Say.java -->
+<resources>
+    <string name="widget_desc">Tasas de mercado y de Visa lado a lado; toca una fila para convertir</string>
+    <string name="currency_name">Tasas</string>
+    <string name="clocks_name">Relojes del mundo</string>
+    <string name="clocks_desc">Los relojes de tus ciudades, cada uno con su cielo en vivo</string>
+    <string name="sbb_name">Reloj SBB</string>
+    <string name="sbb_desc">El reloj de las estaciones suizas, con el movimiento real del segundero</string>
+    <string name="cal_name">Calendario</string>
+    <string name="cal_desc">La semana y tus próximos eventos</string>
+    <string name="sound_name">Sonido</string>
+    <string name="sound_desc">Las luces de Deco: una pared de luces que sigue lo que suena, en su color</string>
+    <string name="player_name">Música</string>
+    <string name="player_desc">Reproduce, pausa, salta y avanza en lo que suena, en su color</string>
+    <string name="sound_prev">Anterior</string>
+    <string name="sound_play_pause">Reproducir o pausar</string>
+    <string name="sound_next">Siguiente</string>
+    <string name="sound_seek">Posición en la canción: toca para saltar</string>
+    <string name="new_event">Nuevo evento</string>
+</resources>

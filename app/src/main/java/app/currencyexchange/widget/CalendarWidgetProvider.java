@@ -157,7 +157,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         android.graphics.Typeface tf = Theme.uiMedium(ctx);
         LocalDate today = LocalDate.now();
         long now = System.currentTimeMillis();
-        java.util.Locale loc = java.util.Locale.getDefault();
+        java.util.Locale loc = Say.dates();
 
         // The text is in its own colours, with the lens's colour fringe; only today and "in 5 minutes" are in the light. Labels (what something is, when it is) are in the quiet colour,
         // tinted by the song; the divider and the "+" are in its line colour.
@@ -170,8 +170,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         rv.setImageViewBitmap(R.id.btn_add, addButton(scene));
         t(rv, tf, R.id.cal_month, today.format(java.time.format.DateTimeFormatter.ofPattern("MMMM", loc)).toUpperCase(loc), white, 16, 0.82f, false);
         int week = today.get(java.time.temporal.WeekFields.of(java.time.DayOfWeek.SUNDAY, 1).weekOfYear());
-        t(rv, tf, R.id.cal_sub, "Today, " + today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", loc))
-                + "  \u00B7  Week " + week, muted, 11, 0.8f, false);
+        t(rv, tf, R.id.cal_sub, Say.s("Today, %s  \u00B7  Week %d", today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", loc)), week), muted, 11, 0.8f, false);
 
         // week row, Sunday first; today sits on a solid tile in the song's colour, covering its day name and number
         LocalDate sunday = today.minusDays(today.getDayOfWeek().getValue() % 7);
@@ -180,7 +179,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
             LocalDate d = sunday.plusDays(i);
             boolean isToday = d.equals(today);
             int col = rid(ctx, "wk_col_" + i), lab = rid(ctx, "wk_label_" + i), num = rid(ctx, "wk_num_" + i);
-            String name = d.format(java.time.format.DateTimeFormatter.ofPattern("EEE", loc)).toUpperCase(loc);
+            String name = Say.date(d, "EEE").toUpperCase(loc);
             String day = String.valueOf(d.getDayOfMonth());
             if (isToday) { // solid, like a button; its text has the fringe all text has
                 rv.setInt(col, "setBackgroundResource", R.drawable.cal_today); // no colour of its own since 2.26
@@ -199,10 +198,10 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         java.time.format.DateTimeFormatter tfmt = java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT);
         java.util.List<Object> lines = new java.util.ArrayList<>(); // a CalendarData.Event, or a String[] {title, detail}
         if (!allowed) {
-            lines.add(new String[]{"Calendar access needed", "Tap to open settings"});
+            lines.add(new String[]{Say.s("Calendar access needed"), Say.s("Tap to open settings")});
         } else {
             boolean todayHasEvents = !events.isEmpty() && events.get(0).date.equals(today);
-            if (!todayHasEvents) lines.add(new String[]{"Nothing scheduled today", events.isEmpty() ? "Nothing in the next 120 days" : ""});
+            if (!todayHasEvents) lines.add(new String[]{Say.s("Nothing scheduled today"), events.isEmpty() ? Say.s("Nothing in the next 120 days") : ""});
             lines.addAll(events);
         }
         LocalDate shownDay = null;
@@ -222,7 +221,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
                 shownDay = day;
                 rv.setViewVisibility(dayCol, android.view.View.VISIBLE);
                 boolean isToday = day.equals(today);
-                t(rv, tf, dname, day.format(java.time.format.DateTimeFormatter.ofPattern("EEE", loc)).toUpperCase(loc),
+                t(rv, tf, dname, Say.date(day, "EEE").toUpperCase(loc),
                         isToday ? white : Theme.MUTED, 9.5f, 0.8f, false);
                 t(rv, tf, dnum, String.valueOf(day.getDayOfMonth()), isToday ? white : soft, 15, 0.8f, false);
             } else {
@@ -243,7 +242,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
             rv.setViewVisibility(bar, android.view.View.VISIBLE);
             rv.setInt(bar, "setColorFilter", ev.color != 0 ? (0xFF000000 | ev.color) : scene.key);
             String tm;
-            if (ev.allDay) tm = "All day";
+            if (ev.allDay) tm = Say.s("All day");
             else {
                 java.time.ZoneId z = java.time.ZoneId.systemDefault();
                 tm = java.time.Instant.ofEpochMilli(ev.begin).atZone(z).format(tfmt) + " - "
@@ -253,10 +252,10 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
             t(rv, tf, time, tm, muted, 11, 0.8f, false);
             String h = "";
             if (!ev.allDay && ev.date.equals(today)) {
-                if (ev.begin <= now) h = "now";
+                if (ev.begin <= now) h = Say.s("now");
                 else {
                     long mins = (ev.begin - now + 59_999L) / 60_000L;
-                    if (mins <= 90) h = "in " + mins + (mins == 1 ? " minute" : " minutes");
+                    if (mins <= 90) h = mins == 1 ? Say.s("in 1 minute") : Say.s("in %d minutes", mins);
                 }
             }
             t(rv, tf, hint, h, label, 11, 0.8f, true);

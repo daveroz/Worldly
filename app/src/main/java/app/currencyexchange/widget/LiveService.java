@@ -158,7 +158,7 @@ public class LiveService extends Service {
     private void startAsForeground() {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Keeping widgets live", NotificationManager.IMPORTANCE_MIN);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, Say.s("Keeping widgets live"), NotificationManager.IMPORTANCE_MIN);
             ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
         }
@@ -166,8 +166,8 @@ public class LiveService extends Service {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_clock)
-                .setContentTitle("Widgets running")
-                .setContentText("Keeps the widgets moving while the screen is on")
+                .setContentTitle(Say.s("Widgets running"))
+                .setContentText(Say.s("Keeps the widgets moving while the screen is on"))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .build();

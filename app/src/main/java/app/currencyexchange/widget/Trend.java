@@ -76,8 +76,8 @@ final class Trend {
         /** "1.3% lower than 30 days ago". */
         String words() {
             int t = tenths();
-            String ago = span() == 1 ? "yesterday" : span() + " days ago";
-            return t == 0 ? "The same as " + ago : percent(t) + (t < 0 ? " lower than " : " higher than ") + ago;
+            String ago = span() == 1 ? Say.s("yesterday") : Say.s("%d days ago", span());
+            return t == 0 ? Say.s("The same as %s", ago) : Say.s(t < 0 ? "%s lower than %s" : "%s higher than %s", percent(t), ago);
         }
 
         /** "\u22121.3%", "+0.6%", "0%". */
