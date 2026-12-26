@@ -279,9 +279,9 @@ final class Theme {
         return g;
     }
 
-    /** A result (the converter's market and Visa figures): on the ground, no frame, as Nova's {@code .result}. */
+    /** A result (the converter's market and Visa figures): a step above the dialog, no frame, as Nova's {@code .result}. */
     static Drawable result(Context c) {
-        return box(c, GROUND, 0, 0);
+        return box(c, RAISED, 0, 0);
     }
 
     /** A card ({@link #card}): a flat fill in its shape, and a line round it when it has one. */
@@ -329,12 +329,12 @@ final class Theme {
     }
 
     /**
-     * A button with words: a pill, the floating action's shape (its ends half its height round), on the ground or, for
+     * A button with words: a pill, the floating action's shape (its ends half its height round), on the raised ground, which shows on a card, or, for
      * the screen's main action, filled in burnt sienna (#8B5333) with ecru words; held, a step lighter (sienna, darker). Only the shape is the pill's.
      */
     static Drawable button(Context c, boolean lit, boolean pressed) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(lit ? (pressed ? FILL_DOWN : FILL) : (pressed ? CHOSEN : GROUND));
+        g.setColor(lit ? (pressed ? FILL_DOWN : FILL) : (pressed ? CHOSEN : RAISED));
         g.setCornerRadius(dp(c, 22));
         return g;
     }
@@ -424,11 +424,11 @@ final class Theme {
         return box(c, pressed ? CHOSEN : GROUND, 0, 0);
     }
 
-    /** A round button for an icon alone (44, the converter's swap): a disc on the ground, no ring; held, #36332D. */
+    /** A round button for an icon alone (44, the converter's swap): a disc on the raised ground, which shows on a card, no ring; held, #36332D. */
     static Drawable iconButton(Context c, boolean pressed) {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
-        g.setColor(pressed ? CHOSEN : GROUND);
+        g.setColor(pressed ? CHOSEN : RAISED);
         return g;
     }
 
