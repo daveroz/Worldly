@@ -216,7 +216,10 @@ public class ConverterActivity extends Activity {
         inCode.setLetterSpacing(0.08f);
         inCode.setPadding(dp(8), dp(4), 0, 0);
         amountBox.addView(inCode);
-        card.addView(amountBox, matchWrap(16));
+        LinearLayout typed = hbox(); // the box, and at its right what turns the conversion round
+        typed.setGravity(Gravity.CENTER_VERTICAL);
+        typed.addView(amountBox, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(typed, matchWrap(16));
 
         // swap direction: a round button, a disc on the ground, its arrows in ink
         FrameLayout swap = new FrameLayout(this);
@@ -232,10 +235,8 @@ public class ConverterActivity extends Activity {
             refreshPair();
         });
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(dp(44), dp(44));
-        sl.gravity = Gravity.CENTER_HORIZONTAL;
-        sl.topMargin = dp(12);
-        sl.bottomMargin = dp(12);
-        card.addView(swap, sl);
+        sl.leftMargin = dp(12);
+        typed.addView(swap, sl);
 
         // results: market and Visa on the ground, as Nova's results, no frame; a hairline between them
         LinearLayout res = vbox();
@@ -257,7 +258,7 @@ public class ConverterActivity extends Activity {
         visaVal = chrome(26);
         visaCode = text("", 13, Theme.uiMedium(this), Theme.MUTED);
         res.addView(resultRow(visa, visaVal, visaCode));
-        card.addView(res, matchWrap(0));
+        card.addView(res, matchWrap(16));
 
         note = text("", 13, Theme.uiBook(this), Theme.MUTED);
         note.setPadding(0, dp(10), 0, 0);

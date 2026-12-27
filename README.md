@@ -64,7 +64,7 @@ Four tabs, in Nova, the driver display (see "Visual language"):
 - **The converter** (tap a currency row): a Nova dialog, #12110F with no line round it, CONVERTER with the rate and its last 30 days as a
   small line under it, on the sand light (since 3.7), the currencies as a switch with their flags, the amount in a box whose bar is clay while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
-  as a disc on the ground, and MARKET and Visa as readouts on the ground, their figures in ecru.
+  as a disc at the box's right (3.9), and MARKET and Visa as readouts on the ground, their figures in ecru.
 - **Choices are switches** (`Segmented`), after a car's mode selector: the options side by side in square cells on one
   ground, the chosen one lighter (#4A463E) with its word in ecru; tap a word or swipe across.
 - **Buttons and switches tick**: a light tap under the finger as you press a button, tab, tile or row, and a firmer
