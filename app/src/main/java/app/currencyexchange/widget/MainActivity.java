@@ -80,11 +80,18 @@ public class MainActivity extends Activity {
     // rates
     private LinearLayout ratesList, toList;
     /** The month's card (3.7): which currency it shows, its figure and its chart. */
-    private LinearLayout stripBox, monthCard, lowHigh;
-    private TextView monthOf, monthFig, monthTo, monthNote, monthLow, monthHigh;
+    private LinearLayout monthCard, monthHead, lowHigh;
+    private TextView monthOf, monthFig, monthTo, monthNote, monthWhy, monthLow, monthHigh, ratesIn;
     private RateChart monthChart;
-    /** The currencies in the strip, so it's only built again when they change. */
-    private String stripOf = "";
+    /** What it shows: the month, the rate now and the currency's name. */
+    private Trend.Month month;
+    private double monthRate;
+    /** The day of it being read (-1: now). */
+    private int readDay = -1;
+    private String monthName = "";
+    /** The currencies' lines ({@link #rateRow}): their ground, the hairline over each, its name and its pencil. */
+    private View[] rateLines = {}, rateHairs = {}, ratePencils = {};
+    private TextView[] rateNames = {};
     private EditText fee;
     // status
     private LinearLayout accessList, liveList;
@@ -368,7 +375,7 @@ public class MainActivity extends Activity {
                 + "front. Still: one picture a minute."));
     }
 
-    /** Rates: how many rows the widget shows, the currencies (tap one to change it), one's month ({@link #buildMonth}), what they convert to, the bank's fee. */
+    /** Rates: how many rows the widget shows, the currencies (tap one for its month, {@link #buildMonth}; its pencil changes it), what they convert to, the bank's fee. */
     private void buildRates(LinearLayout col) {
         header(col, Say.s("Rates"), Say.s("Market and Visa, side by side"));
         section(col, Say.s("Rows on the widget"));
@@ -379,8 +386,19 @@ public class MainActivity extends Activity {
         });
         add(col, count);
         section(col, Say.s("Your currencies"));
+        TextView title = (TextView) col.getChildAt(col.getChildCount() - 1);
+        col.removeView(title);
+        LinearLayout both = hbox(); // the title, and opposite it what the rates are in
+        both.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ratesIn = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
+        ratesIn.setAllCaps(true);
+        ratesIn.setLetterSpacing(0.1f);
+        ratesIn.setPadding(dp(12), 0, 0, dp(12));
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rp.gravity = Gravity.BOTTOM;
+        both.addView(ratesIn, rp);
+        col.addView(both, matchWrap(0));
         ratesList = listCard(col);
-        section(col, Say.s("Last 30 days"));
         buildMonth(col);
         section(col, Say.s("Convert to"));
         toList = listCard(col);
@@ -413,37 +431,48 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * The month (3.7): a strip of your currencies, and the picked one's rate on the sand light over its last 30 days as a
-     * line, with the lowest and the highest under it.
+     * The month (3.7): the picked currency's rate on the sand light, low (3.9: how it moved is beside it), over its last
+     * 30 days as a line, with the lowest and the highest under it. A touch on the line reads that day on top.
      */
     private void buildMonth(LinearLayout col) {
-        stripBox = vbox();
-        col.addView(stripBox, matchWrap(0));
         monthCard = listCard(col);
-        LinearLayout head = vbox();
-        head.setBackground(new Light(this, Light.SAND));
-        head.setPadding(dp(16), dp(16), dp(16), dp(16));
+        ((LinearLayout.LayoutParams) monthCard.getLayoutParams()).topMargin = dp(12);
+        monthHead = vbox();
+        monthHead.setBackground(new Light(this, Light.SAND, true));
+        monthHead.setPadding(dp(16), dp(11), dp(16), dp(7)); // the figure's own line leaves room over and under it
         monthOf = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.label(Light.SAND));
         monthOf.setSingleLine(true); // before the capitals, which it would undo
         monthOf.setAllCaps(true);
         monthOf.setLetterSpacing(0.08f);
         monthOf.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        head.addView(monthOf);
+        monthOf.setIncludeFontPadding(false);
+        monthHead.addView(monthOf);
         LinearLayout figure = hbox();
-        monthFig = chrome("", 34 / Theme.FONT_SCALE);
+        monthFig = chrome("", 28 / Theme.FONT_SCALE);
         monthFig.setMaxLines(1);
         figure.addView(monthFig);
         monthTo = text("", 13 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.soft(Light.SAND));
         monthTo.setLetterSpacing(0.08f);
-        monthTo.setPadding(dp(9), 0, 0, 0);
+        monthTo.setPadding(dp(8), 0, dp(12), 0);
+        monthTo.setIncludeFontPadding(false);
         figure.addView(monthTo);
-        head.addView(figure, matchWrap(8));
         monthNote = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Light.soft(Light.SAND));
-        head.addView(monthNote, matchWrap(6));
-        monthCard.addView(head, matchWrap(0));
+        monthNote.setIncludeFontPadding(false);
+        monthNote.setSingleLine(true);
+        monthNote.setGravity(Gravity.END);
+        figure.addView(monthNote, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        monthHead.addView(figure, matchWrap(0));
+        monthWhy = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Light.soft(Light.SAND));
+        monthWhy.setPadding(0, 0, 0, dp(5));
+        monthHead.addView(monthWhy, matchWrap(0));
+        monthHead.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) v.post(this::noteMonth);
+        });
+        monthCard.addView(monthHead, matchWrap(0));
 
         monthChart = new RateChart(this, true);
         monthChart.covered = () -> dock.getHeight();
+        monthChart.read(true, this::sayMonth);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(160));
         cp.setMargins(dp(16), dp(16), dp(16), dp(16));
         monthCard.addView(monthChart, cp);
@@ -478,38 +507,23 @@ public class MainActivity extends Activity {
 
     /** The month's card for the currency picked; {@code times} ({@link RateChart}) as it comes in, null when it only changes. */
     private void fillMonth(long[] times) {
-        int n = Store.count(this);
         String to = Store.to(this).trim().toUpperCase(Locale.ROOT);
-        String[] codes = new String[n];
-        for (int i = 0; i < n; i++) codes[i] = Store.from(this, i).trim().toUpperCase(Locale.ROOT);
-        int at = Math.max(0, Math.min(n - 1, Store.sp(this).getInt("monthRow", 0)));
-        String all = String.join(" ", codes);
-        if (!all.equals(stripOf)) {
-            stripOf = all;
-            stripBox.removeAllViews();
-            if (n > 1) {
-                Segmented strip = new Segmented(this, codes, (int[]) null, at, i -> {
-                    Store.sp(this).edit().putInt("monthRow", i).apply();
-                    fillMonth(RateChart.SECTION);
-                }).strip();
-                LinearLayout.LayoutParams sp = matchWrap(0);
-                sp.bottomMargin = dp(16);
-                stripBox.addView(strip, sp);
-                strip.post(strip::fit);
-            }
-        }
-        String code = codes[at];
+        int at = pickedRate();
+        String code = Store.from(this, at).trim().toUpperCase(Locale.ROOT);
         double rate = Store.rate(this, code, to);
         Trend.Month m = code.equals(to) ? null
                 : Trend.month(Store.hist(this, to), code, rate, java.time.LocalDate.now(java.time.ZoneOffset.UTC));
         if (Double.isNaN(rate) && m != null) rate = m.last();
         String name = currencyName(code);
-        monthOf.setText("1 " + (name.isEmpty() ? code : name));
+        month = m;
+        monthRate = rate;
+        monthName = name.isEmpty() ? code : name;
         monthTo.setText(to);
-        monthNote.setText(m != null ? m.words() : code.equals(to) ? Say.s("What your rates convert to")
+        monthWhy.setVisibility(m == null ? View.VISIBLE : View.GONE);
+        monthWhy.setText(m != null ? "" : code.equals(to) ? Say.s("What your rates convert to")
                 : Say.s("Its last 30 days show here after a refresh"));
-        if (times == null) Count.set(monthFig, rate);
-        else Count.up(monthFig, rate, times == RateChart.PAGE ? 300 : 100, times[1]);
+        sayMonth(-1);
+        if (times != null) Count.up(monthFig, rate, times == RateChart.PAGE ? 300 : 100, times[1]);
         monthChart.show(m);
         lowHigh.setVisibility(m == null ? View.GONE : View.VISIBLE);
         if (m == null) return;
@@ -518,6 +532,37 @@ public class MainActivity extends Activity {
         monthChart.setContentDescription(Say.s("%s in %s over the last %d days: from %s to %s", code, to, m.span(),
                 Util.fmtRate(m.rates[0]), Util.fmtRate(m.last())));
         if (times != null) monthChart.play(times);
+    }
+
+    /** Which of your currencies the month is of. */
+    private int pickedRate() {
+        return Math.max(0, Math.min(Store.count(this) - 1, Store.sp(this).getInt("monthRow", 0)));
+    }
+
+    /** The month's head: the rate now, or on day {@code i} of the month while that one is read (-1: now). */
+    private void sayMonth(int i) {
+        readDay = i;
+        boolean now = i < 0 || month == null;
+        monthOf.setText("1 " + monthName + (now ? "" : " \u00B7 " + Say.date(month.days[i], "d MMM")));
+        Count.set(monthFig, now ? monthRate : month.rates[i]);
+        noteMonth();
+    }
+
+    /** Beside the figure, how it moved over the month, or how the day read is beside today; in short where it's tight. */
+    private void noteMonth() {
+        if (month == null) {
+            monthNote.setText("");
+            return;
+        }
+        if (readDay >= 0) {
+            monthNote.setText(month.beside(readDay));
+            return;
+        }
+        float room = monthHead.getWidth() - dp(32) - monthFig.getPaint().measureText(Util.fmtRate(monthRate))
+                - monthTo.getPaint().measureText(monthTo.getText().toString()) - dp(22);
+        String all = month.words();
+        monthNote.setText(monthHead.getWidth() > 0 && monthNote.getPaint().measureText(all) > room ? month.brief() : all);
+        monthNote.setContentDescription(all);
     }
 
     private static String currencyName(String code) {
@@ -542,6 +587,10 @@ public class MainActivity extends Activity {
         ratesList.removeAllViews();
         String to = Store.to(this);
         int n = Store.count(this);
+        rateLines = new View[n];
+        rateHairs = new View[n];
+        ratePencils = new View[n];
+        rateNames = new TextView[n];
         org.json.JSONObject hist = Store.hist(this, to);
         java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneOffset.UTC);
         for (int i = 0; i < n; i++) {
@@ -549,15 +598,17 @@ public class MainActivity extends Activity {
             String code = Store.from(this, i);
             double market = Store.rate(this, code.trim().toUpperCase(Locale.ROOT), to.trim().toUpperCase(Locale.ROOT));
             Trend.Month m = code.trim().equalsIgnoreCase(to.trim()) ? null : Trend.month(hist, code, market, today);
-            currencyRow(ratesList, i == 0, code, Double.isNaN(market) ? "" : rateText(market) + " " + to, m,
+            rateRow(i, code, Double.isNaN(market) ? "--" : rateText(market), m,
                     v -> pickCurrency(Say.s("Currency %d", idx + 1), c -> {
                         Store.sp(this).edit().putString("fx" + idx, c).apply();
                         fillRates();
                         refreshNow(Say.s("Updating rates…"));
                     }));
         }
+        ratesIn.setText(Say.s("in %s", to.trim().toUpperCase(Locale.ROOT)));
+        markRates(false);
         toList.removeAllViews();
-        currencyRow(toList, true, to, "", null, v -> pickCurrency(Say.s("Convert to"), c -> {
+        currencyRow(toList, true, to, v -> pickCurrency(Say.s("Convert to"), c -> {
             Store.sp(this).edit().putString("to", c).apply();
             fillRates();
             refreshNow(Say.s("Updating rates…"));
@@ -566,10 +617,86 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * A currency's line: its flag, code and name, what it's worth on the right with how much that changed over the month
-     * under it (down in sage, up in clay, as the widget's arrows), and a chevron.
+     * One of your currencies on one line (3.9): its flag, code and name, what it's worth and how much that changed over
+     * the month (down in sage, up in clay, as the widget's arrows). Tap it for its month; the pencil of the one picked
+     * ({@code change}) puts another in its place.
      */
-    private void currencyRow(LinearLayout card, boolean first, String code, String value, Trend.Month m, View.OnClickListener l) {
+    private void rateRow(int i, String code, String value, Trend.Month m, View.OnClickListener change) {
+        String c = code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
+        View line = new View(this);
+        line.setBackgroundColor(Theme.hairline());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1)));
+        lp.leftMargin = dp(16);
+        lp.bottomMargin = -Math.max(1, dp(1)); // over the line's ground, so hiding it moves nothing
+        ratesList.addView(line, lp);
+        LinearLayout row = hbox();
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(44));
+        row.setPadding(dp(16), 0, 0, 0);
+        row.setBackground(new android.graphics.drawable.ColorDrawable(0));
+        ImageView flag = new ImageView(this);
+        flag.setImageBitmap(CurrencyView.flagOrLabel(this, Util.countryOfCurrency(c), c));
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(dp(22), dp(22));
+        fp.rightMargin = dp(10);
+        row.addView(flag, fp);
+        TextView of = text(c, 16, Theme.uiBook(this), Theme.TEXT);
+        of.setMinWidth(dp(36));
+        of.setSingleLine(true);
+        row.addView(of);
+        TextView n = text(currencyName(c), 13, Theme.uiBook(this), Theme.MUTED);
+        n.setSingleLine(true);
+        n.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        n.setPadding(dp(10), 0, dp(10), 0);
+        row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView v = chrome(value, 16 / Theme.FONT_SCALE);
+        v.setSingleLine(true);
+        row.addView(v);
+        int way = m == null ? 0 : Integer.signum(m.tenths());
+        TextView moved = text(m == null ? "" : m.signed(), 13, Theme.uiBook(this), way < 0 ? Theme.SAGE : way > 0 ? Theme.CLAY : Theme.MUTED);
+        moved.setGravity(Gravity.END);
+        moved.setSingleLine(true);
+        moved.setMinWidth(dp(50));
+        if (m != null) moved.setContentDescription(m.words());
+        row.addView(moved);
+        ImageView pencil = new ImageView(this);
+        pencil.setImageDrawable(new Glyph(Glyph.PENCIL, Theme.TEXT, false, 1.5f));
+        pencil.setPadding(dp(12), dp(13), dp(14), dp(13));
+        pencil.setContentDescription(Say.s("Change %s", c));
+        pencil.setOnClickListener(change);
+        row.addView(pencil, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        row.setOnClickListener(x -> {
+            if (i == pickedRate()) return;
+            Store.sp(this).edit().putInt("monthRow", i).apply();
+            Theme.feel(x, Theme.SWITCH);
+            markRates(true);
+            fillMonth(RateChart.SECTION);
+        });
+        ratesList.addView(row, matchWrap(0));
+        rateLines[i] = row;
+        rateHairs[i] = line;
+        rateNames[i] = n;
+        ratePencils[i] = pencil;
+    }
+
+    /** The picked currency's line on the switch's lighter ground, fading over when it changes; only it has its pencil. */
+    private void markRates(boolean fade) {
+        int at = pickedRate();
+        for (int i = 0; i < rateLines.length; i++) {
+            boolean on = i == at;
+            rateLines[i].setSelected(on);
+            rateNames[i].setTextColor(on ? Theme.TEXT_SOFT : Theme.MUTED);
+            ratePencils[i].setVisibility(on ? View.VISIBLE : View.INVISIBLE);
+            rateHairs[i].setVisibility(i == 0 || on || i - 1 == at ? View.INVISIBLE : View.VISIBLE);
+            android.graphics.drawable.ColorDrawable g = (android.graphics.drawable.ColorDrawable) rateLines[i].getBackground();
+            int to = on ? Segmented.CHOSEN : Segmented.CHOSEN & 0xFFFFFF;
+            if (fade) android.animation.ObjectAnimator.ofArgb(g, "color", g.getColor() == 0 ? to & 0xFFFFFF : g.getColor(), to)
+                    .setDuration(Segmented.FILL).start();
+            else g.setColor(to);
+        }
+    }
+
+    /** The currency they convert to, as a line: its flag, code and name, and a chevron. */
+    private void currencyRow(LinearLayout card, boolean first, String code, View.OnClickListener l) {
         String c = code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
         LinearLayout row = listRow(card, first);
         ImageView flag = new ImageView(this);
@@ -585,22 +712,6 @@ public class MainActivity extends Activity {
         n.setPadding(0, dp(4), 0, 0);
         words.addView(n);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (!value.isEmpty()) {
-            LinearLayout worth = vbox();
-            worth.setPadding(dp(8), 0, dp(6), 0);
-            TextView v = text(value, 14, Theme.uiBook(this), Theme.TEXT_SOFT);
-            v.setGravity(Gravity.END);
-            worth.addView(v);
-            if (m != null) {
-                int way = Integer.signum(m.tenths());
-                TextView moved = text(m.signed(), 13, Theme.uiBook(this), way < 0 ? Theme.SAGE : way > 0 ? Theme.CLAY : Theme.MUTED);
-                moved.setPadding(0, dp(4), 0, 0);
-                moved.setGravity(Gravity.END);
-                moved.setContentDescription(m.words());
-                worth.addView(moved);
-            }
-            row.addView(worth);
-        }
         row.addView(chevron(), new LinearLayout.LayoutParams(dp(18), dp(18)));
         row.setClickable(true);
         row.setOnClickListener(l);

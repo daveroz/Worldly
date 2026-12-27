@@ -20,7 +20,7 @@ final class Glyph extends Drawable {
     static final int GLOBE = 0, CLOCK = 1, RATES = 2, WIDGETS = 3, STATUS = 4, REFRESH = 5, SPARKLE = 6, IMAGE = 7,
             WAVE = 8, STOPWATCH = 9, CHEVRON = 10, PLUS = 11, PIN = 12, CALENDAR = 13, BATTERY = 14, NOTE = 15,
             LEVELS = 16, CHECK = 17, PLAY = 18, PAUSE = 19, PREV = 20, NEXT = 21, SWAP = 22, BALL = 23, CHART = 24,
-            BELL = 25;
+            BELL = 25, PENCIL = 26;
 
     /** Each icon's lines, solid parts and dots, as SVG path data on the 24 grid (icons.js's d, solid and dot). */
     private static final String[][] DATA = {
@@ -50,6 +50,7 @@ final class Glyph extends Drawable {
             /* BALL */ {"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z", "M7.8 12a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0Z", null},
             /* CHART */ {"M4 20.5h16 M6.5 17V12M12 17V6M17.5 17V9.5", null, null},
             /* BELL */ {"M6 17V10.5a6 6 0 0 1 12 0V17 M4 17h16 M10 20.5h4", null, null},
+            /* PENCIL */ {"M14.5 5.5l4 4L8.5 19.5h-4v-4z", null, null},
     };
     private static final Path[][] PATHS = new Path[DATA.length][];
 

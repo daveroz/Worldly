@@ -48,9 +48,10 @@ Four tabs, in Nova, the driver display (see "Visual language"):
   capitals. **Clocks** (the first): how many clocks the widget shows, then the cities as tiles, each with
   its day, UTC offset and time, all as tall and in the same sizes (since 3.8; the first across the page on the navy
   light, one left without a neighbour across it too), and the skies' motion.
-  **Rates**: how many rows the widget shows; your currencies as lines with their flags, rates and move in 30 days (down in
-  sage, up in clay); a strip of them over a card with the picked one's rate, its last 30 days as a line, and the lowest
-  and highest (3.7); what they convert to, your bank's fee (kept as you type). **Widgets**: a tile for each widget (tap to add it), and the SBB clock's
+  **Rates**: how many rows the widget shows; your currencies on one line each (3.9) with their flags, rates and move in 30
+  days (down in sage, up in clay); tap one and the card under them shows its rate, its last 30 days as a line, and the
+  lowest and highest, its pencil puts another in its place; touch the line or drag along it to read any day (the
+  converter's too, while the finger is on it); what they convert to, your bank's fee (kept as you type). **Widgets**: a tile for each widget (tap to add it), and the SBB clock's
   motion. The clock and widget tiles are only as tall as what's in them, about 116 dp (150 dp until 3.2). **Status**: access (each with an Allow button until it's allowed) and live data, each line with a square
   dot (sage: fine, clay: needs a look).
 - **English or Spanish** (since 3.8), the app and its widgets: Spanish when the phone is set to Spanish (any region),
@@ -142,7 +143,7 @@ Nova_Visuals repository): a car's driver display, not any carmaker's.
   burnt sienna. In the Calendar, today is the chosen cell: the lighter ground, its day in ecru.
 - **Figures** are Futura 100's medium cut, tabular, a touch tighter (−0.01em), in ink: the clock tiles' times, the
   converter's amount and results; a widget's one figure (the Calendar's day) is Bold. The converter's amount box holds
-  the figure alone, the currency typed in labelled above it. Labels are small capitals spaced +0.08em; section headings
+  the figure alone, the currency typed in beside it only when the switch above does not say it (3.9). Labels are small capitals spaced +0.08em; section headings
   13, medium (only a page's title is Bold), spaced +0.1em, 32 dp above and 12 under; row details 13 in soft; notes 13.
 - **Dialogs** (the pickers, the converter) are #12110F squares with no line, over black dimmed to 72%.
 - **The Rates widget's mood** is an arrow in a 1 px ring: down in sage when the rate fell since the last day kept, a

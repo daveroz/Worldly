@@ -98,7 +98,8 @@ final class Say {
         es("Market and Visa, side by side", "Mercado y Visa, lado a lado");
         es("Your currencies", "Tus monedas");
         es("Rows on the widget", "Filas en el widget");
-        es("Last 30 days", "Últimos 30 días");
+        es("in %s", "en %s");
+        es("Change %s", "Cambiar %s");
         es("Convert to", "Convertir a");
         es("Visa fee", "Comisión de Visa");
         es("Your bank's fee", "Comisión de tu banco");
@@ -183,9 +184,13 @@ final class Say {
                 "Visa no respondió: estimado con la tasa de mercado más la comisión de tu banco");
         es("No rate yet · open Worldly to refresh", "Aún sin tasa · abre Worldly y actualiza");
         es("Today", "Hoy");
+        es("today", "hoy");
         es("yesterday", "ayer");
         es("%d days ago", "hace %d días");
         es("The same as %s", "Igual que %s");
+        es("The same", "Igual");
+        es("%s lower", "%s menos");
+        es("%s higher", "%s más");
         es("%s lower than %s", "%s menos que %s");
         es("%s higher than %s", "%s más que %s");
         es("Market", "Mercado");

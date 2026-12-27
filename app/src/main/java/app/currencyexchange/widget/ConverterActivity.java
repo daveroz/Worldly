@@ -49,10 +49,12 @@ public class ConverterActivity extends Activity {
     private boolean reverse; // false: from-currency -> target, true: target -> from-currency
     private Segmented chips;
     private LinearLayout amountBox;
-    private ImageView inFlag;
     private TextView inCode, mktVal, mktCode, visaVal, visaCode, rateLine, note;
     private EditText amount;
     private RateChart month;
+    /** The month it draws, and what the line over it says of the rate now. */
+    private Trend.Month shown;
+    private String rateNow = "";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -111,6 +113,8 @@ public class ConverterActivity extends Activity {
         rateLine.setPadding(0, dp(8), 0, dp(14));
         head.addView(rateLine);
         month = new RateChart(this, false);
+        month.read(false, i -> rateLine.setText(i < 0 ? rateNow : "1 " + from(row) + " = " + Util.fmtMoney(shown.rates[i]) + " " + to()
+                + "  ·  " + Say.date(shown.days[i], "d MMM"))); // while the finger is on it
         head.addView(month, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58)));
         whole.addView(head, matchWrap(0));
         whole.addView(card, matchWrap(0));
@@ -133,18 +137,8 @@ public class ConverterActivity extends Activity {
             chips.post(chips::fit);
         }
 
-        // amount: what's typed in is labelled above its box (the flag and the code, as Nova's field label), and the
-        // box holds the figure alone, a bar along its foot that turns clay while typing
-        LinearLayout inLabel = hbox();
-        inLabel.setGravity(Gravity.CENTER_VERTICAL);
-        inLabel.setPadding(dp(2), 0, 0, dp(8));
-        inFlag = new ImageView(this);
-        inLabel.addView(inFlag, new LinearLayout.LayoutParams(dp(20), dp(20)));
-        inCode = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
-        inCode.setLetterSpacing(0.08f);
-        inCode.setPadding(dp(8), 0, 0, 0);
-        inLabel.addView(inCode);
-        card.addView(inLabel, matchWrap(16));
+        // amount: the currency picked above, so the box holds the figure alone, a bar along its foot that turns clay while
+        // typing. Turned round (or with a single currency, which has no switch) the box says which it is, as the results do
         amountBox = hbox();
         amountBox.setGravity(Gravity.CENTER_VERTICAL);
         amountBox.setPadding(dp(16), dp(10), dp(16), dp(10));
@@ -218,7 +212,11 @@ public class ConverterActivity extends Activity {
             return false;
         });
         amountBox.addView(amount, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        card.addView(amountBox, matchWrap(0));
+        inCode = text("", 13, Theme.uiMedium(this), Theme.MUTED);
+        inCode.setLetterSpacing(0.08f);
+        inCode.setPadding(dp(8), dp(4), 0, 0);
+        amountBox.addView(inCode);
+        card.addView(amountBox, matchWrap(16));
 
         // swap direction: a round button, a disc on the ground, its arrows in ink
         FrameLayout swap = new FrameLayout(this);
@@ -312,8 +310,8 @@ public class ConverterActivity extends Activity {
     private void refreshPair() {
         if (chips != null && chips.selected() != row) chips.select(row, false);
         String in = reverse ? to() : from(row), out = reverse ? from(row) : to();
-        inFlag.setImageBitmap(CurrencyView.flagOrLabel(this, Util.countryOfCurrency(in), in));
         inCode.setText(in);
+        inCode.setVisibility(reverse || chips == null ? View.VISIBLE : View.GONE);
         mktCode.setText(out);
         visaCode.setText(out);
         refreshValues();
@@ -330,15 +328,17 @@ public class ConverterActivity extends Activity {
         visaVal.setText((estimate ? "~" : "") + Util.fmtMoney(convert(amt, visa)));
         note.setText(Say.s("Visa didn't answer: estimated as the market rate plus your bank's fee"));
         note.setVisibility(estimate ? View.VISIBLE : View.GONE);
-        month.show(from.equals(to) ? null : Trend.month(Store.hist(this, to), from, market, java.time.LocalDate.now(java.time.ZoneOffset.UTC)));
+        shown = from.equals(to) ? null : Trend.month(Store.hist(this, to), from, market, java.time.LocalDate.now(java.time.ZoneOffset.UTC));
+        month.show(shown);
         if (Double.isNaN(market)) {
-            rateLine.setText(Say.s("No rate yet · open Worldly to refresh"));
+            rateNow = Say.s("No rate yet · open Worldly to refresh");
         } else {
             long at = Store.marketAt(this) > 0 ? Store.marketAt(this) : Store.lastFetch(this);
             String when = at <= 0 ? "" : "  ·  " + Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
                     .format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()));
-            rateLine.setText("1 " + from + " = " + Util.fmtMoney(market) + " " + to + when);
+            rateNow = "1 " + from + " = " + Util.fmtMoney(market) + " " + to + when;
         }
+        rateLine.setText(rateNow);
     }
 
     /** While the amount is being regrouped (its own change, not the user's). */

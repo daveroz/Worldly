@@ -74,4 +74,19 @@ public class TrendTest {
         assertEquals(1, Trend.decimals(0.5));
         assertEquals(6, Trend.decimals(0.000005));
     }
+
+    /** Reading a day of the month: the one nearest the finger, said beside today's. */
+    @Test
+    public void readsADay() {
+        Trend.Month m = month(4410, 30, 4468d, 12, 4490d, 1, 4410d);
+        assertEquals("1.3% higher than today", m.beside(0));
+        assertEquals("1.8% higher than today", m.beside(1));
+        assertEquals("The same as today", m.beside(2));
+        assertEquals("1.3% lower", m.brief());
+        float[] xs = {10, 20, 40};
+        assertEquals(0, RateChart.nearest(xs, -5));
+        assertEquals(1, RateChart.nearest(xs, 29));
+        assertEquals(2, RateChart.nearest(xs, 31));
+        assertEquals(2, RateChart.nearest(xs, 900));
+    }
 }
