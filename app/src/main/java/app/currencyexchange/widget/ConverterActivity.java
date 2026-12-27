@@ -53,7 +53,7 @@ public class ConverterActivity extends Activity {
     private EditText amount;
     private RateChart month;
     /** The result's size, where it fits. */
-    private static final float BIG = 44 / Theme.FONT_SCALE;
+    private static final float BIG = 44;
     /** The month it draws; the market rate now and when it was read; and what Visa makes the amount. */
     private Trend.Month shown;
     private double market = Double.NaN;
@@ -122,14 +122,16 @@ public class ConverterActivity extends Activity {
         result.setIncludeFontPadding(false);
         result.setSingleLine(true);
         result.setGravity(Gravity.CENTER_VERTICAL);
-        answer.addView(result, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52))); // as high whatever its size
+        fit(result, BIG, 0);
+        result.setMinHeight(result.getLineHeight()); // as high whatever its size, and never less than its line (3.10 cut its foot)
+        answer.addView(result);
         outCode = text("", 14 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.soft(Light.SAND));
         outCode.setLetterSpacing(0.08f);
         outCode.setIncludeFontPadding(false);
         outCode.setSingleLine(true);
         outCode.setPadding(dp(8), 0, 0, 0);
         answer.addView(outCode);
-        head.addView(answer, matchWrap(2));
+        head.addView(answer, matchWrap(-4));
         under = hbox();
         visaLine = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Light.soft(Light.SAND));
         visaLine.setFontFeatureSettings("tnum");
@@ -143,7 +145,7 @@ public class ConverterActivity extends Activity {
         rateLine.setGravity(Gravity.END);
         rateLine.setPadding(dp(12), 0, 0, 0);
         under.addView(rateLine, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        head.addView(under, matchWrap(8));
+        head.addView(under, matchWrap(3));
         head.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol) v.post(() -> say(-1));
         });
@@ -314,13 +316,9 @@ public class ConverterActivity extends Activity {
                 + (now ? " =" : " · " + Say.date(shown.days[i], "d MMM").toUpperCase(Locale.getDefault())));
         int room = head.getWidth() - head.getPaddingLeft() - head.getPaddingRight();
         result.setText(Util.fmtMoney(convert(amount(), rate)));
-        result.setTextSize(BIG);
-        if (room > 0) { // a long one is set smaller, whole
-            float free = room - outCode.getPaddingLeft() - outCode.getPaint().measureText(outCode.getText().toString()) - dp(2);
-            float wide = result.getPaint().measureText(result.getText().toString());
-            if (wide > free) result.setTextSize(Math.max(14, BIG * free / wide));
-        }
+        fit(result, BIG, room - outCode.getPaddingLeft() - outCode.getPaint().measureText(outCode.getText().toString()));
         visaLine.setText(now ? visaNow : "");
+        fit(visaLine, 14, room);
         if (Double.isNaN(rate)) {
             rateLine.setText("");
             return;
@@ -330,6 +328,17 @@ public class ConverterActivity extends Activity {
         android.text.TextPaint p = rateLine.getPaint(); // the hour goes first where it doesn't fit, then the line
         if (now && (room <= 0 || p.measureText(line + rateWhen) <= left)) line += rateWhen;
         rateLine.setText(room <= 0 || p.measureText(line) <= left ? line : "");
+    }
+
+    /**
+     * {@code t} at {@code sp}, or as much smaller as it takes to be whole in {@code room} pixels. Set in pixels: from Android
+     * 14 sp do not grow in step with the phone's text size, so a share of them would not be that share of the width.
+     */
+    private void fit(TextView t, float sp, float room) {
+        float px = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, getResources().getDisplayMetrics());
+        t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px / Theme.FONT_SCALE);
+        float wide = t.getPaint().measureText(t.getText().toString()) + dp(2);
+        if (room > 0 && wide > room) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px * room / wide / Theme.FONT_SCALE);
     }
 
     private double amount() { return Util.parseAmount(amount.getText().toString()); }
