@@ -48,13 +48,13 @@ public class ConverterActivity extends Activity {
     private int row;
     private boolean reverse; // false: from-currency -> target, true: target -> from-currency
     private Segmented chips;
-    private LinearLayout amountBox;
+    private LinearLayout amountBox, head;
     private TextView inCode, mktVal, mktCode, visaVal, visaCode, rateLine, note;
     private EditText amount;
     private RateChart month;
-    /** The month it draws, and what the line over it says of the rate now. */
+    /** The month it draws, and what the line over it says of the rate now: the rate, and when it was read. */
     private Trend.Month shown;
-    private String rateNow = "";
+    private String rateNow = "", rateWhen = "";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -99,23 +99,29 @@ public class ConverterActivity extends Activity {
         whole.setBackground(room());
         card.setPadding(dp(18), 0, dp(18), dp(18));
 
-        // its head: CONVERTER (22, Bold capitals) and the rate under it on the sand light, and the rate's last 30 days
-        // as a line along its foot (3.7)
-        LinearLayout head = vbox();
-        head.setBackground(new Light(this, Light.SAND));
-        head.setPadding(dp(18), dp(18), dp(18), 0);
+        // its head, low (3.9.1): CONVERTER (22, Bold capitals) with the rate opposite on the sand light, and the rate's last
+        // 30 days as a line along its foot
+        head = vbox();
+        head.setBackground(new Light(this, Light.SAND, true));
+        LinearLayout top = hbox();
         TextView title = text(Say.s("CONVERTER"), 22 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
         title.setLetterSpacing(0.02f);
         title.setIncludeFontPadding(false);
-        head.addView(title);
+        top.addView(title);
         rateLine = text("", 13 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.soft(Light.SAND));
         rateLine.setFontFeatureSettings("tnum");
-        rateLine.setPadding(0, dp(8), 0, dp(14));
-        head.addView(rateLine);
+        rateLine.setIncludeFontPadding(false);
+        rateLine.setSingleLine(true);
+        rateLine.setGravity(Gravity.END);
+        rateLine.setPadding(dp(12), 0, 0, 0);
+        rateLine.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) v.post(() -> sayRate(-1));
+        });
+        top.addView(rateLine, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(top, matchWrap(0));
         month = new RateChart(this, false);
-        month.read(false, i -> rateLine.setText(i < 0 ? rateNow : "1 " + from(row) + " = " + Util.fmtMoney(shown.rates[i]) + " " + to()
-                + "  ·  " + Say.date(shown.days[i], "d MMM"))); // while the finger is on it
-        head.addView(month, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(58)));
+        month.read(false, this::sayRate); // while the finger is on it
+        head.addView(month, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
         whole.addView(head, matchWrap(0));
         whole.addView(card, matchWrap(0));
 
@@ -318,6 +324,15 @@ public class ConverterActivity extends Activity {
         refreshValues();
     }
 
+    /** The rate now, or on day {@code i} of the month (-1: now). Where the line is short, now's leaves out its hour, a day's "1 EUR =". */
+    private void sayRate(int i) {
+        String rate = i < 0 ? rateNow : Util.fmtMoney(shown.rates[i]) + " " + to(), of = i < 0 ? "" : "1 " + from(row) + " = ",
+                when = i < 0 ? rateWhen : "  ·  " + Say.date(shown.days[i], "d MMM");
+        int room = rateLine.getWidth() - rateLine.getPaddingLeft();
+        boolean fits = room <= 0 || rateLine.getPaint().measureText(of + rate + when) <= room;
+        rateLine.setText(fits ? of + rate + when : i < 0 ? rate : rate + when);
+    }
+
     private void refreshValues() {
         String from = from(row), to = to();
         double market = Store.rate(this, from, to);
@@ -327,19 +342,22 @@ public class ConverterActivity extends Activity {
         double amt = Util.parseAmount(amount.getText().toString());
         mktVal.setText(Util.fmtMoney(convert(amt, market)));
         visaVal.setText((estimate ? "~" : "") + Util.fmtMoney(convert(amt, visa)));
-        note.setText(Say.s("Visa didn't answer: estimated as the market rate plus your bank's fee"));
-        note.setVisibility(estimate ? View.VISIBLE : View.GONE);
+        note.setText(estimate ? Say.s("Visa didn't answer: estimated as the market rate plus your bank's fee")
+                : Say.s("No rate yet · open Worldly to refresh"));
+        note.setVisibility(estimate || Double.isNaN(market) ? View.VISIBLE : View.GONE);
         shown = from.equals(to) ? null : Trend.month(Store.hist(this, to), from, market, java.time.LocalDate.now(java.time.ZoneOffset.UTC));
         month.show(shown);
+        head.setPadding(dp(18), dp(13), dp(18), shown == null ? dp(13) : 0); // the line, when there is one, is its foot
         if (Double.isNaN(market)) {
-            rateNow = Say.s("No rate yet · open Worldly to refresh");
+            rateWhen = "";
+            rateNow = "";
         } else {
             long at = Store.marketAt(this) > 0 ? Store.marketAt(this) : Store.lastFetch(this);
-            String when = at <= 0 ? "" : "  ·  " + Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
+            rateWhen = at <= 0 ? "" : "  ·  " + Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
                     .format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()));
-            rateNow = "1 " + from + " = " + Util.fmtMoney(market) + " " + to + when;
+            rateNow = "1 " + from + " = " + Util.fmtMoney(market) + " " + to;
         }
-        rateLine.setText(rateNow);
+        sayRate(-1);
     }
 
     /** While the amount is being regrouped (its own change, not the user's). */
