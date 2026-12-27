@@ -10,8 +10,8 @@ android {
         applicationId 'app.currencyexchange.widget'
         minSdk 26
         targetSdk 34
-        versionCode 173
-        versionName '3.9'
+        versionCode 174
+        versionName '3.9.1'
     }
 
     compileOptions {
