@@ -279,11 +279,6 @@ final class Theme {
         return g;
     }
 
-    /** A result (the converter's market and Visa figures): a step above the dialog, no frame, as Nova's {@code .result}. */
-    static Drawable result(Context c) {
-        return box(c, RAISED, 0, 0);
-    }
-
     /** A card ({@link #card}): a flat fill in its shape, and a line round it when it has one. */
     static final class Card extends Drawable {
         private final float radius;
