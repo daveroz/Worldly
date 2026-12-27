@@ -61,10 +61,11 @@ Four tabs, in Nova, the driver display (see "Visual language"):
 - **Capitals where they label or act**: page titles, the headings over each group, buttons (REFRESH, ALLOW), the tab
   names and the switches' choices are spaced capitals; what you read (descriptions, list lines, notes) stays in
   sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
-- **The converter** (tap a currency row): a Nova dialog, #12110F with no line round it, CONVERTER with the rate opposite and its last 30 days as a
-  small line under them, on the sand light (since 3.7; low since 3.9.1), the currencies as a switch with their flags, the amount in a box whose bar is clay while typing (with a comma
+- **The converter** (tap a currency row): a Nova dialog, #12110F with no line round it, what the amount is, large, with Visa's and the rate
+  under it and the rate's last 30 days as a line at its foot, on the sand light (the answer first since 3.10; a finger on the line reads
+  the amount on that day), the currencies as a switch with their flags, the amount in a box whose bar is clay while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
-  as a disc at the box's right (3.9), and MARKET and Visa as readouts on the ground, their figures in ecru.
+  as a disc at the box's right (3.9). A result too long for its size is set smaller, never cut.
 - **Choices are switches** (`Segmented`), after a car's mode selector: the options side by side in square cells on one
   ground, the chosen one lighter (#4A463E) with its word in ecru; tap a word or swipe across.
 - **Buttons and switches tick**: a light tap under the finger as you press a button, tab, tile or row, and a firmer
