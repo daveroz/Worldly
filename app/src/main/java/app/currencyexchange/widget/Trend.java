@@ -80,6 +80,19 @@ final class Trend {
             return t == 0 ? Say.s("The same as %s", ago) : Say.s(t < 0 ? "%s lower than %s" : "%s higher than %s", percent(t), ago);
         }
 
+        /** As {@link #words}, short enough to stand beside a long figure: "1.3% lower". */
+        String brief() {
+            int t = tenths();
+            return t == 0 ? Say.s("The same") : Say.s(t < 0 ? "%s lower" : "%s higher", percent(t));
+        }
+
+        /** The rate of day {@code i} beside today's: "0.7% higher than today". */
+        String beside(int i) {
+            int t = (int) Math.round((rates[i] / last() - 1) * 1000);
+            return t == 0 ? Say.s("The same as %s", Say.s("today"))
+                    : Say.s(t < 0 ? "%s lower than %s" : "%s higher than %s", percent(t), Say.s("today"));
+        }
+
         /** "\u22121.3%", "+0.6%", "0%". */
         String signed() {
             int t = tenths();

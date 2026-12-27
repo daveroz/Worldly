@@ -23,9 +23,11 @@ final class Segmented extends LinearLayout {
 
     /** Chosen and not chosen, as the tab bar uses them: clay and label. (The switch's own chosen word is ecru.) */
     static final int ON = 0xFFC18B68, OFF = 0xFF9C958A;
-    private static final int WORD = 0xFFE9E0D0, GROUND = 0xFF1B1A17, CHOSEN = 0xFF4A463E;
+    private static final int WORD = 0xFFE9E0D0, GROUND = 0xFF1B1A17;
+    static final int CHOSEN = 0xFF4A463E;
     /** How long the word's colour and the cell's ground take to change, as on the web (ms). */
-    private static final long COLOUR = 480, FILL = 360;
+    private static final long COLOUR = 480;
+    static final long FILL = 360;
 
     private final float px;
     private final TextView[] labels;
@@ -34,8 +36,6 @@ final class Segmented extends LinearLayout {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     /** What the cells sit on: the ground, a step lighter inside a card, where the ground would hardly show. */
     private int ground = GROUND;
-    /** The chosen cell: warm grey, or burnt sienna in a strip ({@link #strip}). */
-    private int chosen = CHOSEN;
     private final int slop;
     private int selected;
     /** How chosen each cell looks (0 to 1): its ground ({@link #fill}) and its word ({@link #ink}). */
@@ -106,12 +106,6 @@ final class Segmented extends LinearLayout {
             option.setOnClickListener(v -> select(index, true));
             addView(option, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         }
-    }
-
-    /** A strip, which picks what the page shows rather than a setting: its chosen cell in burnt sienna, as Nova's strips. */
-    Segmented strip() {
-        chosen = Theme.FILL;
-        return this;
     }
 
     /**
@@ -230,7 +224,7 @@ final class Segmented extends LinearLayout {
         paint.setStyle(Paint.Style.FILL);
         for (int i = 0; i < n; i++) {
             android.view.View option = getChildAt(i);
-            paint.setColor(Scene.mix(ground, chosen, fill[i]));
+            paint.setColor(Scene.mix(ground, CHOSEN, fill[i]));
             canvas.drawRect(option.getLeft(), 0, option.getRight(), h, paint);
         }
     }

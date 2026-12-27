@@ -29,10 +29,15 @@ final class Light extends Drawable {
 
     private final Bitmap picture;
     private final float px;
+    private final boolean low;
     private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
     private final RectF to = new RectF();
 
-    Light(Context c, int light) {
+    Light(Context c, int light) { this(c, light, false); }
+
+    /** {@code low}: on a card of one or two lines (3.9), its light wider and flatter, so its warm corner stays in sight. */
+    Light(Context c, int light, boolean low) {
+        this.low = low;
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inScaled = false;
         picture = BitmapFactory.decodeResource(c.getResources(), PICTURE[light], o);
@@ -45,7 +50,12 @@ final class Light extends Drawable {
         if (b.isEmpty()) return;
         canvas.save();
         canvas.clipRect(b);
-        to.set(b.left, b.top, b.left + Math.max(b.width(), WIDE * px), b.top + Math.max(b.height(), TALL * px));
+        if (low) {
+            float up = b.top - 8 * px;
+            to.set(b.left, up, b.left + b.width() * 1.25f, Math.max(b.bottom, up + TALL / 2 * px));
+        } else {
+            to.set(b.left, b.top, b.left + Math.max(b.width(), WIDE * px), b.top + Math.max(b.height(), TALL * px));
+        }
         canvas.drawBitmap(picture, null, to, paint);
         canvas.restore();
     }

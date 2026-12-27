@@ -18,7 +18,8 @@ import java.util.Locale;
 /**
  * A currency's last 30 days as a line (3.7), as Nova's charts: 2 dp, brighter toward today, a soft light of its own colour
  * under it, today a dot. With {@code axes}, two to four round values as hairlines and the days under it; without, the
- * line alone (the converter's head). It starts with Nova's flash, at Nova's speed ({@link #play}).
+ * line alone (the converter's head). It starts with Nova's flash, at Nova's speed ({@link #play}). Touch it or drag along
+ * it to read any of its days (3.9, {@link #read}), as Budgetwise's salary.
  */
 final class RateChart extends View {
     /** Nova's times for a chart that comes in with its page, with a section just picked (from the touch, start and landing, ms) and scrolled to (from then). */
@@ -43,6 +44,18 @@ final class RateChart extends View {
     private long[] when;
     /** The start-up to play once at least half of the chart is in sight ({@link #look}), and whether it had to wait for it. */
     private long[] next;
+    /** Hears which day is being read: its place in the month, or -1 for today. */
+    interface Reader { void at(int day); }
+    private Reader reader;
+    /** Whether a day stays read once the finger lifts; otherwise the chart goes back to today. */
+    private boolean stays;
+    /** The day being read (-1: today's), and where each day's point is. */
+    private int day = -1;
+    private float[] dayX = {}, dayY = {};
+    private float downX, downY;
+    private boolean dragging;
+    private final int slop;
+    private final Runnable held = () -> readAt(downX);
     private boolean waited;
     /** How much of the window's foot something covers (the tab bar), in pixels. */
     java.util.function.IntSupplier covered = () -> 0;
@@ -51,6 +64,7 @@ final class RateChart extends View {
     RateChart(Context c, boolean axes) {
         super(c);
         this.axes = axes;
+        slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop();
         px = c.getResources().getDisplayMetrics().density;
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeWidth(2 * px);
@@ -63,9 +77,73 @@ final class RateChart extends View {
 
     void show(Trend.Month m) {
         month = m;
+        day = -1;
         setVisibility(m == null ? GONE : VISIBLE);
         shape();
         invalidate();
+    }
+
+    /** From now on a touch reads a day; {@code stays}: until another is touched or the chart shows something else. */
+    void read(boolean stays, Reader r) {
+        this.stays = stays;
+        reader = r;
+    }
+
+    /** A tap, a drag across or a moment's hold reads the day nearest the finger; a drag up or down scrolls the page. */
+    @Override
+    @android.annotation.SuppressLint("ClickableViewAccessibility") // the month is said in words by the description
+    public boolean onTouchEvent(android.view.MotionEvent e) {
+        if (reader == null || month == null) return false;
+        switch (e.getActionMasked()) {
+            case android.view.MotionEvent.ACTION_DOWN:
+                downX = e.getX();
+                downY = e.getY();
+                dragging = false;
+                postDelayed(held, 150);
+                return true;
+            case android.view.MotionEvent.ACTION_MOVE:
+                float across = Math.abs(e.getX() - downX);
+                if (!dragging && across > slop && across > Math.abs(e.getY() - downY)) {
+                    dragging = true;
+                    removeCallbacks(held);
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                }
+                if (dragging) readAt(e.getX());
+                return true;
+            case android.view.MotionEvent.ACTION_UP:
+                removeCallbacks(held);
+                if (!dragging) readAt(e.getX());
+                if (!stays) readDay(-1);
+                return true;
+            case android.view.MotionEvent.ACTION_CANCEL:
+                removeCallbacks(held);
+                if (!stays) readDay(-1);
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    private void readAt(float x) {
+        if (month == null || dayX.length == 0) return;
+        int near = nearest(dayX, x);
+        if (when != null || next != null) when = next = null; // the line is whole at once
+        readDay(near == dayX.length - 1 ? -1 : near);
+    }
+
+    private void readDay(int d) {
+        invalidate();
+        if (d == day) return;
+        day = d;
+        Theme.feel(this, Theme.STEP);
+        reader.at(d);
+    }
+
+    /** Which of {@code xs} (in order) is nearest {@code x}. */
+    static int nearest(float[] xs, float x) {
+        int best = 0;
+        for (int i = 1; i < xs.length; i++) if (Math.abs(xs[i] - x) < Math.abs(xs[best] - x)) best = i;
+        return best;
     }
 
     /**
@@ -175,6 +253,8 @@ final class RateChart extends View {
         area.lineTo(x[n - 1], bottom);
         area.lineTo(x[0], bottom);
         area.close();
+        dayX = x;
+        dayY = y;
         lastX = x[n - 1];
         lastY = y[n - 1];
         line.setShader(new LinearGradient(x0, 0, x1, 0, LINE, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP));
@@ -216,16 +296,23 @@ final class RateChart extends View {
         }
         float pop = k >= 1 ? 1 : Math.max(0, Math.min(1, (k - WHOLE) / 0.15f)); // today's dot, as the line reaches it
         if (pop > 0) {
-            dot.setColor(Theme.CARD);
-            c.drawCircle(lastX, lastY, 6.5f * px * pop, dot);
-            dot.setColor(DOT);
-            c.drawCircle(lastX, lastY, 4.5f * px * pop, dot);
+            boolean read = day >= 0 && day < dayX.length;
+            if (read) point(c, lastX, lastY, 2.5f * px); // today steps back while another day is read
+            point(c, read ? dayX[day] : lastX, read ? dayY[day] : lastY, 4.5f * px * pop);
         }
+    }
+
+    private void point(Canvas c, float x, float y, float r) {
+        dot.setColor(Theme.CARD);
+        c.drawCircle(x, y, r * 1.45f, dot);
+        dot.setColor(DOT);
+        c.drawCircle(x, y, r, dot);
     }
 
     private static String day(java.time.LocalDate d) { return Say.date(d, "d MMM"); }
 
-    /** The round values as hairlines, the axis, and the first day, the middle one and today under it. */
+    /** The round values as hairlines, the axis, and the first day, the middle one and today under it; the day being read in
+     *  ecru, in place of those it would touch. */
     private void scale(Canvas c) {
         float w = getWidth(), mid = (words.descent() + words.ascent()) / 2;
         words.setColor(Theme.MUTED);
@@ -237,15 +324,32 @@ final class RateChart extends View {
             c.drawText(values[i], x0 - 8 * px, valueY[i] - mid, words);
         }
         float y = foot + 5 * px - words.ascent();
+        float from = w, to = w; // where the day being read has its date
         words.setTextAlign(Paint.Align.LEFT);
-        c.drawText(day(month.days[0]), x0, y, words);
-        if (month.span() >= 10) {
-            words.setTextAlign(Paint.Align.CENTER);
-            int half = month.span() / 2;
-            c.drawText(day(month.days[0].plusDays(half)), x0 + (x1 - x0) * half / month.span(), y, words);
+        if (day >= 0 && day < dayX.length) {
+            String said = day(month.days[day]);
+            float wide = words.measureText(said);
+            from = Math.max(x0, Math.min(w - wide, dayX[day] - wide / 2));
+            to = from + wide;
+            words.setColor(Theme.TEXT);
+            c.drawText(said, from, y, words);
+            words.setColor(Theme.MUTED);
         }
-        words.setTextAlign(Paint.Align.RIGHT);
-        words.setColor(Theme.TEXT);
-        c.drawText(Say.s("Today"), w, y, words);
+        under(c, day(month.days[0]), x0, y, from, to);
+        int half = month.span() / 2;
+        if (month.span() >= 10) {
+            String said = day(month.days[0].plusDays(half));
+            under(c, said, x0 + (x1 - x0) * half / month.span() - words.measureText(said) / 2, y, from, to);
+        }
+        String today = Say.s("Today");
+        if (day < 0) words.setColor(Theme.TEXT);
+        under(c, today, w - words.measureText(today), y, from, to);
+    }
+
+    /** {@code said} under the axis from {@code x}, unless it would touch what's between {@code from} and {@code to}. */
+    private void under(Canvas c, String said, float x, float y, float from, float to) {
+        float room = 8 * px;
+        if (day >= 0 && x < to + room && x + words.measureText(said) > from - room) return;
+        c.drawText(said, x, y, words);
     }
 }
