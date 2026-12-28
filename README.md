@@ -32,42 +32,42 @@ the widgets and settings, so add them again afterwards.
 ## Install & set up
 1. Install the APK (allow "install unknown apps").
 2. Open **Worldly**: pick your cities under **Clocks** and your currencies and fee under **Rates**, then tap
-   **Refresh** (the pill over the tab bar).
+   refresh (the disc beside the switch, or **Refresh now** under **Status**).
 3. Under **Access**, allow what the widgets ask for (the calendar, media, the microphone, Usage access). The app doesn't
    ask for your location since 2.51: each clock shows its own city's sky and weather.
 4. Under **Widgets**, tap one to add it to your home screen.
 The **Status** tab shows what worked and what failed (cities, market rate, Visa, weather, clock updates).
 
 ### The app (since 2.20; Nova since 3.0)
-Four tabs, in Nova, the driver display (see "Visual language"):
-- **Tab bar**: the cards' near-black (#12110F) across the bottom, no line (`GlassBar` docked), each tab a line icon over
-  its name in small capitals (`Glyph`); the open tab in clay, the others grey. On a new tab a clay light glides
-  along the bar's top edge from the old tab to the new one (900 ms) and the page rises into place (28 dp, 520 ms). The
-  **Refresh** pill (burnt sienna, ecru words) floats just above it; it shows what it's doing while it works.
-- **Pages** open with a kicker in small grey capitals (what the page is for) over the page's name in big Bold
-  capitals. **Clocks** (the first): how many clocks the widget shows, then the cities as tiles, each with
-  its day, UTC offset and time, all as tall and in the same sizes (since 3.8; the first across the page on the navy
-  light, one left without a neighbour across it too), and the skies' motion.
-  **Rates**: how many rows the widget shows; your currencies on one line each (3.9) with their flags, rates and move in 30
-  days (down in sage, up in clay); tap one and the card under them shows its rate, its last 30 days as a line, and the
-  lowest and highest, its pencil puts another in its place; touch the line or drag along it to read any day (the
-  converter's too, while the finger is on it); what they convert to, your bank's fee (kept as you type). **Widgets**: a tile for each widget (tap to add it), and the SBB clock's
-  motion. The clock and widget tiles are only as tall as what's in them, about 116 dp (150 dp until 3.2). **Status**: access (each with an Allow button until it's allowed) and live data, each line with a square
-  dot (sage: fine, clay: needs a look).
+Four tabs, in Nova on a deep teal of the app's own (since 3.11, see "Visual language"):
+- **No titles** (3.11): a page starts right under the status bar with its main card on the app's picture, the lines of the
+  hours running out from the pole over the edge of night. The picture runs corner to corner and ends halfway behind the
+  page's leading switch, where the solid page rises over it; scrolled, it drifts after the page a fifth as far (`StageView`).
+- **Tab bar**: the cards' near black across the bottom, no line (`GlassBar` docked), each tab a line icon over its name in
+  small capitals (`Glyph`); the open tab in the accent, the others grey. On a new tab a light glides along the bar's top
+  edge from the old tab to the new one (900 ms) and the page rises into place (28 dp, 520 ms).
+- **Clocks**: the main city's time on the picture, then how many clocks the widget shows, with the disc that refreshes
+  everything beside it, the other cities as tiles (tap one to choose another), and the skies' motion.
+- **Rates**: the chosen currency's month on the picture, its rate, its last 30 days as an area, the lowest and highest;
+  touch the chart or drag along it to read any day. Then how many rows the widget shows, with the refresh disc; your
+  currencies on one line each with their flags, rates and move in 30 days (down in sage, up in a warm clay): tap one for
+  its month, its pencil puts another in its place; what they convert to; your bank's fee (kept as you type).
+- **Widgets**: a tile for each widget (tap to add it), and the SBB clock's motion.
+- **Status**: when everything last came in and **Refresh now**, access (each with an Allow button until it's allowed) and
+  live data, each line with a square dot (sage: fine, clay: needs a look).
 - **English or Spanish** (since 3.8), the app and its widgets: Spanish when the phone is set to Spanish (any region),
   English otherwise. On Android 13 and later the app can have its own language in Settings, Apps, Worldly, Language.
   Cities, countries, currencies and days have their Spanish names, and a search finds them in either language, with or
   without accents. Amounts keep the same digits in both (1,250,000.50). The words are in `Say`.
-- **Capitals where they label or act**: page titles, the headings over each group, buttons (REFRESH, ALLOW), the tab
-  names and the switches' choices are spaced capitals; what you read (descriptions, list lines, notes) stays in
-  sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
-- **The converter** (tap a currency row): a Nova dialog, #12110F with no line round it, what the amount is, large, with Visa's and the rate
-  under it and the rate's last 30 days as a line at its foot, on the sand light (the answer first since 3.10; a finger on the line reads
-  the amount on that day), the currencies as a switch with their flags, the amount in a box whose bar is clay while typing (with a comma
+- **Capitals where they label or act**: the headings over each group, buttons (REFRESH NOW, ALLOW) and the tab names are
+  spaced capitals; a switch's choices and what you read (descriptions, list lines, notes) stay in sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
+- **The converter** (tap a currency row): a card over the dimmed home screen: what the amount is, large, with Visa's and the
+  rate under it and the rate's last 30 days at its foot, on the app's picture (a finger on the line reads the amount on
+  that day), the currencies as a switch with their flags, the amount in a box that lightens while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
-  as a disc at the box's right (3.9). A result too long for its size is set smaller, never cut.
-- **Choices are switches** (`Segmented`), after a car's mode selector: the options side by side in square cells on one
-  ground, the chosen one lighter (#4A463E) with its word in ecru; tap a word or swipe across.
+  as a disc at the box's right. A result too long for its size is set smaller, never cut.
+- **Choices are switches** (`Segmented`): a track, and inside it, 4 dp in on every side, the chosen piece, lighter, its word
+  in ecru; tap a word or swipe across. A page's leading switch says what it is of in its track, its piece in the accent.
 - **Buttons and switches tick**: a light tap under the finger as you press a button, tab, tile or row, and a firmer
   tick as a switch's choice moves. It follows the phone's own touch-feedback setting.
 - **Every animation a touch starts has ended 1.2 s after the finger touched.**
@@ -75,7 +75,10 @@ Four tabs, in Nova, the driver display (see "Visual language"):
   nodded along to the music (`Face`, `Groove`); they went with the glass.
 
 ## Widgets (6)
-Since 3.0 the widgets are drawn in Nova (see "Visual language"): flat #12110F cards with square corners, #2A2824 hairlines, round buttons in a 1 px ring, figures in ink, today in the Calendar in the lit frame, no glow or haze. The notes below tell how each widget came to be; where they speak of glass, glows, rounded corners, polished silver or the panels lit in the song's colour, that is the look before 3.0.
+Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's deep teal: flat #081414 cards, #182525 hairlines, round
+buttons as discs, figures in ink, today in the Calendar a lighter piece, its events on a curved card, no glow or haze. The
+outer corners are left to the launcher. The notes below tell how each widget came to be; where they speak of #12110F, glass, glows, polished
+silver or the panels lit in the song's colour, that is an earlier look.
 
 
 | Widget | What it is |
@@ -115,46 +118,42 @@ trading session within 0.08 % of Colombia's official TRM. The daily snapshots us
 off on average, up to 1.2 % on days the market moved. On weekends the market is closed and the rate
 stays at Friday's close.
 
-## Visual language: Nova, the driver display (since 3.0)
-Worldly, LotoLab, Fuji Remote, SAB Monitor, the trip planner and Deco share one design system, Nova (the
-Nova_Visuals repository): a car's driver display, not any carmaker's.
-- **Black, flat #12110F cards, square, and no frames** (since 3.4; Nova's warm palette since 3.6: every grey leans the
-  way of ecru, muted and earthy). No glass, no
-  colour fringe, and light in one place only: a screen's main card (below). What can be tapped sits on a lighter ground (#1B1A17: a switch's cells, a button, the
-  converter's results), what's chosen on a lighter one still (#4A463E) with its word in ecru at the same weight, and a
-  box to type in is #22201D with a 2 dp bar along its foot that turns clay while typing. Hairlines between rows are
-  #2A2824. The switch fades its choice over (the word in 480 ms, the ground in 360) and closes up words that don't
-  fit; until 3.4 it was a 1 px #3A3731 line with a lit frame sliding to the choice and a glint. On the widgets too (`Stage`): every widget but the SBB clock (just the clock, since 3.3) is a flat #12110F card with square corners (the launcher rounds
-  them where it must), and the world clocks' skies are separated by black.
-- **The light** (since 3.7; `Light`): the page's main card, one on a screen, sits on Nova's light, one shape for all, only
-  the colours change: navy for the first clock, sand for the rate and the converter's head.
-- **The chart** (since 3.7; `RateChart`): a 2 dp line in earthy browns, brighter toward today, a soft light under it,
-  hairlines at two to five round values, today a dot. It draws in from the left a little bright (2.05 times, 1.75 once
+## Visual language: Nova, on a deep teal (since 3.11)
+Worldly shares one design system, Nova (the Nova_Visuals repository), with Budgetwise, the trip planner and the others. Like Budgetwise (taupe) and
+the trip planner (navy) it has a ground of its own, as dark as theirs:
+
+| page | card | ground, pressed | raised | chosen | picked | hairline | ring | accent, filled | held | accent, as words |
+|---|---|---|---|---|---|---|---|---|---|---|
+| #020B0B | #081414 | #111E1E | #162323 | #222F2F | #334040 | #182525 | #4D5B5B | #8B5333 | #60402E | #C18B68 |
+
+- **60 / 30 / 10**: the teal is the ground alone (page, cards, picture), ecru the words, and sienna the tenth: a leading
+  switch's piece, the main button, the open tab, the chart's line and the edge of night in the picture.
+
+- **Shapes**: one curve, 12 dp, on cards, switches and the page where it rises over the picture; 6 inside a card (a box to
+  type in). Buttons with words are pills, a button for an icon a disc. No frames, no glass; hairlines between rows. The
+  page's sides are 22 dp, blocks 16 apart, tiles 12, a section 32 below the last and 12 over its own.
+- **The picture** (`ground.webp`, drawn by `tools/ground.py`): behind the top of every page (`StageView`) and the
+  converter's head (`Light`). What stands on it is solid, so words never compete with it.
+- **The chart** (`RateChart`): Nova's area: a 2 dp line in sienna, the ground's teal dark under it, lit only where the day read is, its
+  dot in ecru; hairlines at two to five round values. It draws in from the left a little bright (2.05 times, 1.75 once
   whole) and settles to its own colours, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
-  page, 160 to 900 when a currency is picked, or over 700 ms once it is scrolled to (3.8). With the phone's animations off it is simply there.
-- **Ecru is for words.** Text runs from ecru (#E9E0D0: titles, values; never a bar, a card or a button) through soft (#BDB6A9), label grey
-  (#9C958A) and the quietest tick grey (#7F796F). Burnt sienna (#8B5333) fills the main action, its words in ecru.
-  Clay (#C18B68) marks the open tab, what's live or needs a look; sage
-  (#AAA58C) means "fine", always with words or a shape beside it.
+  page, 160 to 900 when a currency is picked, or over 700 ms once it is scrolled to. With the phone's animations off it is simply there.
+- **Ecru is for words.** Text runs from ecru (#E9E0D0: titles, values; never a bar, a card or a button) through soft
+  (#BDB6A9), label grey (#9C958A) and the quietest tick grey (#7F796F).
+- **Signals**: clay (#C18B68) also marks a rate that rose and what needs a look; sage (#AAA58C) means "fine" or a rate
+  that fell; always with words or a shape beside it.
 - **The song's light stays on the music.** The Sound widget's lights and the record keep the playing song's colour
   (`Ambience`, `Scene`; clay when nothing plays), and the Sound, Music and Calendar widgets' few lit words follow it.
-  The app's screens are always in clay (until 3.0 they were redrawn in the song's colour).
-- **Buttons**: a button with words is a pill (Refresh filled in burnt sienna, Allow on the ground); a button for an icon is a
-  disc on the ground with no ring (the Music widget's skips, the Calendar's "+", the converter's swap), play filled in
-  burnt sienna. In the Calendar, today is the chosen cell: the lighter ground, its day in ecru.
-- **Figures** are Futura 100's medium cut, tabular, a touch tighter (−0.01em), in ink: the clock tiles' times, the
-  converter's amount and results; a widget's one figure (the Calendar's day) is Bold. The converter's amount box holds
-  the figure alone, the currency typed in beside it only when the switch above does not say it (3.9). Labels are small capitals spaced +0.08em; section headings
-  13, medium (only a page's title is Bold), spaced +0.1em, 32 dp above and 12 under; row details 13 in soft; notes 13.
-- **Dialogs** (the pickers, the converter) are #12110F squares with no line, over black dimmed to 72%.
+- **Sizes**: 16 for a row's name, 14 for details, notes and switches, 12 for labels and headings (spaced +0.08em and +0.1em);
+  the main clock 40, the others 28. Figures are Futura 100's medium cut, tabular, a touch tighter (−0.01em).
 - **The Rates widget's mood** is an arrow in a 1 px ring: down in sage when the rate fell since the last day kept, a
-  level line when it held, up in clay when it rose (until 3.0 the robot's eyes, glad or sad).
+  level line when it held, up in clay when it rose.
 - **Motion**: Nova's ease (quick out of the gate, landing softly), and nothing longer than 1.2 s from the touch. The
   widgets' own motion (the SBB clock's hands, the skies, the Sound widget's lights) is what they show, not decoration.
 
 The type is Futura 100 in its four cuts, as in every Nova app: Text Book for what you read (a row's name and detail,
-a note), Text Medium for labels, switches, tabs and headings, Medium (the display cut) for figures, and Bold for a
-page's title, a button's words and a widget's one figure. Futura 100 is a licensed face, so its files are never in
+a note), Text Medium for labels, switches, tabs and headings, Medium (the display cut) for figures, and Bold for
+a button's words and a widget's one figure. Futura 100 is a licensed face, so its files are never in
 the repository (since 3.5; before, two cuts sat in `assets/fonts`): `.github/futura100.tar.enc` holds the four cuts
 locked with AES-256, and the build unlocks them into `app/src/main/assets/fonts` with the `FUTURA100_KEY` secret,
 the same one Budgetwise and the trip planner use. Without the secret the APK shows the system's sans. It replaced Carbon+ in 1.85; every size was tuned for Carbon+, so text is drawn at

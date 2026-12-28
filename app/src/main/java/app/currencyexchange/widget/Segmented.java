@@ -12,19 +12,18 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 /**
- * Nova's switch, after a car's mode selector: cells side by side on the ground (#1B1A17), no line round them, the
- * chosen one lighter (#4A463E) with its word in ecru at the same weight, the others #9C958A. A change fades over: the
- * word's colour in 480 ms, the cell's ground in 360 ms; nothing slides, no glint, no glow. 44 dp tall in 12 type.
- * Tap a word or swipe across; a change ticks ({@link Theme#feel}). Square. (Until 25 December 2026, cells stepping
- * from black to grey inside a 1 px #3A3731 line, with a lit frame sliding to the choice and a glint through it.)
+ * Nova's switch: a track on the ground, and inside it, 4 dp in on every side, the chosen piece, lighter, its word in ecru
+ * at the same weight. A page's leading switch ({@link #named}) says what it is of, small, first in its track, and has its
+ * piece in the accent. A change fades over: the word's colour in 480 ms, the piece in 360 ms. 44 dp tall in 14 type. Tap a
+ * word or swipe across; a change ticks ({@link Theme#feel}).
  */
 final class Segmented extends LinearLayout {
     interface Listener { void picked(int index); }
 
-    /** Chosen and not chosen, as the tab bar uses them: clay and label. (The switch's own chosen word is ecru.) */
+    /** Chosen and not chosen, as the tab bar uses them: the accent and label. (The switch's own chosen word is ecru.) */
     static final int ON = 0xFFC18B68, OFF = 0xFF9C958A;
-    private static final int WORD = 0xFFE9E0D0, GROUND = 0xFF1B1A17;
-    static final int CHOSEN = 0xFF4A463E;
+    private static final int WORD = 0xFFE9E0D0, GROUND = Theme.GROUND;
+    static final int CHOSEN = Theme.PICKED;
     /** How long the word's colour and the cell's ground take to change, as on the web (ms). */
     private static final long COLOUR = 480;
     static final long FILL = 360;
@@ -93,10 +92,9 @@ final class Segmented extends LinearLayout {
                 option.addView(pic, ip);
             }
             TextView t = new Theme.FringeText(c);
-            t.setText(words[i].toUpperCase(java.util.Locale.getDefault())); // spaced capitals
-            t.setTextSize(12f / Theme.FONT_SCALE); // 12, as Nova's switch
+            t.setText(words[i]);
+            t.setTextSize(14f / Theme.FONT_SCALE); // 14, as Nova's switch
             t.setTypeface(Theme.uiMedium(c)); // the chosen word changes colour, not weight
-            t.setLetterSpacing(0.1f);
             t.setTextColor(i == selected ? WORD : OFF);
             t.setSingleLine(true);
             t.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -163,6 +161,26 @@ final class Segmented extends LinearLayout {
 
     int selected() { return selected; }
 
+    /** What the switch is of, small, first in its track; and a page's leading switch, its piece in the accent. */
+    Segmented named(String name) {
+        TextView t = new Theme.FringeText(getContext());
+        t.setText(name);
+        t.setAllCaps(true);
+        t.setTextSize(12f / Theme.FONT_SCALE);
+        t.setTypeface(Theme.uiMedium(getContext()));
+        t.setLetterSpacing(0.08f);
+        t.setTextColor(OFF);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding(Math.round(12 * px), 0, Math.round(10 * px), 0);
+        addView(t, 0, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+        first = 1;
+        lead = true;
+        return this;
+    }
+
+    private int first;
+    private boolean lead;
+
     /** CSS's "ease" (cubic-bezier(0.25, 0.1, 0.25, 1)), as the web's switch fades. */
     private static final android.view.animation.PathInterpolator EASE =
             new android.view.animation.PathInterpolator(0.25f, 0.1f, 0.25f, 1f);
@@ -201,7 +219,9 @@ final class Segmented extends LinearLayout {
         if (!swiping) return super.onTouchEvent(e);
         int n = labels.length;
         float cell = (getWidth() - getPaddingLeft() - getPaddingRight()) / (float) n;
-        int i = Math.max(0, Math.min(n - 1, (int) ((e.getX() - getPaddingLeft()) / cell)));
+        float x0 = getChildAt(first).getLeft();
+        cell = (getWidth() - x0) / n;
+        int i = Math.max(0, Math.min(n - 1, (int) ((e.getX() - x0) / cell)));
         if (i != selected) select(i, true);
         if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) swiping = false;
         return true;
@@ -222,10 +242,14 @@ final class Segmented extends LinearLayout {
         int w = getWidth(), h = getHeight(), n = labels.length;
         if (w <= 0 || h <= 0 || n == 0) return;
         paint.setStyle(Paint.Style.FILL);
+        float r = (ground == GROUND ? Theme.R : Theme.INSIDE) * px, in = 4 * px, piece = Math.max(r - in, 4 * px);
+        paint.setColor(ground);
+        canvas.drawRoundRect(0, 0, w, h, r, r, paint);
         for (int i = 0; i < n; i++) {
-            android.view.View option = getChildAt(i);
-            paint.setColor(Scene.mix(ground, CHOSEN, fill[i]));
-            canvas.drawRect(option.getLeft(), 0, option.getRight(), h, paint);
+            if (fill[i] <= 0) continue;
+            android.view.View option = getChildAt(i + first);
+            paint.setColor(Scene.mix(ground, lead ? Theme.FILL : CHOSEN, fill[i]));
+            canvas.drawRoundRect(option.getLeft() + (i == 0 && first == 0 ? in : 0), in, option.getRight() - (i == n - 1 ? in : 0), h - in, piece, piece, paint);
         }
     }
 }

@@ -11,7 +11,7 @@ import android.util.LruCache;
 
 
 /**
- * The cards, as Nova draws them: flat #12110F, no light on them, no frost, no rim (until 3.0, panes of crystal lit from the
+ * The cards, as Nova draws them: flat, no light on them, no frost, no rim (until 3.0, panes of crystal lit from the
  * top left). The methods keep their old names and arguments, so everything that drew a card still does.
  */
 final class Stage {
@@ -20,7 +20,7 @@ final class Stage {
     private static final LruCache<String, Bitmap> CACHE = new LruCache<>(14);
 
     /**
-     * A card's fill, in its shape ({@code radii}, 8 values in pixels): flat #12110F at {@code opacity}. The light, the bass
+     * A card's fill, in its shape ({@code radii}, 8 values in pixels): flat {@link Theme#CARD} at {@code opacity}. The light, the bass
      * and the spills of the old glass are no more. The canvas is left clipped to the shape for drawing more inside it
      * (call {@code c.restore()} after).
      */
@@ -67,10 +67,10 @@ final class Stage {
 
     /** What was the glass's icy white: now ink (#E9E0D0), so the lines drawn from it are plain greys. */
     static final int ICE = 0xFFE9E0D0;
-    /** What was the warm light at the far corner: now clay. */
+    /** What was the warm light at the far corner: now the accent. */
     static final int WARM = 0xFFC18B68;
 
-    /** A card's edge: none in Nova (cards are flat #12110F on black). Kept for the callers. */
+    /** A card's edge: none in Nova (cards are flat). Kept for the callers. */
     static void rim(Canvas c, RectF box, float[] radii, float px) {
     }
 

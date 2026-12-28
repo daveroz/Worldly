@@ -79,25 +79,36 @@ final class Say {
         es("Rates", "Tasas");
         es("Widgets", "Widgets");
         es("Status", "Estado");
+        es("Refresh now", "Actualizar ahora");
+        es("Last refresh", "Última actualización");
+        es("Just now", "Ahora mismo");
+        es("%d min ago", "Hace %d min");
+        es("Not yet", "Aún no");
+        es("Rates and weather", "Tasas y clima");
+        es("Rows", "Filas");
+        es("Tap a city to choose another.", "Toca una ciudad para elegir otra.");
+        es("Animated moves the stars, clouds and trees while the screen is on. It needs a small notification and a little more battery.",
+                "Animado mueve las estrellas, las nubes y los árboles con la pantalla encendida. Necesita una notificación pequeña y algo más de batería.");
+        es("Your cities' skies", "Tus cielos");
+        es("Market and Visa", "Mercado y Visa");
+        es("Swiss railway", "Tren suizo");
+        es("Week and events", "Semana y eventos");
+        es("Music in lights", "Música en luces");
+        es("Play and skip", "Pausa y salta");
+        es("Smooth runs like the real clock, Second moves once a second, and Minute once a minute, with no notification.",
+                "Fluido va como el reloj real, Segundo se mueve cada segundo y Minuto cada minuto, sin notificación.");
+        es("Clocks update every minute, rates and weather about every 30. Moving pictures need a small notification.",
+                "Los relojes se actualizan cada minuto; las tasas y el clima, cada 30 más o menos. Las imágenes en movimiento necesitan una notificación pequeña.");
+        es("Maps © OpenStreetMap contributors, Overture Maps (ODbL). Landmarks: alexwohlbruck/landmarks (CC0). Eiffel Tower after Florian Cassayre (MIT). Boats: Kenney (CC0). Terrain: Mapzen. Helicopter by pranav27, Sketchfab (CC BY 4.0), simplified.",
+                "Mapas © colaboradores de OpenStreetMap, Overture Maps (ODbL). Monumentos: alexwohlbruck/landmarks (CC0). Torre Eiffel según Florian Cassayre (MIT). Barcos: Kenney (CC0). Terreno: Mapzen. Helicóptero de pranav27, Sketchfab (CC BY 4.0), simplificado.");
         es("Refresh", "Actualizar");
         es("Updating…", "Actualizando…");
         es("Updating rates…", "Actualizando tasas…");
         es("Refreshing…", "Actualizando…");
-        es("The cities on your World clocks widget", "Las ciudades de tu widget de relojes");
-        es("Clocks on the widget", "Relojes en el widget");
-        es("Your cities", "Tus ciudades");
-        es("Tap a city to choose another. Every place in the list has its own 3D scene.",
-                "Toca una ciudad para elegir otra. Cada lugar de la lista tiene su propia escena en 3D.");
-        es("Up to four clocks sit in one row; six or eight in two even rows, so every clock keeps its shape.",
-                "Hasta cuatro relojes van en una fila; seis u ocho, en dos filas iguales, para que cada reloj conserve su forma.");
         es("Sky motion", "Movimiento del cielo");
         es("Animated", "Animado");
         es("Still", "Fijo");
-        es("Animated: the stars twinkle, the clouds drift, the trees sway with the wind and now and then a plane crosses far away, while the screen is on. It needs the same small notification as the Sound widget and uses a little more battery; with Screen use allowed (Access) it uses none while another app is in front. Still: one picture a minute.",
-                "Animado: las estrellas titilan, las nubes pasan, los árboles se mecen con el viento y de vez en cuando cruza un avión a lo lejos, mientras la pantalla está encendida. Necesita la misma notificación pequeña que el widget de Sonido y gasta un poco más de batería; con Uso de pantalla permitido (Accesos) no gasta nada mientras hay otra app al frente. Fijo: una imagen por minuto.");
-        es("Market and Visa, side by side", "Mercado y Visa, lado a lado");
         es("Your currencies", "Tus monedas");
-        es("Rows on the widget", "Filas en el widget");
         es("in %s", "en %s");
         es("Change %s", "Cambiar %s");
         es("Convert to", "Convertir a");
@@ -112,28 +123,16 @@ final class Say {
         es("Currency %d", "Moneda %d");
         es("City %d", "Ciudad %d");
         es("Search", "Buscar");
-        es("Tap one to add it to your home screen", "Toca uno para añadirlo al inicio");
-        es("World clocks on their skies", "Relojes del mundo con su cielo");
-        es("Market and Visa rates", "Tasas de mercado y de Visa");
         es("SBB clock", "Reloj SBB");
-        es("The Swiss railway clock", "El reloj de los trenes suizos");
         es("Calendar", "Calendario");
-        es("Your week and next events", "Tu semana y próximos eventos");
         es("Sound", "Sonido");
-        es("Lights that follow the music", "Luces que siguen la música");
         es("Music", "Música");
-        es("Play, pause, skip and seek", "Reproduce, pausa, salta y avanza");
         es("SBB clock motion", "Movimiento del reloj SBB");
         es("Smooth", "Fluido");
         es("Second", "Segundo");
         es("Minute", "Minuto");
-        es("Smooth: the second hand runs a lap in 58.5 s and the minute hand swings like the real clock. Second: one picture a second. Minute: a still picture each minute, with no notification. The clock always shows the time where you are.",
-                "Fluido: el segundero da una vuelta en 58.5 s y el minutero salta como en el reloj real. Segundo: una imagen por segundo. Minuto: una imagen fija cada minuto, sin notificación. El reloj siempre muestra la hora de donde estás.");
-        es("Access and live data", "Accesos y datos en vivo");
         es("Access", "Accesos");
         es("Live data", "Datos en vivo");
-        es("Clocks update every minute and rates and weather about every 30 minutes, with no notification. Only moving pictures (the SBB clock's second hand, animated skies, the Sound widget) need a small notification, because Android requires one for live animation.",
-                "Los relojes se actualizan cada minuto, y las tasas y el clima cada 30 minutos más o menos, sin notificación. Solo las imágenes en movimiento (el segundero del reloj SBB, los cielos animados, el widget de Sonido) necesitan una notificación pequeña, porque Android la exige para la animación en vivo.");
         es("The Calendar widget shows your next events", "El widget de Calendario muestra tus próximos eventos");
         es("For the Calendar widget. Events never leave your phone",
                 "Para el widget de Calendario. Los eventos nunca salen de tu teléfono");
@@ -157,17 +156,11 @@ final class Say {
         es("The lights follow the sound once something plays", "Las luces siguen el sonido cuando algo suena");
         es("Sound levels", "Niveles de sonido");
         es("ALLOW", "PERMITIR");
-        es("Data refresh", "Actualización de datos");
-        es("Not refreshed yet", "Aún sin actualizar");
-        es("Last successful: %s", "Última correcta: %s");
         es("Market rate", "Tasa de mercado");
         es("Waiting for first update", "Esperando la primera actualización");
         es("Live mid-market rate from Wise", "Tasa media de mercado en vivo de Wise");
         es("Visa rate", "Tasa de Visa");
         es("Live rate from Visa", "Tasa en vivo de Visa");
-        es("City scenes", "Escenas de ciudades");
-        es("%d places · map © OpenStreetMap contributors, Overture Maps (ODbL) · landmarks CC0 (alexwohlbruck/landmarks) · Eiffel Tower after Florian Cassayre's drawing (MIT) · boats Kenney's Watercraft Kit (CC0) · terrain Mapzen · helicopter “HELICOPTER” by pranav27, Sketchfab (CC BY 4.0), simplified",
-                "%d lugares · mapa © colaboradores de OpenStreetMap, Overture Maps (ODbL) · monumentos CC0 (alexwohlbruck/landmarks) · Torre Eiffel según el dibujo de Florian Cassayre (MIT) · barcos Kenney's Watercraft Kit (CC0) · relieve Mapzen · helicóptero “HELICOPTER” de pranav27, Sketchfab (CC BY 4.0), simplificado");
         es("Clock updates", "Actualización de relojes");
         es("Failed at %s (%s): %s", "Falló a las %s (%s): %s");
         es(" · next %s (%s)", " · próxima %s (%s)");
