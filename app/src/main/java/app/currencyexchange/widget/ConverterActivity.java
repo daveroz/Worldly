@@ -177,7 +177,8 @@ public class ConverterActivity extends Activity {
         // typing. Turned round (or with a single currency, which has no switch) the box says which it is
         amountBox = hbox();
         amountBox.setGravity(Gravity.CENTER_VERTICAL);
-        amountBox.setPadding(dp(16), dp(10), dp(16), dp(10));
+        amountBox.setPadding(dp(16), 0, dp(16), 0);
+        amountBox.setMinimumHeight(dp(44)); // as tall as the switch above it
         amountBox.setBackground(Theme.well(this, Theme.INSIDE, false));
         amount = new Theme.FringeEdit(this);
         amount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
@@ -187,7 +188,7 @@ public class ConverterActivity extends Activity {
         amount.setImeOptions(EditorInfo.IME_ACTION_DONE);
         amount.setSingleLine(true);
         amount.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        amount.setTextSize(30);
+        amount.setTextSize(20 / Theme.FONT_SCALE);
         amount.setTypeface(Theme.fig(this)); // a figure: the figures' cut, tabular, a touch tighter
         amount.setFontFeatureSettings("tnum");
         amount.setLetterSpacing(-0.01f);
@@ -197,7 +198,9 @@ public class ConverterActivity extends Activity {
         amount.setHintTextColor(Theme.DIM);
         amount.setHighlightColor(Scene.alpha(Theme.accent().key, 0.33f));
         amount.setBackground(null);
-        amount.setPadding(0, dp(4), 0, dp(4));
+        amount.setPadding(0, 0, 0, 0);
+        amount.setMinHeight(0);
+        amount.setMinimumHeight(0);
         amount.setText(group(Store.sp(this).getString("convAmt", "100")));
         amount.addTextChangedListener(new TextWatcher() {
             /** Where a thousands' comma was just deleted (-1: none): the digit before it goes instead. */
@@ -250,7 +253,7 @@ public class ConverterActivity extends Activity {
         amountBox.addView(amount, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         inCode = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
         inCode.setLetterSpacing(0.08f);
-        inCode.setPadding(dp(8), dp(4), 0, 0);
+        inCode.setPadding(dp(8), 0, 0, 0);
         amountBox.addView(inCode);
         LinearLayout typed = hbox(); // the box, and at its right what turns the conversion round
         typed.setGravity(Gravity.CENTER_VERTICAL);

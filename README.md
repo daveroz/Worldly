@@ -65,7 +65,7 @@ Four tabs, in Nova on a deep teal of the app's own (since 3.11, see "Visual lang
   spaced capitals; a switch's choices and what you read (descriptions, list lines, notes) stay in sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
 - **The converter** (tap a currency row): a card over the dimmed home screen: what the amount is, large, with Visa's and the
   rate under it and the rate's last 30 days at its foot, on the app's picture (a finger on the line reads the amount on
-  that day), the currencies as a switch with their flags, the amount in a box that lightens while typing (with a comma
+  that day), the currencies as a switch with their flags, the amount in a box as tall as the switch, lighter while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
   as a disc at the box's right. A result too long for its size is set smaller, never cut.
 - **Choices are switches** (`Segmented`): a track, and inside it, 4 dp in on every side, the chosen piece, lighter, its word
