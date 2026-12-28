@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Calendar's events card, as Nova's: the page's own near black (#020B0B) inside the widget's #081414, its corners
+<!-- The Calendar's events card, as Nova's: the page's own near black (#0B0808) inside the widget's #15100E, its corners
      curved, no line round it; the same whatever is playing. Its rows are divided by hairlines (cur_div). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF020B0B" />
+    <solid android:color="#FF0B0808" />
     <corners android:radius="12dp" />
 </shape>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An event's tile in the Calendar widget, as Nova's: on the ground (#111E1E), its corners curved, no line. -->
+<!-- An event's tile in the Calendar widget, as Nova's: on the ground (#1F1A18), its corners curved, no line. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF111E1E" />
+    <solid android:color="#FF1F1A18" />
     <corners android:radius="12dp" />
 </shape>
