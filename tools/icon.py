@@ -1,5 +1,5 @@
-"""Worldly's icon: its widgets, three tiles and the fourth turned, in sienna on the teal of the page, the lines of the hours
-from the app's picture behind.
+"""Worldly's icon: its widgets, three tiles and the fourth turned, in sienna on the taupe of the page, the lines of
+the app's picture behind.
 
     python3 tools/icon.py [<file.png>]      writes the app's icons, or one 512 px picture of it (needs numpy, Pillow, shapely)
 
@@ -14,7 +14,7 @@ from shapely.affinity import rotate, scale, translate
 from shapely.geometry import box
 from shapely.ops import unary_union
 
-DARK, LINE = '#0A1E1E', '#173231'
+DARK, LINE = '#1B1411', '#2C201A'
 LIGHT = [(0, '#F4C79C'), (0.45, '#C9713F'), (1, '#55858C')]  # across the mark, from the upper right to the lower left
 SIZE = 0.98
 
@@ -50,13 +50,11 @@ def ground(n, view):
     y, x = np.mgrid[0:n, 0:n]
     x, y = a + (x + 0.5) / n * (b - a), a + (y + 0.5) / n * (b - a)
     u, v = (x - 18) / 72, (y - 18) / 72
-    dx, dy = u - 1.08, v + 0.12                         # the pole, over the upper right corner
-    r = np.hypot(dx, dy)
-    hour = (np.arctan2(dy, -dx) + 0.34 * r) / (np.pi / 2) * 12
-    wide, dot = np.clip(r * 0.75 - 0.2, 0, 1) * 2.7 + 0.15, (b - a) / n
-    gy, gx = np.gradient(hour)
-    off = np.abs(hour - np.round(hour)) / np.maximum(np.hypot(gx, gy), 1e-5)
-    on = np.clip(wide / 2 / dot - off + 0.5, 0, 1)[..., None]
+    at = y + x * 0.95 + 7 * np.sin(x / 72 * 2 * np.pi * 0.55 + 0.6)
+    step, wide = 7.6, np.clip(u * 0.4 + v * 0.8 - 0.05, 0, 1) * 2.6 + 0.15
+    gy, gx = np.gradient(at)
+    g = np.hypot(gx, gy)
+    on = np.clip(wide / 2 / g - np.abs(at / step - np.round(at / step)) * step / g + 0.5, 0, 1)[..., None]
     rgb = lambda c: (np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)]) / 255) ** 2.2
     img = (rgb(DARK) + (rgb(LINE) - rgb(DARK)) * on) ** (1 / 2.2)
     return Image.fromarray((img * 255 + 0.5).astype(np.uint8)).convert('RGBA')

@@ -5,8 +5,8 @@ keys and no accounts. Install the APK, add the widget, done.
 
 ## Icon
 
-Its widgets: three solid tiles and the fourth turned 45°, in the app's sienna light on its deep teal, with the lines of the hours
-from its picture behind (since 3.12). It's an adaptive icon with a themed monochrome layer, all of it drawn by `tools/icon.py`
+Its widgets: three solid tiles and the fourth turned 45°, in the app's sienna light on its deep taupe, with the lines of its picture
+behind (since 3.12; for a day on teal). It's an adaptive icon with a themed monochrome layer, all of it drawn by `tools/icon.py`
 (numpy, Pillow, shapely). From 3.0 the same tiles in a white line on red; from 2.05 to 2.62 a crystal ball on deep space.
 
 ## Get the APK
@@ -41,9 +41,9 @@ the widgets and settings, so add them again afterwards.
 The **Status** tab shows what worked and what failed (cities, market rate, Visa, weather, clock updates).
 
 ### The app (since 2.20; Nova since 3.0)
-Four tabs, in Nova on a deep teal of the app's own (since 3.11, see "Visual language"):
-- **No titles** (3.11): a page starts right under the status bar with its main card on the app's picture, the lines of the
-  hours running out from the pole over the edge of night. The picture runs corner to corner and ends halfway behind the
+Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual language"):
+- **No titles** (3.11): a page starts right under the status bar with its main card on the app's picture, slanted lines
+  under a band of copper light. The picture runs corner to corner and ends halfway behind the
   page's leading switch, where the solid page rises over it; scrolled, it drifts after the page a fifth as far (`StageView`).
 - **Tab bar**: the cards' near black across the bottom, no line (`GlassBar` docked), each tab a line icon over its name in
   small capitals (`Glyph`); the open tab in the accent, the others grey. On a new tab a light glides along the bar's top
@@ -65,7 +65,7 @@ Four tabs, in Nova on a deep teal of the app's own (since 3.11, see "Visual lang
   spaced capitals; a switch's choices and what you read (descriptions, list lines, notes) stay in sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
 - **The converter** (tap a currency row): a card over the dimmed home screen: what the amount is, large, with Visa's and the
   rate under it and the rate's last 30 days at its foot, on the app's picture (a finger on the line reads the amount on
-  that day), the currencies as a switch with their flags, the amount in a box that lightens while typing (with a comma
+  that day), the currencies as a switch with their flags, the amount in a box as tall as the switch, lighter while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
   as a disc at the box's right. A result too long for its size is set smaller, never cut.
 - **Choices are switches** (`Segmented`): a track, and inside it, 4 dp in on every side, the chosen piece, lighter, its word
@@ -77,7 +77,7 @@ Four tabs, in Nova on a deep teal of the app's own (since 3.11, see "Visual lang
   nodded along to the music (`Face`, `Groove`); they went with the glass.
 
 ## Widgets (6)
-Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's deep teal: flat #081414 cards, #182525 hairlines, round
+Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's own colours: flat #0E0908 cards, #1F1B19 hairlines, round
 buttons as discs, figures in ink, today in the Calendar a lighter piece, its events on a curved card, no glow or haze. The
 outer corners are left to the launcher. The notes below tell how each widget came to be; where they speak of #12110F, glass, glows, polished
 silver or the panels lit in the song's colour, that is an earlier look.
@@ -120,23 +120,23 @@ trading session within 0.08 % of Colombia's official TRM. The daily snapshots us
 off on average, up to 1.2 % on days the market moved. On weekends the market is closed and the rate
 stays at Friday's close.
 
-## Visual language: Nova, on a deep teal (since 3.11)
-Worldly shares one design system, Nova (the Nova_Visuals repository), with Budgetwise, the trip planner and the others. Like Budgetwise (taupe) and
+## Visual language: Nova, on a deep taupe (since 3.13)
+Worldly shares one design system, Nova (the Nova_Visuals repository), with Budgetwise, the trip planner and the others. Like Budgetwise (teal) and
 the trip planner (navy) it has a ground of its own, as dark as theirs:
 
 | page | card | ground, pressed | raised | chosen | picked | hairline | ring | accent, filled | held | accent, as words |
 |---|---|---|---|---|---|---|---|---|---|---|
-| #020B0B | #081414 | #111E1E | #162323 | #222F2F | #334040 | #182525 | #4D5B5B | #8B5333 | #60402E | #C18B68 |
+| #050404 | #0E0908 | #181312 | #1D1815 | #2A2421 | #3C3432 | #1F1B19 | #57514F | #8B5333 | #60402E | #C18B68 |
 
-- **60 / 30 / 10**: the teal is the ground alone (page, cards, picture), ecru the words, and sienna the tenth: a leading
-  switch's piece, the main button, the open tab, the chart's line and the edge of night in the picture.
+- **60 / 30 / 10**: the taupe is the ground alone (page, cards, picture), ecru the words, and sienna the tenth: a leading
+  switch's piece, the main button, the open tab, the chart's line and the light in the picture.
 
 - **Shapes**: one curve, 12 dp, on cards, switches and the page where it rises over the picture; 6 inside a card (a box to
   type in). Buttons with words are pills, a button for an icon a disc. No frames, no glass; hairlines between rows. The
   page's sides are 22 dp, blocks 16 apart, tiles 12, a section 32 below the last and 12 over its own.
-- **The picture** (`ground.webp`, drawn by `tools/ground.py`): behind the top of every page (`StageView`) and the
+- **The picture** (`ground.webp`; until 3.13 Budgetwise's, which took Worldly's in its place): behind the top of every page (`StageView`) and the
   converter's head (`Light`). What stands on it is solid, so words never compete with it.
-- **The chart** (`RateChart`): Nova's area: a 2 dp line in sienna, the ground's teal dark under it, lit only where the day read is, its
+- **The chart** (`RateChart`): Nova's area: a 2 dp line in sienna, the ground's taupe dark under it, lit only where the day read is, its
   dot in ecru; hairlines at two to five round values. It draws in from the left a little bright (2.05 times, 1.75 once
   whole) and settles to its own colours, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
   page, 160 to 900 when a currency is picked, or over 700 ms once it is scrolled to. With the phone's animations off it is simply there.

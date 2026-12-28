@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Today in the Calendar's week row, as the chosen cell of Nova's switch: a lighter ground (#334040), no line, its
+<!-- Today in the Calendar's week row, as the chosen cell of Nova's switch: a lighter ground (#3C3432), no line, its
      corners a piece's (6 dp); its day name and number in ecru. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF334040" />
+    <solid android:color="#FF3C3432" />
     <corners android:radius="6dp" />
 </shape>

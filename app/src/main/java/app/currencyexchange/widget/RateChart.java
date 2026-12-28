@@ -27,7 +27,7 @@ final class RateChart extends View {
     /** The flash: how bright the line comes in, how bright it is once whole ({@link #WHOLE} of the way), and then its own colours. */
     private static final float BRIGHT = 2.05f, STILL_BRIGHT = 1.75f, WHOLE = 0.75f;
     private static final int LINE = 0xFFA96C49;
-    private static final int UNDER = 0xFF222F2F, FOOT = 0xFF081414, DOT = Theme.TEXT;
+    private static final int UNDER = 0xFF2A2421, FOOT = 0xFF0E0908, DOT = Theme.TEXT;
     /** The light where the day read is: the accent, gone 78 dp off. */
     private static final int[] LIT = {0xFFA96C49, 0xD98B5333, 0x7360402E, 0x1F60402E, 0x0060402E};
     private static final float[] LIT_AT = {0, 0.2f, 0.48f, 0.76f, 1};
