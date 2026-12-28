@@ -111,7 +111,7 @@ public class ConverterActivity extends Activity {
         LinearLayout first = hbox(); // on one line: what was asked, and in the corner what Visa makes it
         first.addView(asked, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         visa = hbox();
-        TextView visaName = text(Say.s("With Visa"), 12 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
+        TextView visaName = text(Say.s("With Visa"), 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         visaName.setIncludeFontPadding(false);
         visaName.setSingleLine(true);
         visaName.setPadding(dp(12), 0, dp(6), 0);
@@ -128,14 +128,14 @@ public class ConverterActivity extends Activity {
         result = new Theme.Chrome(this);
         result.setTypeface(Theme.fig(this));
         result.setTextColor(Theme.TEXT);
-        result.setLetterSpacing(-0.01f);
+        result.setLetterSpacing(-0.02f); // a card's main figure
         result.setIncludeFontPadding(false);
         result.setSingleLine(true);
         result.setGravity(Gravity.CENTER_VERTICAL);
         fit(result, BIG, 0);
         result.setMinHeight(Math.round(Theme.dp(this, BIG))); // as high whatever its size
         answer.addView(result);
-        outCode = text("", 14 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        outCode = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         outCode.setLetterSpacing(0.08f);
         outCode.setIncludeFontPadding(false);
         outCode.setSingleLine(true);

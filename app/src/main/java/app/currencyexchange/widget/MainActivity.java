@@ -93,7 +93,6 @@ public class MainActivity extends Activity {
     private String monthName = "";
     /** The currencies' lines ({@link #rateRow}): their ground, the hairline over each, its name and its pencil. */
     private View[] rateLines = {}, rateHairs = {}, ratePencils = {};
-    private TextView[] rateNames = {};
     private EditText fee;
     // status
     private LinearLayout accessList, liveList;
@@ -164,7 +163,9 @@ public class MainActivity extends Activity {
             item.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
             TextView word = text(Say.s(TABS[i]).toUpperCase(Locale.getDefault()), 11 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.OFF);
             word.setLetterSpacing(0.06f);
-            word.setPadding(0, dp(6), 0, 0);
+            ((Theme.Ruled) word).lines(1.4f); // room for a J's tail: its line is 15, 4 under the icon, as 11 at 6 would stand
+            word.setTextSize(11 / Theme.FONT_SCALE);
+            word.setPadding(0, dp(4), 0, 0);
             word.setGravity(Gravity.CENTER_HORIZONTAL);
             tabWord[i] = word;
             item.addView(word);
@@ -242,7 +243,7 @@ public class MainActivity extends Activity {
         insetBottom = bottom;
         typing = ime > 0;
         int dockH = dp(72) + bottom; // 72, the icon (22), its word (11) and 6 between them in the middle
-        dock.setPadding(0, dp(16.5f), 0, dp(72) - dp(16.5f) - dp(22) - dp(6) - dp(11) + bottom);
+        dock.setPadding(0, dp(16.5f), 0, dp(72) - dp(16.5f) - dp(22) - dp(4) - dp(15) + bottom);
         int below = typing ? ime + dp(24) : dockH + dp(40);
         for (LinearLayout col : cols) col.setPadding(side(), top + dp(8), side(), below);
         ViewGroup.LayoutParams sp = topShade.getLayoutParams();
@@ -372,11 +373,9 @@ public class MainActivity extends Activity {
         col.removeView(title);
         LinearLayout both = hbox(); // the title, and opposite it what the rates are in
         both.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        ratesIn = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
-        ratesIn.setSingleLine(true); // before the capitals, which it would undo
-        ratesIn.setAllCaps(true);
-        ratesIn.setLetterSpacing(0.1f);
-        ratesIn.setPadding(dp(12), 0, 0, dp(12));
+        ratesIn = text("", 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT); // a state beside its title, as Nova's
+        ratesIn.setSingleLine(true);
+        ratesIn.setPadding(dp(12), 0, 0, dp(9)); // on the title's own line
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rp.gravity = Gravity.BOTTOM;
         both.addView(ratesIn, rp);
@@ -572,7 +571,6 @@ public class MainActivity extends Activity {
         rateLines = new View[n];
         rateHairs = new View[n];
         ratePencils = new View[n];
-        rateNames = new TextView[n];
         org.json.JSONObject hist = Store.hist(this, to);
         java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneOffset.UTC);
         for (int i = 0; i < n; i++) {
@@ -625,12 +623,14 @@ public class MainActivity extends Activity {
         of.setMinWidth(dp(36));
         of.setSingleLine(true);
         row.addView(of);
-        TextView n = text(currencyName(c), 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
+        TextView n = text(currencyName(c), 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         n.setPadding(dp(10), 0, dp(10), 0);
         row.addView(n, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView v = chrome(value, 16 / Theme.FONT_SCALE);
+        v.setTypeface(Theme.uiBook(this)); // a row's value is regular, as its name; only a sum is medium
+        v.setLetterSpacing(0);
         v.setSingleLine(true);
         row.addView(v);
         int way = m == null ? 0 : Integer.signum(m.tenths());
@@ -656,7 +656,6 @@ public class MainActivity extends Activity {
         ratesList.addView(row, matchWrap(0));
         rateLines[i] = row;
         rateHairs[i] = line;
-        rateNames[i] = n;
         ratePencils[i] = pencil;
     }
 
@@ -666,7 +665,6 @@ public class MainActivity extends Activity {
         for (int i = 0; i < rateLines.length; i++) {
             boolean on = i == at;
             rateLines[i].setSelected(on);
-            rateNames[i].setTextColor(on ? Theme.TEXT_SOFT : Theme.MUTED);
             ratePencils[i].setVisibility(on ? View.VISIBLE : View.INVISIBLE);
             rateHairs[i].setVisibility(i == 0 || on || i - 1 == at ? View.INVISIBLE : View.VISIBLE);
             android.graphics.drawable.ColorDrawable g = (android.graphics.drawable.ColorDrawable) rateLines[i].getBackground();
@@ -1088,6 +1086,7 @@ public class MainActivity extends Activity {
             cityName[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(cityName[i]);
             cityTime[i] = chrome("", (first ? 34 : 22) / Theme.FONT_SCALE);
+            if (first) cityTime[i].setLetterSpacing(-0.02f); // a card's main figure
             cityWhen[i] = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
             if (first) { // the main one has its day opposite, on the same line
                 LinearLayout line = hbox();
@@ -1206,7 +1205,8 @@ public class MainActivity extends Activity {
         LinearLayout root = vbox();
         root.setPadding(dp(16), dp(20), dp(16), dp(16));
         root.setBackground(Theme.card(this, 0, 0xFF000000));
-        TextView t = text(title, 22 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT);
+        TextView t = text(title.toUpperCase(Locale.getDefault()), 22 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
+        t.setLetterSpacing(0.04f);
         t.setPadding(0, 0, 0, dp(16));
         root.addView(t);
         final EditText q = input("", InputType.TYPE_CLASS_TEXT, false, Say.s("Search"));
@@ -1222,6 +1222,8 @@ public class MainActivity extends Activity {
             @Override public View getView(int i, View v, ViewGroup parent) {
                 LinearLayout r = vbox();
                 r.setPadding(dp(16), dp(12), dp(16), dp(12));
+                r.setMinimumHeight(dp(56));
+                r.setGravity(Gravity.CENTER_VERTICAL);
                 Item it = shown.get(i);
                 r.addView(text(it.title, 16 / Theme.FONT_SCALE, Theme.uiBook(MainActivity.this), Theme.TEXT));
                 if (!it.sub.isEmpty()) r.addView(text(it.sub, 14 / Theme.FONT_SCALE, Theme.uiBook(MainActivity.this), Theme.TEXT_SOFT), matchWrap(4));
@@ -1410,7 +1412,7 @@ public class MainActivity extends Activity {
 
     private ImageView chevron() {
         ImageView c = new ImageView(this);
-        c.setImageDrawable(new Glyph(Glyph.CHEVRON, Theme.OFF, false, 1.5f));
+        c.setImageDrawable(new Glyph(Glyph.CHEVRON, Theme.TEXT_SOFT, false, 1.5f));
         return c;
     }
 
