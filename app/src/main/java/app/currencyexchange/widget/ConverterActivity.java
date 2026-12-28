@@ -22,9 +22,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
@@ -48,16 +45,16 @@ public class ConverterActivity extends Activity {
     private int row;
     private boolean reverse; // false: from-currency -> target, true: target -> from-currency
     private Segmented chips;
-    private LinearLayout amountBox, head, under;
-    private TextView inCode, asked, result, outCode, visaLine, rateLine, note;
+    private LinearLayout amountBox, head, visa;
+    private TextView inCode, asked, result, outCode, visaLine, note;
     private EditText amount;
     private RateChart month;
     /** The result's size, where it fits. */
-    private static final float BIG = 44;
+    private static final float BIG = 34;
     /** The month it draws; the market rate now and when it was read; and what Visa makes the amount. */
     private Trend.Month shown;
     private double market = Double.NaN;
-    private String rateWhen = "", visaNow = "";
+    private String visaNow = "";
 
     @Override
     protected void onCreate(Bundle b) {
@@ -102,8 +99,8 @@ public class ConverterActivity extends Activity {
         whole.setBackground(room());
         card.setPadding(dp(18), 0, dp(18), dp(18));
 
-        // its head is the answer (3.10): what the amount is, large, on the app's picture; under it what Visa makes it and the
-        // rate; and the rate's last 30 days as a line along its foot
+        // its head is the answer (3.10): what the amount is, large, on the app's picture; over it, in the
+        // corner, what Visa makes it (3.14; the rate itself is the widget's to say); and the rate's last 30 days as a line along its foot
         setTitle(Say.s("CONVERTER")); // not drawn: what a screen reader calls it
         head = vbox();
         head.setBackground(new Light(this));
@@ -113,7 +110,22 @@ public class ConverterActivity extends Activity {
         asked.setIncludeFontPadding(false);
         asked.setSingleLine(true);
         asked.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        head.addView(asked, matchWrap(0));
+        LinearLayout first = hbox(); // on one line: what was asked, and in the corner what Visa makes it
+        first.addView(asked, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        visa = hbox();
+        TextView visaName = text(Say.s("With Visa"), 12 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
+        visaName.setIncludeFontPadding(false);
+        visaName.setSingleLine(true);
+        visaName.setPadding(dp(12), 0, dp(6), 0);
+        visa.addView(visaName);
+        visaLine = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT);
+        visaLine.setFontFeatureSettings("tnum");
+        visaLine.setIncludeFontPadding(false);
+        visaLine.setSingleLine(true);
+        visa.addView(visaLine);
+        visa.setBaselineAlignedChildIndex(0); // its words stand on the same line as what was asked
+        first.addView(visa);
+        head.addView(first, matchWrap(0));
         LinearLayout answer = hbox();
         result = new Theme.Chrome(this);
         result.setTypeface(Theme.fig(this));
@@ -131,27 +143,15 @@ public class ConverterActivity extends Activity {
         outCode.setSingleLine(true);
         outCode.setPadding(dp(8), 0, 0, 0);
         answer.addView(outCode);
-        head.addView(answer, matchWrap(-4));
-        under = hbox();
-        visaLine = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
-        visaLine.setFontFeatureSettings("tnum");
-        visaLine.setIncludeFontPadding(false);
-        visaLine.setSingleLine(true);
-        under.addView(visaLine);
-        rateLine = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
-        rateLine.setFontFeatureSettings("tnum");
-        rateLine.setIncludeFontPadding(false);
-        rateLine.setSingleLine(true);
-        rateLine.setGravity(Gravity.END);
-        rateLine.setPadding(dp(12), 0, 0, 0);
-        under.addView(rateLine, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        head.addView(under, matchWrap(3));
+        head.addView(answer, matchWrap(2));
         head.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol) v.post(() -> say(-1));
         });
         month = new RateChart(this, false);
         month.read(false, this::say); // while the finger is on it
-        head.addView(month, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(32));
+        ml.topMargin = dp(8);
+        head.addView(month, ml);
         whole.addView(head, matchWrap(0));
         whole.addView(card, matchWrap(0));
 
@@ -309,7 +309,7 @@ public class ConverterActivity extends Activity {
 
     /**
      * What the amount is now, or was on day {@code i} of the month (-1: now) at that day's market rate. Visa's is known only
-     * for now, so on another day its line gives way to the rate.
+     * for now, so on another day it isn't shown.
      */
     private void say(int i) {
         boolean now = i < 0;
@@ -319,18 +319,10 @@ public class ConverterActivity extends Activity {
                 + (now ? " =" : " · " + Say.date(shown.days[i], "d MMM").toUpperCase(Locale.getDefault())));
         int room = head.getWidth() - head.getPaddingLeft() - head.getPaddingRight();
         result.setText(Util.fmtMoney(convert(amount(), rate)));
+        boolean said = now && !visaNow.isEmpty();
+        visa.setVisibility(said ? View.VISIBLE : View.GONE);
+        visaLine.setText(said ? visaNow : "");
         fit(result, BIG, room - outCode.getPaddingLeft() - outCode.getPaint().measureText(outCode.getText().toString()));
-        visaLine.setText(now ? visaNow : "");
-        fit(visaLine, 14, room);
-        if (Double.isNaN(rate)) {
-            rateLine.setText("");
-            return;
-        }
-        String line = "1 " + from + " = " + Util.fmtMoney(rate) + " " + to;
-        float left = room - visaLine.getPaint().measureText(visaLine.getText().toString()) - rateLine.getPaddingLeft() - dp(2);
-        android.text.TextPaint p = rateLine.getPaint(); // the hour goes first where it doesn't fit, then the line
-        if (now && (room <= 0 || p.measureText(line + rateWhen) <= left)) line += rateWhen;
-        rateLine.setText(room <= 0 || p.measureText(line) <= left ? line : "");
     }
 
     /**
@@ -349,20 +341,16 @@ public class ConverterActivity extends Activity {
     private void refreshValues() {
         String from = from(row), to = to();
         market = Store.rate(this, from, to);
-        double visa = Util.alignToMarket(Store.visa(this, from, to), market);
-        boolean estimate = Double.isNaN(visa) && !Double.isNaN(market);
-        if (estimate) visa = market * (1.0 + Store.fee(this) / 100.0); // Visa did not answer: market + fee, as on the widget
-        visaNow = Double.isNaN(visa) ? "" : Say.s("With Visa %s", (estimate ? "~" : "") + Util.fmtMoney(convert(amount(), visa)));
+        double visaRate = Util.alignToMarket(Store.visa(this, from, to), market);
+        boolean estimate = Double.isNaN(visaRate) && !Double.isNaN(market);
+        if (estimate) visaRate = market * (1.0 + Store.fee(this) / 100.0); // Visa did not answer: market + fee, as on the widget
+        visaNow = Double.isNaN(visaRate) || Double.isNaN(market) ? "" : (estimate ? "~" : "") + Util.fmtMoney(convert(amount(), visaRate));
         note.setText(estimate ? Say.s("Visa didn't answer: estimated as the market rate plus your bank's fee")
                 : Say.s("No rate yet · open Worldly to refresh"));
         note.setVisibility(estimate || Double.isNaN(market) ? View.VISIBLE : View.GONE);
         shown = from.equals(to) ? null : Trend.month(Store.hist(this, to), from, market, java.time.LocalDate.now(java.time.ZoneOffset.UTC));
         month.show(shown);
-        under.setVisibility(Double.isNaN(market) ? View.GONE : View.VISIBLE);
         head.setPadding(dp(18), dp(18), dp(18), shown == null ? dp(18) : 0); // the line, when there is one, is its foot
-        long at = Store.marketAt(this) > 0 ? Store.marketAt(this) : Store.lastFetch(this);
-        rateWhen = at <= 0 ? "" : "  ·  " + Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()));
         say(-1);
     }
 

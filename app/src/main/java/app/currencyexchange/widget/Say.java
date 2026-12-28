@@ -172,7 +172,7 @@ final class Say {
                 "Mantén pulsada tu pantalla de inicio > Widgets > Worldly.");
         es("CONVERTER", "CONVERSOR");
         es("Swap direction", "Invertir la conversión");
-        es("With Visa %s", "Con Visa %s");
+        es("With Visa", "Con Visa");
         es("Visa didn't answer: estimated as the market rate plus your bank's fee",
                 "Visa no respondió: estimado con la tasa de mercado más la comisión de tu banco");
         es("No rate yet · open Worldly to refresh", "Aún sin tasa · abre Worldly y actualiza");
