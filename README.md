@@ -42,8 +42,8 @@ The **Status** tab shows what worked and what failed (cities, market rate, Visa,
 
 ### The app (since 2.20; Nova since 3.0)
 Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual language"):
-- **No titles** (3.11): a page starts right under the status bar with its main card on the app's picture, slanted lines
-  under a band of copper light. The picture runs corner to corner and ends halfway behind the
+- **No titles** (3.11): a page starts right under the status bar with its main card on the app's picture, silk
+  falling in long folds (3.16). The picture runs corner to corner and ends halfway behind the
   page's leading switch, where the solid page rises over it; scrolled, it drifts after the page a fifth as far (`StageView`).
 - **Tab bar**: the cards' near black across the bottom, no line (`GlassBar` docked), each tab a line icon over its name in
   small capitals (`Glyph`); the open tab in the accent, the others grey. On a new tab a light glides along the bar's top
@@ -133,8 +133,11 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 - **Shapes**: one curve, 12 dp, on cards, switches and the page where it rises over the picture; 6 inside a card (a box to
   type in). Buttons with words are pills, a button for an icon a disc. No frames, no glass; hairlines between rows. The
   page's sides are 22 dp, blocks 16 apart, tiles 12, a section 32 below the last and 12 over its own.
-- **The picture** (`ground.webp`; until 3.13 Budgetwise's, which took Worldly's in its place): behind the top of every page (`StageView`) and the
-  converter's head (`Light`). What stands on it is solid, so words never compete with it.
+- **The picture** (`Silk`, since 3.16): silk falling in long folds, clay where they catch the light, under a film's grain, behind the
+  top of every page (`StageView`) and the converter's head (`Light`). On Android 13 and later it is alive: each fold sways where
+  it is at its own pace, so it never repeats, 30 pictures a second and only while it can be seen. Before that, or with the
+  phone's animations off, it is a still (`ground.webp`); `tools/light.py` draws it and the colours (`ramp.png`). On the pages what
+  stands on it is solid, so words never compete with it; the converter's words stand on it under a shade.
 - **The chart** (`RateChart`): Nova's area: a 2 dp line in sienna, the ground's taupe dark under it, lit only where the day read is, its
   dot in ecru; hairlines at two to five round values. It draws in from the left a little bright (2.05 times, 1.75 once
   whole) and settles to its own colours, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
