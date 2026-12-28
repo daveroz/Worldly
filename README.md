@@ -64,8 +64,7 @@ Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual lan
 - **Capitals where they label or act**: the headings over each group, buttons (REFRESH NOW, ALLOW) and the tab names are
   spaced capitals; a switch's choices and what you read (descriptions, list lines, notes) stay in sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
 - **The converter** (tap a currency row): a card over the dimmed home screen: what the amount is, large, Visa's in the
-  corner over it (since 3.14; the rate itself is on the widget) and the rate's last 30 days at its foot, on the app's picture (a finger on the line reads the amount on
-  that day), the currencies as a switch with their flags, the amount in a box as tall as the switch, lighter while typing (with a comma
+  corner over it (since 3.14; the rate itself is on the widget, its month in the app: no chart here since 3.15), on the app's picture, the currencies as a switch with their flags, the amount in a box as tall as the switch, lighter while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
   as a disc at the box's right. A result too long for its size is set smaller, never cut.
 - **Choices are switches** (`Segmented`): a track, and inside it, 4 dp in on every side, the chosen piece, lighter, its word
@@ -77,7 +76,7 @@ Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual lan
   nodded along to the music (`Face`, `Groove`); they went with the glass.
 
 ## Widgets (6)
-Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's own colours: flat #0E0908 cards, #1F1B19 hairlines, round
+Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's own colours: flat #130E0D cards, #1F1B19 hairlines, round
 buttons as discs, figures in ink, today in the Calendar a lighter piece, its events on a curved card, no glow or haze. The
 outer corners are left to the launcher. The notes below tell how each widget came to be; where they speak of #12110F, glass, glows, polished
 silver or the panels lit in the song's colour, that is an earlier look.
@@ -124,9 +123,9 @@ stays at Friday's close.
 Worldly shares one design system, Nova (the Nova_Visuals repository), with Budgetwise, the trip planner and the others. Like Budgetwise (teal) and
 the trip planner (navy) it has a ground of its own, as dark as theirs:
 
-| page | card | ground, pressed | raised | chosen | picked | hairline | ring | accent, filled | held | accent, as words |
+| page | card | ground | raised, pressed | chosen | picked | hairline | ring | accent, filled | held | accent, as words |
 |---|---|---|---|---|---|---|---|---|---|---|
-| #050404 | #0E0908 | #181312 | #1D1815 | #2A2421 | #3C3432 | #1F1B19 | #57514F | #8B5333 | #60402E | #C18B68 |
+| #050404 | #130E0D | #181312 | #1D1815 | #2A2421 | #3C3432 | #1F1B19 | #57514F | #8B5333 | #60402E | #C18B68 |
 
 - **60 / 30 / 10**: the taupe is the ground alone (page, cards, picture), ecru the words, and sienna the tenth: a leading
   switch's piece, the main button, the open tab, the chart's line and the light in the picture.

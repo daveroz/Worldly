@@ -448,9 +448,9 @@ public class MainActivity extends Activity {
         });
         monthCard.addView(monthHead, matchWrap(0));
 
-        monthChart = new RateChart(this, true);
+        monthChart = new RateChart(this);
         monthChart.covered = () -> dock.getHeight();
-        monthChart.read(true, this::sayMonth);
+        monthChart.read(this::sayMonth);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(132));
         cp.setMargins(dp(16), dp(8), dp(16), dp(14));
         monthCard.addView(monthChart, cp);

@@ -34,10 +34,10 @@ final class Theme {
     static final int BG = 0xFF050404;        // the page: a near black of the app's own
     static final int SUNK = 0xFF040202;      // below a card
     /** A card: flat, no line round it. */
-    static final int CARD = 0xFF0E0908;
+    static final int CARD = 0xFF130E0D;
     /** What can be tapped: a switch's cells, a button, a round button's disc, a tag, a result. */
     static final int GROUND = 0xFF181312;
-    static final int PRESS = 0xFF181312;     // a card or row while pressed
+    static final int PRESS = 0xFF1D1815;     // a card or row while pressed
     /** A box to type in, the chosen tile. */
     static final int RAISED = 0xFF1D1815;
     /** A box being typed in. */

@@ -17,9 +17,8 @@ import java.util.Locale;
 
 /**
  * A currency's last 30 days as a line (3.7), as Nova's charts: 2 dp, brighter toward today, a soft light of its own colour
- * under it, today a dot. With {@code axes}, two to four round values as hairlines and the days under it; without, the
- * line alone (the converter's head). It starts with Nova's flash, at Nova's speed ({@link #play}). Touch it or drag along
- * it to read any of its days (3.9, {@link #read}), as Budgetwise's salary.
+ * under it, today a dot, two to four round values as hairlines and the days under it. It starts with Nova's flash, at Nova's
+ * speed ({@link #play}). Touch it or drag along it to read any of its days (3.9, {@link #read}), as Budgetwise's salary.
  */
 final class RateChart extends View {
     /** Nova's times for a chart that comes in with its page, with a section just picked (from the touch, start and landing, ms) and scrolled to (from then). */
@@ -27,13 +26,12 @@ final class RateChart extends View {
     /** The flash: how bright the line comes in, how bright it is once whole ({@link #WHOLE} of the way), and then its own colours. */
     private static final float BRIGHT = 2.05f, STILL_BRIGHT = 1.75f, WHOLE = 0.75f;
     private static final int LINE = 0xFFA96C49;
-    private static final int UNDER = 0xFF2A2421, FOOT = 0xFF0E0908, DOT = Theme.TEXT;
+    private static final int UNDER = 0xFF2A2421, FOOT = Theme.CARD, DOT = Theme.TEXT;
     /** The light where the day read is: the accent, gone 78 dp off. */
     private static final int[] LIT = {0xFFA96C49, 0xD98B5333, 0x7360402E, 0x1F60402E, 0x0060402E};
     private static final float[] LIT_AT = {0, 0.2f, 0.48f, 0.76f, 1};
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    private final boolean axes;
     private final float px;
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), under = new Paint(Paint.ANTI_ALIAS_FLAG),
             hair = new Paint(), words = new Paint(Paint.ANTI_ALIAS_FLAG), dot = new Paint(Paint.ANTI_ALIAS_FLAG), lit = new Paint();
@@ -51,8 +49,6 @@ final class RateChart extends View {
     /** Hears which day is being read: its place in the month, or -1 for today. */
     interface Reader { void at(int day); }
     private Reader reader;
-    /** Whether a day stays read once the finger lifts; otherwise the chart goes back to today. */
-    private boolean stays;
     /** The day being read (-1: today's), and where each day's point is. */
     private int day = -1;
     private float[] dayX = {}, dayY = {};
@@ -65,9 +61,8 @@ final class RateChart extends View {
     java.util.function.IntSupplier covered = () -> 0;
     private final android.view.ViewTreeObserver.OnPreDrawListener look = this::look;
 
-    RateChart(Context c, boolean axes) {
+    RateChart(Context c) {
         super(c);
-        this.axes = axes;
         slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop();
         px = c.getResources().getDisplayMetrics().density;
         line.setStyle(Paint.Style.STROKE);
@@ -87,9 +82,8 @@ final class RateChart extends View {
         invalidate();
     }
 
-    /** From now on a touch reads a day; {@code stays}: until another is touched or the chart shows something else. */
-    void read(boolean stays, Reader r) {
-        this.stays = stays;
+    /** From now on a touch reads a day, until another is touched or the chart shows something else. */
+    void read(Reader r) {
         reader = r;
     }
 
@@ -117,11 +111,9 @@ final class RateChart extends View {
             case android.view.MotionEvent.ACTION_UP:
                 removeCallbacks(held);
                 if (!dragging) readAt(e.getX());
-                if (!stays) readDay(-1);
                 return true;
             case android.view.MotionEvent.ACTION_CANCEL:
                 removeCallbacks(held);
-                if (!stays) readDay(-1);
                 return true;
             default:
                 return true;
@@ -210,32 +202,25 @@ final class RateChart extends View {
         float text = words.getTextSize();
         double lo = month.low, hi = month.high;
         top = 6 * px;
-        foot = h;
-        x0 = 0;
+        foot = h - text - 9 * px;
         x1 = w - 7 * px; // room for today's dot
-        if (axes) {
-            foot = h - text - 9 * px;
-            axis = Trend.axis(lo, hi);
-            lo = axis[0];
-            hi = axis[2];
-            int n = (int) Math.round((hi - lo) / axis[1]) + 1;
-            NumberFormat f = NumberFormat.getNumberInstance(Locale.US);
-            f.setMinimumFractionDigits(Trend.decimals(axis[1]));
-            f.setMaximumFractionDigits(Trend.decimals(axis[1]));
-            values = new String[n];
-            valueY = new float[n];
-            float wide = 0;
-            for (int i = 0; i < n; i++) {
-                values[i] = f.format(lo + i * axis[1]);
-                valueY[i] = foot - (foot - top) * i / (n - 1);
-                wide = Math.max(wide, words.measureText(values[i]));
-            }
-            x0 = wide + 8 * px;
-        } else {
-            foot = h - 9 * px; // the line ends above the head's foot; its light goes on down to it
-            if (hi - lo < hi * 1e-6) { lo -= hi * 0.01; hi += hi * 0.01; }
+        axis = Trend.axis(lo, hi);
+        lo = axis[0];
+        hi = axis[2];
+        int n = (int) Math.round((hi - lo) / axis[1]) + 1;
+        NumberFormat f = NumberFormat.getNumberInstance(Locale.US);
+        f.setMinimumFractionDigits(Trend.decimals(axis[1]));
+        f.setMaximumFractionDigits(Trend.decimals(axis[1]));
+        values = new String[n];
+        valueY = new float[n];
+        float wide = 0;
+        for (int i = 0; i < n; i++) {
+            values[i] = f.format(lo + i * axis[1]);
+            valueY[i] = foot - (foot - top) * i / (n - 1);
+            wide = Math.max(wide, words.measureText(values[i]));
         }
-        int n = month.rates.length;
+        x0 = wide + 8 * px;
+        n = month.rates.length;
         float[] x = new float[n], y = new float[n], m = new float[n];
         long first = month.days[0].toEpochDay(), span = Math.max(1, month.span());
         for (int i = 0; i < n; i++) {
@@ -253,22 +238,21 @@ final class RateChart extends View {
             run.cubicTo(x[i - 1] + d, y[i - 1] + m[i - 1] * d, x[i] - d, y[i] - m[i] * d, x[i], y[i]);
         }
         area.set(run);
-        float bottom = axes ? foot : h;
-        area.lineTo(x[n - 1], bottom);
-        area.lineTo(x[0], bottom);
+        area.lineTo(x[n - 1], foot);
+        area.lineTo(x[0], foot);
         area.close();
         dayX = x;
         dayY = y;
         lastX = x[n - 1];
         lastY = y[n - 1];
         line.setColor(LINE);
-        under.setShader(new LinearGradient(0, top, 0, bottom, UNDER, FOOT, Shader.TileMode.CLAMP));
+        under.setShader(new LinearGradient(0, top, 0, foot, UNDER, FOOT, Shader.TileMode.CLAMP));
     }
 
     @Override
     protected void onDraw(Canvas c) {
         if (month == null || getWidth() <= 0) return;
-        if (axes) scale(c);
+        scale(c);
         if (next != null) return; // its line comes in once it is in sight
         float k = 1; // how far along the start-up is, eased
         if (when != null) {
