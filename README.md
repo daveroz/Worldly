@@ -5,7 +5,9 @@ keys and no accounts. Install the APK, add the widget, done.
 
 ## Icon
 
-Since 3.0 Worldly's mark in the Nova app icon family: the "widgets" mark, three square tiles drawn in one white line and the fourth turned 45° and filled, on the family's light in red. It's an adaptive icon with a themed monochrome layer. `tools/make_icon.py` draws all of it with Nova_Visuals' `tools/app_icon.py` (a copy sits beside it). From 2.05 to 2.62 it was a crystal ball on deep space, holding a globe and later a widget.
+Its widgets: three solid tiles and the fourth turned 45°, in the app's sienna light on its deep teal, with the lines of the hours
+from its picture behind (since 3.12). It's an adaptive icon with a themed monochrome layer, all of it drawn by `tools/icon.py`
+(numpy, Pillow, shapely). From 3.0 the same tiles in a white line on red; from 2.05 to 2.62 a crystal ball on deep space.
 
 ## Get the APK
 The newest build is always at
