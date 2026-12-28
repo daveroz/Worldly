@@ -77,7 +77,7 @@ Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual lan
   nodded along to the music (`Face`, `Groove`); they went with the glass.
 
 ## Widgets (6)
-Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's own colours: flat #15100E cards, #26211F hairlines, round
+Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's own colours: flat #0E0908 cards, #1F1B19 hairlines, round
 buttons as discs, figures in ink, today in the Calendar a lighter piece, its events on a curved card, no glow or haze. The
 outer corners are left to the launcher. The notes below tell how each widget came to be; where they speak of #12110F, glass, glows, polished
 silver or the panels lit in the song's colour, that is an earlier look.
@@ -126,7 +126,7 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 
 | page | card | ground, pressed | raised | chosen | picked | hairline | ring | accent, filled | held | accent, as words |
 |---|---|---|---|---|---|---|---|---|---|---|
-| #0B0808 | #15100E | #1F1A18 | #241F1C | #312B28 | #433B38 | #26211F | #5D5654 | #8B5333 | #60402E | #C18B68 |
+| #050404 | #0E0908 | #181312 | #1D1815 | #2A2421 | #3C3432 | #1F1B19 | #57514F | #8B5333 | #60402E | #C18B68 |
 
 - **60 / 30 / 10**: the taupe is the ground alone (page, cards, picture), ecru the words, and sienna the tenth: a leading
   switch's piece, the main button, the open tab, the chart's line and the light in the picture.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The line between the rows of a card (the currency rows, the calendar's events): a #26211F hairline, the same
+<!-- The line between the rows of a card (the currency rows, the calendar's events): a #1F1B19 hairline, the same
      whatever is playing. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF26211F" />
+    <solid android:color="#FF1F1B19" />
 </shape>
