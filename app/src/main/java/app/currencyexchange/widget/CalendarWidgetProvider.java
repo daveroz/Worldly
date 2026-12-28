@@ -265,7 +265,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         return rv;
     }
 
-    /** The "+": a round button as Nova's, black in a 1 dp #5C574E ring, its "+" in ink. */
+    /** The "+": a round button as Nova's, a disc on the ground, its "+" in ink. */
     private static android.graphics.Bitmap addButton(Scene scene) {
         float px = 3f;
         int s = Math.round(44 * px);

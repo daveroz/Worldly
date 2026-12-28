@@ -102,12 +102,12 @@ public class ConverterActivity extends Activity {
         whole.setBackground(room());
         card.setPadding(dp(18), 0, dp(18), dp(18));
 
-        // its head is the answer (3.10): what the amount is, large, on the sand light; under it what Visa makes it and the
+        // its head is the answer (3.10): what the amount is, large, on the app's picture; under it what Visa makes it and the
         // rate; and the rate's last 30 days as a line along its foot
         setTitle(Say.s("CONVERTER")); // not drawn: what a screen reader calls it
         head = vbox();
-        head.setBackground(new Light(this, Light.SAND));
-        asked = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.label(Light.SAND));
+        head.setBackground(new Light(this));
+        asked = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         asked.setLetterSpacing(0.08f);
         asked.setFontFeatureSettings("tnum");
         asked.setIncludeFontPadding(false);
@@ -125,7 +125,7 @@ public class ConverterActivity extends Activity {
         fit(result, BIG, 0);
         result.setMinHeight(result.getLineHeight()); // as high whatever its size, and never less than its line (3.10 cut its foot)
         answer.addView(result);
-        outCode = text("", 14 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.soft(Light.SAND));
+        outCode = text("", 14 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         outCode.setLetterSpacing(0.08f);
         outCode.setIncludeFontPadding(false);
         outCode.setSingleLine(true);
@@ -133,12 +133,12 @@ public class ConverterActivity extends Activity {
         answer.addView(outCode);
         head.addView(answer, matchWrap(-4));
         under = hbox();
-        visaLine = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Light.soft(Light.SAND));
+        visaLine = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         visaLine.setFontFeatureSettings("tnum");
         visaLine.setIncludeFontPadding(false);
         visaLine.setSingleLine(true);
         under.addView(visaLine);
-        rateLine = text("", 13 / Theme.FONT_SCALE, Theme.uiBook(this), Light.soft(Light.SAND));
+        rateLine = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         rateLine.setFontFeatureSettings("tnum");
         rateLine.setIncludeFontPadding(false);
         rateLine.setSingleLine(true);
@@ -173,12 +173,12 @@ public class ConverterActivity extends Activity {
             chips.post(chips::fit);
         }
 
-        // amount: the currency picked above, so the box holds the figure alone, a bar along its foot that turns clay while
+        // amount: the currency picked above, so the box holds the figure alone, its ground lighter while
         // typing. Turned round (or with a single currency, which has no switch) the box says which it is
         amountBox = hbox();
         amountBox.setGravity(Gravity.CENTER_VERTICAL);
         amountBox.setPadding(dp(16), dp(10), dp(16), dp(10));
-        amountBox.setBackground(Theme.well(this, 0, false));
+        amountBox.setBackground(Theme.well(this, Theme.INSIDE, false));
         amount = new Theme.FringeEdit(this);
         amount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         // "," must pass: the key listener also filters the text, and the thousands' commas are put in by the watcher
@@ -191,7 +191,7 @@ public class ConverterActivity extends Activity {
         amount.setTypeface(Theme.fig(this)); // a figure: the figures' cut, tabular, a touch tighter
         amount.setFontFeatureSettings("tnum");
         amount.setLetterSpacing(-0.01f);
-        amount.setOnFocusChangeListener((v, focused) -> amountBox.setBackground(Theme.well(this, 0, focused)));
+        amount.setOnFocusChangeListener((v, focused) -> amountBox.setBackground(Theme.well(this, Theme.INSIDE, focused)));
         amount.setTextColor(Theme.TEXT);
         amount.setHint("0");
         amount.setHintTextColor(Theme.DIM);
@@ -248,7 +248,7 @@ public class ConverterActivity extends Activity {
             return false;
         });
         amountBox.addView(amount, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        inCode = text("", 13, Theme.uiMedium(this), Theme.MUTED);
+        inCode = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
         inCode.setLetterSpacing(0.08f);
         inCode.setPadding(dp(8), dp(4), 0, 0);
         amountBox.addView(inCode);
@@ -274,7 +274,7 @@ public class ConverterActivity extends Activity {
         sl.leftMargin = dp(12);
         typed.addView(swap, sl);
 
-        note = text("", 13, Theme.uiBook(this), Theme.MUTED);
+        note = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
         note.setPadding(0, dp(10), 0, 0);
         note.setVisibility(View.GONE);
         card.addView(note);
@@ -282,8 +282,8 @@ public class ConverterActivity extends Activity {
     }
 
     /**
-     * The card floats over the home screen: Nova's dialog, #12110F nearly opaque so the numbers read over any wallpaper,
-     * square, no line round it.
+     * The card floats over the home screen: Nova's dialog, a card nearly opaque so the numbers read over any wallpaper,
+     * its corners curved, no line round it.
      */
     private Drawable room() {
         return Theme.card(this, 0, 0xF7000000);

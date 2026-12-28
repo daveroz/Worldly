@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SAB Monitor look: graphite window, amber accent (cursor, selection handles) -->
+    <!-- the deep teal page, the teal accent (cursor, selection handles) -->
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:colorAccent">#C18B68</item>
-        <item name="android:colorControlActivated">#C18B68</item>
-        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorAccent">#82A3A1</item>
+        <item name="android:colorControlActivated">#82A3A1</item>
+        <item name="android:windowBackground">#000C0C</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:textColorHint">#7F796F</item>
@@ -17,8 +17,8 @@
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.72</item> <!-- Nova: black dimmed to 72% -->
         <item name="android:windowCloseOnTouchOutside">true</item>
-        <item name="android:colorAccent">#C18B68</item>
-        <item name="android:colorControlActivated">#C18B68</item>
+        <item name="android:colorAccent">#82A3A1</item>
+        <item name="android:colorControlActivated">#82A3A1</item>
         <item name="android:textColorHint">#7F796F</item>
     </style>
 </resources>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Today in the Calendar's week row, as the chosen cell of Nova's switch: a lighter ground (#4A463E), no line, square;
-     its day name and number in ecru. Until 3.4 the lit frame (1 dp #BDB6A9); until 3.0 a raised pill of grey glass. -->
+<!-- Today in the Calendar's week row, as the chosen cell of Nova's switch: a lighter ground (#304141), no line, its
+     corners a piece's (6 dp); its day name and number in ecru. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF4A463E" />
+    <solid android:color="#FF304141" />
+    <corners android:radius="6dp" />
 </shape>

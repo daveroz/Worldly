@@ -168,7 +168,7 @@ final class CurrencyView {
         mark.setStrokeWidth(1.5f * unit);
         mark.setStrokeCap(Paint.Cap.SQUARE);
         mark.setStrokeJoin(Paint.Join.MITER);
-        mark.setColor(way > 0 ? Theme.CLAY : Theme.SAGE);
+        mark.setColor(way > 0 ? Theme.WARM : Theme.SAGE);
         float half = 5.5f * unit, head = 3.5f * unit;
         android.graphics.Path p = new android.graphics.Path();
         if (way == 0) { // held: a level line
@@ -283,7 +283,7 @@ final class CurrencyView {
         Bitmap out = Bitmap.createBitmap(130, 64, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(out);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(0xFF2A2824); // a square chip, as Nova's marks (rounded and lighter until 3.0)
+        p.setColor(Theme.DIV); // a square chip, as Nova's marks (rounded and lighter until 3.0)
         c.drawRect(new RectF(0, 0, 130, 64), p);
         android.graphics.drawable.Drawable mark = ctx.getDrawable(R.drawable.visa_mark);
         if (mark != null) {

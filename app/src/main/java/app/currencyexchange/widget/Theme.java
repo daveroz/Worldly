@@ -15,65 +15,66 @@ import android.graphics.drawable.StateListDrawable;
 import android.widget.TextView;
 
 /**
- * Worldly's look: Nova, the driver display (see the Nova_Visuals repository). A black page; flat #12110F cards, square,
- * with #2A2824 hairlines between rows; greys from black to ink (#E9E0D0) and one warm accent, clay (#C18B68), for
- * what's chosen and what's live; sage (#AAA58C) for "fine". Labels in spaced capitals and everything you read in
- * sentence case; a switch after a car's mode selector ({@link Segmented}) and a black tab bar with a white light that
- * glides along its top line ({@link GlassBar}). No glass, no frames, and light only on a screen's main card
- * ({@link Light}) and in the chart ({@link RateChart}): what can be tapped sits on a lighter ground ({@link #GROUND}), what's chosen or held on a lighter one still ({@link #CHOSEN}), and a box to type
- * in has a 2 dp bar along its foot ({@link #well}). Buttons with words are pills, a button for an icon a disc. Type
- * is Futura 100: Text Medium for reading and figures, Bold for a page's title and a button's words. Buttons and
- * switches tick ({@link #feel}). The Sound widget's lights keep the playing song's colour ({@link Ambience}).
- * (Nova as of 26 December 2026, from Nova_Visuals' reference/android; until 3.4 the lines and the lit frame.)
+ * Worldly's look: Nova (see the Nova_Visuals repository) on a ground of its own, a deep teal as dark as Budgetwise's taupe
+ * and the trip planner's navy. Each page's top stands on the app's picture ({@link StageView}); flat cards with one curve
+ * ({@link #R}), hairlines between rows; ecru (#E9E0D0) for words and figures; one accent, teal, for what's chosen and
+ * what's live; warm ({@link #WARM}) only for a rate that rose and what needs a look; sage for "fine". Labels are spaced
+ * capitals, everything you read and a switch's words ({@link Segmented}) sentence case. What can be tapped sits on a
+ * lighter ground ({@link #GROUND}), what's chosen or held on a lighter one still ({@link #CHOSEN}). Buttons with words are
+ * pills, a button for an icon a disc. Type is Futura 100: Text Medium for reading and figures, Bold for a button's words.
+ * Buttons and switches tick ({@link #feel}). The Sound widget's lights keep the playing song's colour ({@link Ambience}).
  */
 final class Theme {
     private Theme() {}
 
-    // the greys, black to ink
-    static final int BG = 0xFF000000;        // the page: black, all over
-    static final int SUNK = 0xFF0B0A09;      // below a card
-    /** A card: flat #12110F, square, no line round it. */
-    static final int CARD = 0xFF12110F;
+    /** Nova's one curve (12), and a shape's inside a card (6). */
+    static final int R = 12, INSIDE = 6;
+
+    // the grounds, near black to ink
+    static final int BG = 0xFF000C0C;        // the page: a near black of the app's own
+    static final int SUNK = 0xFF000808;      // below a card
+    /** A card: flat, no line round it. */
+    static final int CARD = 0xFF051515;
     /** What can be tapped: a switch's cells, a button, a round button's disc, a tag, a result. */
-    static final int GROUND = 0xFF1B1A17;
-    static final int PRESS = 0xFF1B1A17;     // a card or row while pressed
+    static final int GROUND = 0xFF0D1E1E;
+    static final int PRESS = 0xFF0D1E1E;     // a card or row while pressed
     /** A box to type in, the chosen tile. */
-    static final int RAISED = 0xFF22201D;
+    static final int RAISED = 0xFF132424;
     /** A box being typed in. */
-    static final int TYPING = 0xFF2B2925;
+    static final int TYPING = 0xFF1F3030;
     /** A button while held, a tag on a card. */
-    static final int CHOSEN = 0xFF36332D;
+    static final int CHOSEN = 0xFF1F3030;
     /** The chosen cell of a switch and today in the calendar, their word in ecru. */
-    static final int PICKED = 0xFF4A463E;
-    /** Burnt sienna: the main button, the floating pill, play; their words in ecru. Held, darker. */
-    static final int FILL = 0xFF8B5333, FILL_DOWN = 0xFF60402E;
-    static final int DIV = 0xFF2A2824;       // hairlines between rows
-    static final int EDGE = 0xFF3A3731;      // a line round something, where one is needed
-    static final int RING = 0xFF5C574E;      // the bar at a typed box's foot
+    static final int PICKED = 0xFF304141;
+    /** The accent, filled: the main button, a page's leading switch, play; their words in ecru. Held, darker. */
+    static final int FILL = 0xFF476767, FILL_DOWN = 0xFF2F4949;
+    static final int DIV = 0xFF152626;       // hairlines between rows
+    static final int EDGE = 0xFF1F3030;      // a line round something, where one is needed
+    static final int RING = 0xFF4A5C5C;      // the bar at a typed box's foot
     // text
     static final int TEXT = 0xFFE9E0D0;      // ecru, for words and figures only: titles, values
     static final int TEXT_SOFT = 0xFFBDB6A9; // soft: details
     static final int MUTED = 0xFF9C958A;     // label: kickers, hints
     static final int DIM = 0xFF7F796F;       // tick: the quietest text, axis ticks
-    /** Chosen and not chosen in the tab bar: clay and label. */
+    /** Chosen and not chosen in the tab bar: the accent and label. */
     static final int ON = Segmented.ON, OFF = Segmented.OFF;
     /** Ink on lit things (the filled button, a lit tile): black. */
     static final int INK = 0xFF000000;
-    // the accent and the signals: clay for what's chosen, live or needs a look, sage for "fine"
-    static final int CLAY = 0xFFC18B68;
+    // the accent and the signals: teal for what's chosen or live (its name is from before 3.11), sage for "fine"
+    static final int CLAY = 0xFF82A3A1;
     static final int SAGE = 0xFFAAA58C;
-    /** "Needs a look": clay, always with words. */
-    static final int AMBER = CLAY;
+    /** Warm among the teal: a rate that rose, and what needs a look, always with words. */
+    static final int WARM = 0xFFC18B68, AMBER = WARM;
     /** "Fine": sage, always with words. */
     static final int GREEN = SAGE;
     /** A flag's place while it downloads: a step above a card. */
-    static final int SURFACE_HI = 0xFF1B1A17;
+    static final int SURFACE_HI = 0xFF0D1E1E;
     /** The record's deepest black, under its grooves. */
     static final int DEEP = SUNK;
 
     private static final Scene LIGHT = Scene.idle();
 
-    /** The one accent everything is drawn in: clay. */
+    /** The one accent everything is drawn in: teal. */
     static Scene accent() {
         return LIGHT;
     }
@@ -207,27 +208,27 @@ final class Theme {
     static GradientDrawable box(Context c, int fill, int stroke, float radiusDp) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
-        g.setCornerRadius(radiusDp >= 50 ? dp(c, radiusDp) : 0);
+        g.setCornerRadius(dp(c, radiusDp >= 50 ? radiusDp : R));
         if (stroke != 0) g.setStroke(line(c), stroke);
         return g;
     }
 
-    /** A card: flat #12110F, square, no line round it (the radius is kept for the callers; Nova's corners are square). */
+    /** A card: flat, Nova's curve, no line round it (its radius is always {@link #R}; the parameter is kept for the callers). */
     static Drawable card(Context c, float radiusDp) {
-        return new Card(0, dp(c, 1), CARD);
+        return new Card(dp(c, R), dp(c, 1), CARD);
     }
 
     /**
-     * A card floating over anything (the converter, a picker): #12110F as opaque as {@code fill} is, so the numbers read
+     * A card floating over anything (the converter, a picker): as opaque as {@code fill} is, so the numbers read
      * over any wallpaper; no line round it, as Nova's dialogs (the dim behind it sets it off).
      */
     static Drawable card(Context c, float radiusDp, int fill) {
-        return new Card(0, dp(c, 1), Scene.alpha(CARD, ((fill >>> 24) & 0xFF) / 255f));
+        return new Card(dp(c, R), dp(c, 1), Scene.alpha(CARD, ((fill >>> 24) & 0xFF) / 255f));
     }
 
     /** A tile (a city's clock, a widget to add): a card ({@link #card}); {@code lifted}, the chosen one, a step lighter. */
     static Drawable tile(Context c, float radiusDp, boolean lifted) {
-        return new Card(0, dp(c, 1), lifted ? RAISED : CARD);
+        return new Card(dp(c, R), dp(c, 1), lifted ? RAISED : CARD);
     }
 
     /** A ring round something round: 1 dp, #5C574E, nothing inside it. */
@@ -265,17 +266,12 @@ final class Theme {
     }
 
     /**
-     * A box to type in: #22201D with a 2 dp #5C574E bar along its foot, the sign of a box to type in; while typing,
-     * #2B2925 with the bar in clay. No frame. Square. A box that is only tapped (a picker) has no bar.
+     * A box to type in: on the raised ground, a step lighter while typing. No frame.
      */
     static Drawable well(Context c, float radiusDp, boolean active) {
-        GradientDrawable face = new GradientDrawable(), bar = new GradientDrawable();
-        face.setColor(active ? TYPING : RAISED);
-        bar.setColor(active ? CLAY : RING);
-        android.graphics.drawable.LayerDrawable g = new android.graphics.drawable.LayerDrawable(new Drawable[]{face, bar});
-        int h = Math.max(2, Math.round(dp(c, 2)));
-        g.setLayerGravity(1, android.view.Gravity.BOTTOM | android.view.Gravity.FILL_HORIZONTAL);
-        g.setLayerHeight(1, h);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(active ? TYPING : RAISED);
+        g.setCornerRadius(dp(c, radiusDp));
         return g;
     }
 
@@ -315,7 +311,7 @@ final class Theme {
 
         @Override
         public void getOutline(android.graphics.Outline outline) {
-            outline.setRect(getBounds());
+            outline.setRoundRect(getBounds(), radius);
         }
 
         @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
@@ -325,7 +321,7 @@ final class Theme {
 
     /**
      * A button with words: a pill, the floating action's shape (its ends half its height round), on the raised ground, which shows on a card, or, for
-     * the screen's main action, filled in burnt sienna (#8B5333) with ecru words; held, a step lighter (sienna, darker). Only the shape is the pill's.
+     * the screen's main action, filled in the accent with ecru words; held, a step lighter (filled, darker).
      */
     static Drawable button(Context c, boolean lit, boolean pressed) {
         GradientDrawable g = new GradientDrawable();
@@ -335,15 +331,15 @@ final class Theme {
     }
 
     /**
-     * Something that's on: filled in burnt sienna (#8B5333) with ecru words; pressed, #60402E.
-     * Square; a button with words is {@link #button}.
+     * Something that's on: filled in the accent with ecru words; pressed, darker.
+     * A button with words is {@link #button}.
      */
     static Drawable lit(Context c, float radiusDp, boolean pressed) {
         int fill = pressed ? FILL_DOWN : FILL;
         return box(c, fill, fill, 0);
     }
 
-    /** A quiet button's fill: the ground; held, #36332D. */
+    /** A quiet button's fill: the ground. */
     static int darkFill() {
         return GROUND;
     }
@@ -363,7 +359,7 @@ final class Theme {
         return 0;
     }
 
-    /** A lit button's fill (the Sound widget's play): burnt sienna, whatever plays; the song's colour stays in its lights. */
+    /** A lit button's fill (the Sound widget's play): the accent, whatever plays; the song's colour stays in its lights. */
     static int litFill(Scene s) {
         return FILL;
     }

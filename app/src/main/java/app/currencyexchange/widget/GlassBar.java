@@ -10,13 +10,13 @@ import android.view.View;
 import android.widget.LinearLayout;
 
 /**
- * Nova's tab bar ({@code dock}): the card's near-black (#12110F) across the bottom of the screen, no line, each tab an
- * icon over its word, the open one clay. Changing tab, a light glides along the top edge from the old tab to the new one ({@link #glide}). Without
- * {@code dock}, a bar at the top of a screen: #12110F, square, a #3A3731 line round it. (Until 3.0 frosted glass over the
+ * Nova's tab bar ({@code dock}): the card's near black across the bottom of the screen, no line, each tab an
+ * icon over its word, the open one in the accent. Changing tab, a light glides along the top edge from the old tab to the new one ({@link #glide}). Without
+ * {@code dock}, a bar at the top of a screen with a line round it. (Until 3.0 frosted glass over the
  * page, blurred; the name stays.)
  */
 final class GlassBar extends LinearLayout {
-    private static final int LINE = 0xFF3A3731;
+    private static final int LINE = 0xFF1F3030;
     private static final long GLIDE = 900;
 
     private final float px;
@@ -89,10 +89,10 @@ final class GlassBar extends LinearLayout {
         canvas.drawRect(0, 0, w, h, paint);
         paint.setColor(LINE);
         if (dock) {
-            if (glideAlpha > 0) { // clay, fading at its ends, 2 px
+            if (glideAlpha > 0) { // the accent, fading at its ends, 2 px
                 float tw = (float) w / count, x = glideAt * w;
                 paint.setShader(new LinearGradient(x, 0, x + tw, 0,
-                        new int[]{0x00C18B68, Theme.CLAY, Theme.CLAY, 0x00C18B68},
+                        new int[]{0x0082A3A1, Theme.CLAY, Theme.CLAY, 0x0082A3A1},
                         new float[]{0f, 0.3f, 0.7f, 1f}, Shader.TileMode.CLAMP));
                 paint.setAlpha(Math.round(255 * glideAlpha));
                 canvas.drawRect(x, 0, x + tw, 2 * line, paint);

@@ -44,10 +44,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The app: four tabs, each an icon over its name along a black tab bar, the open one in ink at the same weight; a
- * floating "Refresh" pill just above it. Each page opens with a kicker over its name; sections are medium capitals,
- * 32 dp over and 12 under, their blocks 16 apart. Choices are Nova's switch ({@link Segmented}); a button with words is
- * a pill; cities and currencies are picked from lists. (Nova as of 26 December 2026: until 3.4 lines and the lit frame.)
+ * The app: four tabs, each an icon over its name along the tab bar, the open one in the accent. A page has no title: it
+ * opens right under the status bar with its main card on the app's picture ({@link StageView}), which ends halfway behind
+ * the page's leading switch (or, on Status, its main button; on Widgets, the second row of tiles). Sections are medium
+ * capitals, 32 dp over and 12 under. Choices are Nova's switch ({@link Segmented}); a button with words is a pill; cities
+ * and currencies are picked from lists.
  */
 public class MainActivity extends Activity {
     private static final int CLOCKS = 0, RATES = 1, WIDGETS = 2, STATUS = 3;
@@ -68,15 +69,16 @@ public class MainActivity extends Activity {
     private FrameLayout room;
     private BackdropFrame behind;
     private GlassBar dock;
-    private LinearLayout pill;
-    private TextView pillWord;
+    /** The main button on Status, and the discs beside the switches: refresh everything. */
+    private TextView refreshWord;
+    private TextView lastWhen, lastFrom;
     private View topShade, bottomFade;
     private StageView stage;
 
     // clocks
     private final TextView[] cityName = new TextView[8], cityWhen = new TextView[8], cityTime = new TextView[8];
     /** The clock tiles' grid, built again when the number of clocks changes (2.26). */
-    private LinearLayout cityGrid;
+    private LinearLayout cityGrid, mainClock;
     // rates
     private LinearLayout ratesList, toList;
     /** The month's card (3.7): which currency it shows, its figure and its chart. */
@@ -102,7 +104,9 @@ public class MainActivity extends Activity {
     private int busy;
 
     private static final int REQ_ALL = 1;
-    private static final int PAD = 18;
+    private static final int PAD = 22;
+    /** What each page's picture ends behind: its switch, or its main button. */
+    private final View[] seams = new View[TABS.length];
 
     @Override
     protected void onCreate(Bundle b) {
@@ -124,6 +128,7 @@ public class MainActivity extends Activity {
             sv.setVerticalScrollBarEnabled(false);
             LinearLayout col = vbox();
             sv.addView(col, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            sv.setOnScrollChangeListener((v, l, t, ol, ot) -> scrolled((ScrollView) v));
             behind.addView(sv, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             pages[i] = sv;
             cols[i] = col;
@@ -134,15 +139,17 @@ public class MainActivity extends Activity {
         buildWidgets(cols[WIDGETS]);
         buildStatus(cols[STATUS]);
 
-        // under the status bar the page is cut off by plain black, as Nova has no fades
+        // once the page is scrolled, a shade under the status bar keeps the clock readable
         topShade = new View(this);
-        topShade.setBackgroundColor(Theme.BG);
+        topShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Scene.alpha(Theme.BG, 0.94f), Scene.alpha(Theme.BG, 0.6f), Theme.BG & 0xFFFFFF}));
+        topShade.setAlpha(0f);
         room.addView(topShade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(24), Gravity.TOP));
         bottomFade = new View(this);
-        bottomFade.setVisibility(View.GONE);
+        bottomFade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{Theme.BG, Theme.BG & 0xFFFFFF}));
         room.addView(bottomFade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150), Gravity.BOTTOM));
 
-        // ---- the tab bar: black, a #3A3731 line along its top with a light that glides to the chosen tab ----
+        // ---- the tab bar, with a light along its top that glides to the chosen tab ----
         dock = new GlassBar(this, behind, 0, true);
         dock.setOrientation(LinearLayout.HORIZONTAL);
         dock.setGravity(Gravity.CENTER_VERTICAL);
@@ -170,29 +177,6 @@ public class MainActivity extends Activity {
         }
         room.addView(dock, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
-
-        // ---- the floating pill: refresh everything ----
-        pill = hbox();
-        pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(22), 0, dp(18), 0);
-        pill.setMinimumHeight(dp(44));
-        pill.setBackground(Theme.pressable(Theme.pill(this, Theme.FILL, false), Theme.pill(this, Theme.FILL_DOWN, false)));
-        pillWord = plain(Say.s("Refresh"), 12, Theme.uiBold(this), Theme.TEXT);
-        pillWord.setAllCaps(true); // a button: Bold capitals, spaced +0.1em, as Nova's
-        pillWord.setLetterSpacing(0.1f);
-        pill.addView(pillWord);
-        ImageView pillIcon = new ImageView(this);
-        pillIcon.setImageDrawable(new Glyph(Glyph.REFRESH, Theme.TEXT, false, 2f));
-        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(18), dp(18));
-        ip.leftMargin = dp(10);
-        pill.addView(pillIcon, ip);
-        pill.setClickable(true);
-        pill.setOnClickListener(v -> {
-            Theme.feel(v, Theme.TAP);
-            save();
-        });
-        room.addView(pill, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
 
         room.setOnApplyWindowInsetsListener((v, in) -> {
             int top, bottom, ime = 0;
@@ -258,22 +242,18 @@ public class MainActivity extends Activity {
         typing = ime > 0;
         int dockH = dp(70) + bottom;
         dock.setPadding(0, dp(10), 0, dp(10) + bottom);
-        int below = typing ? ime + dp(24) : dockH + dp(92);
-        for (LinearLayout col : cols) col.setPadding(dp(PAD), top + dp(18), dp(PAD), below);
-        FrameLayout.LayoutParams pp = (FrameLayout.LayoutParams) pill.getLayoutParams();
-        if (pp != null) {
-            pp.bottomMargin = dockH + dp(16);
-            pill.setLayoutParams(pp);
-        }
+        int below = typing ? ime + dp(24) : dockH + dp(40);
+        for (LinearLayout col : cols) col.setPadding(dp(PAD), top + dp(8), dp(PAD), below);
         ViewGroup.LayoutParams sp = topShade.getLayoutParams();
-        sp.height = top;
+        sp.height = top + dp(14);
         topShade.setLayoutParams(sp);
         ViewGroup.LayoutParams fp = bottomFade.getLayoutParams();
-        fp.height = dockH + dp(96);
+        fp.height = dp(40);
+        ((FrameLayout.LayoutParams) fp).bottomMargin = dockH;
         bottomFade.setLayoutParams(fp);
         int show = typing ? View.GONE : View.VISIBLE;
         dock.setVisibility(show);
-        pill.setVisibility(show);
+        bottomFade.setVisibility(show);
         if (typing) revealFocus();
     }
 
@@ -306,6 +286,8 @@ public class MainActivity extends Activity {
             tabWord[i].setTextColor(on ? Theme.ON : Theme.OFF);
             tabWord[i].setTypeface(Theme.uiMedium(this)); // the open tab changes colour, not weight
         }
+        stage.follow(pages[t], seams[t]);
+        scrolled(pages[t]);
         if (same) {
             pages[t].smoothScrollTo(0, 0); // the open tab tapped again: back to its top
         } else if (animate) {
@@ -314,6 +296,12 @@ public class MainActivity extends Activity {
             pages[t].animate().alpha(1f).translationY(0).setDuration(520).setInterpolator(Theme.ease()).start();
         }
         if (t == RATES && !same) fillMonth(RateChart.PAGE);
+    }
+
+    /** The picture follows the page, and the clock keeps its ground once words pass under it. */
+    private void scrolled(ScrollView page) {
+        stage.invalidate();
+        topShade.setAlpha(Math.min(1f, page.getScrollY() / (float) dp(14)));
     }
 
     @Override
@@ -340,8 +328,8 @@ public class MainActivity extends Activity {
 
     /** Clocks: how many the widget shows, the cities as tiles, the first on the navy light (tap one to change it), and how their skies move. */
     private void buildClocks(LinearLayout col) {
-        header(col, Say.s("Clocks"), Say.s("The cities on your World clocks widget"));
-        section(col, Say.s("Clocks on the widget"));
+        mainClock = vbox();
+        col.addView(mainClock, matchWrap(0));
         int at = 0;
         String[] counts = new String[ClockView.COUNTS.length];
         for (int k = 0; k < counts.length; k++) {
@@ -353,14 +341,11 @@ public class MainActivity extends Activity {
             fillClockTiles();
             refreshNow(Say.s("Updating…"));
         });
-        add(col, count);
-        hint(col, Say.s("Up to four clocks sit in one row; six or eight in two even rows, so every clock keeps its shape."));
-
-        section(col, Say.s("Your cities"));
+        seams[CLOCKS] = lead(col, count.named(Say.s("Clocks")));
         cityGrid = vbox();
-        col.addView(cityGrid, matchWrap(0));
+        col.addView(cityGrid, matchWrap(16));
         fillClockTiles();
-        hint(col, Say.s("Tap a city to choose another. Every place in the list has its own 3D scene."));
+        hint(col, Say.s("Tap a city to choose another."));
 
         section(col, Say.s("Sky motion"));
         Segmented skies = new Segmented(this, new String[]{Say.s("Animated"), Say.s("Still")}, new int[]{Glyph.SPARKLE, Glyph.IMAGE},
@@ -369,22 +354,18 @@ public class MainActivity extends Activity {
                     redrawWidgets(WidgetProvider::updateAll);
                 });
         add(col, skies);
-        hint(col, Say.s("Animated: the stars twinkle, the clouds drift, the trees sway with the wind and now and then a plane "
-                + "crosses far away, while the screen is on. It needs the same small notification as the Sound widget and "
-                + "uses a little more battery; with Screen use allowed (Access) it uses none while another app is in "
-                + "front. Still: one picture a minute."));
+        hint(col, Say.s("Animated moves the stars, clouds and trees while the screen is on. It needs a small notification and a little more battery."));
     }
 
     /** Rates: how many rows the widget shows, the currencies (tap one for its month, {@link #buildMonth}; its pencil changes it), what they convert to, the bank's fee. */
     private void buildRates(LinearLayout col) {
-        header(col, Say.s("Rates"), Say.s("Market and Visa, side by side"));
-        section(col, Say.s("Rows on the widget"));
+        buildMonth(col);
         Segmented count = new Segmented(this, new String[]{"1", "2", "3", "4", "5", "6"}, (int[]) null, Store.count(this) - 1, i -> {
             Store.setCount(this, i + 1);
             fillRates();
             refreshNow(Say.s("Updating rates…"));
         });
-        add(col, count);
+        seams[RATES] = lead(col, count.named(Say.s("Rows")));
         section(col, Say.s("Your currencies"));
         TextView title = (TextView) col.getChildAt(col.getChildCount() - 1);
         col.removeView(title);
@@ -399,15 +380,14 @@ public class MainActivity extends Activity {
         both.addView(ratesIn, rp);
         col.addView(both, matchWrap(0));
         ratesList = listCard(col);
-        buildMonth(col);
         section(col, Say.s("Convert to"));
         toList = listCard(col);
         section(col, Say.s("Visa fee"));
         LinearLayout feeCard = listCard(col);
         LinearLayout row = listRow(feeCard, true);
         LinearLayout words = vbox();
-        words.addView(text(Say.s("Your bank's fee"), 16, Theme.uiBook(this), Theme.TEXT));
-        TextView d = text(Say.s("Added to Visa's rate, as on your statement"), 13, Theme.uiBook(this), Theme.TEXT_SOFT);
+        words.addView(text(Say.s("Your bank's fee"), 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT));
+        TextView d = text(Say.s("Added to Visa's rate, as on your statement"), 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(4), 0, 0);
         words.addView(d);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -424,7 +404,7 @@ public class MainActivity extends Activity {
             }
         });
         row.addView(fee, new LinearLayout.LayoutParams(dp(78), ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView pct = text("%", 16, Theme.uiBook(this), Theme.MUTED);
+        TextView pct = text("%", 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
         pct.setPadding(dp(8), 0, 0, 0);
         row.addView(pct);
         fillRates();
@@ -436,11 +416,9 @@ public class MainActivity extends Activity {
      */
     private void buildMonth(LinearLayout col) {
         monthCard = listCard(col);
-        ((LinearLayout.LayoutParams) monthCard.getLayoutParams()).topMargin = dp(12);
         monthHead = vbox();
-        monthHead.setBackground(new Light(this, Light.SAND, true));
-        monthHead.setPadding(dp(16), dp(11), dp(16), dp(7)); // the figure's own line leaves room over and under it
-        monthOf = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.label(Light.SAND));
+        monthHead.setPadding(dp(16), dp(16), dp(16), 0); // the figure's own line leaves room over and under it
+        monthOf = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
         monthOf.setSingleLine(true); // before the capitals, which it would undo
         monthOf.setAllCaps(true);
         monthOf.setLetterSpacing(0.08f);
@@ -451,18 +429,18 @@ public class MainActivity extends Activity {
         monthFig = chrome("", 28 / Theme.FONT_SCALE);
         monthFig.setMaxLines(1);
         figure.addView(monthFig);
-        monthTo = text("", 13 / Theme.FONT_SCALE, Theme.uiMedium(this), Light.soft(Light.SAND));
+        monthTo = text("", 13 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         monthTo.setLetterSpacing(0.08f);
         monthTo.setPadding(dp(8), 0, dp(12), 0);
         monthTo.setIncludeFontPadding(false);
         figure.addView(monthTo);
-        monthNote = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Light.soft(Light.SAND));
+        monthNote = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         monthNote.setIncludeFontPadding(false);
         monthNote.setSingleLine(true);
         monthNote.setGravity(Gravity.END);
         figure.addView(monthNote, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         monthHead.addView(figure, matchWrap(0));
-        monthWhy = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Light.soft(Light.SAND));
+        monthWhy = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         monthWhy.setPadding(0, 0, 0, dp(5));
         monthHead.addView(monthWhy, matchWrap(0));
         monthHead.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -473,8 +451,8 @@ public class MainActivity extends Activity {
         monthChart = new RateChart(this, true);
         monthChart.covered = () -> dock.getHeight();
         monthChart.read(true, this::sayMonth);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(160));
-        cp.setMargins(dp(16), dp(16), dp(16), dp(16));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(132));
+        cp.setMargins(dp(16), dp(8), dp(16), dp(14));
         monthCard.addView(monthChart, cp);
 
         lowHigh = vbox();
@@ -494,13 +472,13 @@ public class MainActivity extends Activity {
     /** A label over its figure, half a card wide. */
     private TextView readout(LinearLayout two, String label) {
         LinearLayout cell = vbox();
-        cell.setPadding(dp(16), dp(13), dp(16), dp(13));
+        cell.setPadding(dp(16), dp(12), dp(16), dp(12));
         TextView l = text(label, 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
         l.setAllCaps(true);
         l.setLetterSpacing(0.08f);
         cell.addView(l);
         TextView v = chrome("", 17 / Theme.FONT_SCALE);
-        cell.addView(v, matchWrap(7));
+        cell.addView(v, matchWrap(4));
         two.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return v;
     }
@@ -618,7 +596,7 @@ public class MainActivity extends Activity {
 
     /**
      * One of your currencies on one line (3.9): its flag, code and name, what it's worth and how much that changed over
-     * the month (down in sage, up in clay, as the widget's arrows). Tap it for its month; the pencil of the one picked
+     * the month (down in sage, up in a warm clay, as the widget's arrows). Tap it for its month; the pencil of the one picked
      * ({@code change}) puts another in its place.
      */
     private void rateRow(int i, String code, String value, Trend.Month m, View.OnClickListener change) {
@@ -639,11 +617,11 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(dp(22), dp(22));
         fp.rightMargin = dp(10);
         row.addView(flag, fp);
-        TextView of = text(c, 16, Theme.uiBook(this), Theme.TEXT);
+        TextView of = text(c, 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT);
         of.setMinWidth(dp(36));
         of.setSingleLine(true);
         row.addView(of);
-        TextView n = text(currencyName(c), 13, Theme.uiBook(this), Theme.MUTED);
+        TextView n = text(currencyName(c), 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         n.setPadding(dp(10), 0, dp(10), 0);
@@ -652,7 +630,7 @@ public class MainActivity extends Activity {
         v.setSingleLine(true);
         row.addView(v);
         int way = m == null ? 0 : Integer.signum(m.tenths());
-        TextView moved = text(m == null ? "" : m.signed(), 13, Theme.uiBook(this), way < 0 ? Theme.SAGE : way > 0 ? Theme.CLAY : Theme.MUTED);
+        TextView moved = text(m == null ? "" : m.signed(), 14 / Theme.FONT_SCALE, Theme.uiBook(this), way < 0 ? Theme.SAGE : way > 0 ? Theme.WARM : Theme.MUTED);
         moved.setGravity(Gravity.END);
         moved.setSingleLine(true);
         moved.setMinWidth(dp(50));
@@ -705,8 +683,8 @@ public class MainActivity extends Activity {
         fp.rightMargin = dp(14);
         row.addView(flag, fp);
         LinearLayout words = vbox();
-        words.addView(text(c, 16, Theme.uiBook(this), Theme.TEXT));
-        TextView n = text(currencyName(c), 13, Theme.uiBook(this), Theme.TEXT_SOFT);
+        words.addView(text(c, 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT));
+        TextView n = text(currencyName(c), 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         n.setSingleLine(true);
         n.setEllipsize(android.text.TextUtils.TruncateAt.END);
         n.setPadding(0, dp(4), 0, 0);
@@ -719,20 +697,20 @@ public class MainActivity extends Activity {
 
     /** Widgets: a tile for each (tap to add it to the home screen), and how the SBB clock moves. */
     private void buildWidgets(LinearLayout col) {
-        header(col, Say.s("Widgets"), Say.s("Tap one to add it to your home screen"));
         Object[][] all = {
-                {Say.s("Clocks"), Say.s("World clocks on their skies"), Glyph.GLOBE, ClockWidgetProvider.class},
-                {Say.s("Rates"), Say.s("Market and Visa rates"), Glyph.RATES, WidgetProvider.class},
-                {Say.s("SBB clock"), Say.s("The Swiss railway clock"), Glyph.CLOCK, SbbWidgetProvider.class},
-                {Say.s("Calendar"), Say.s("Your week and next events"), Glyph.CALENDAR, CalendarWidgetProvider.class},
-                {Say.s("Sound"), Say.s("Lights that follow the music"), Glyph.LEVELS, SoundWidgetProvider.class},
-                {Say.s("Music"), Say.s("Play, pause, skip and seek"), Glyph.NOTE, PlayerWidgetProvider.class}};
+                {Say.s("Clocks"), Say.s("Your cities' skies"), Glyph.GLOBE, ClockWidgetProvider.class},
+                {Say.s("Rates"), Say.s("Market and Visa"), Glyph.RATES, WidgetProvider.class},
+                {Say.s("SBB clock"), Say.s("Swiss railway"), Glyph.CLOCK, SbbWidgetProvider.class},
+                {Say.s("Calendar"), Say.s("Week and events"), Glyph.CALENDAR, CalendarWidgetProvider.class},
+                {Say.s("Sound"), Say.s("Music in lights"), Glyph.LEVELS, SoundWidgetProvider.class},
+                {Say.s("Music"), Say.s("Play and skip"), Glyph.NOTE, PlayerWidgetProvider.class}};
         LinearLayout row = null;
         for (int i = 0; i < all.length; i++) {
             final Class<?> provider = (Class<?>) all[i][3];
             if (i % 2 == 0) {
                 row = hbox();
-                col.addView(row, matchWrap(i == 0 ? 0 : 10));
+                col.addView(row, matchWrap(i == 0 ? 0 : 12));
+                if (i == 2) seams[WIDGETS] = row;
             }
             LinearLayout t = tile(false);
             t.setGravity(Gravity.START);
@@ -750,9 +728,9 @@ public class MainActivity extends Activity {
             top.addView(plus, new LinearLayout.LayoutParams(dp(20), dp(20)));
             t.addView(top, matchWrap(0));
             t.addView(new View(this), new LinearLayout.LayoutParams(1, dp(12), 1f)); // a short gap; a taller neighbour's room goes here
-            TextView name = text((String) all[i][0], 16, Theme.uiBook(this), Theme.TEXT);
+            TextView name = text((String) all[i][0], 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT);
             t.addView(name);
-            TextView d = text((String) all[i][1], 13, Theme.uiBook(this), Theme.TEXT_SOFT);
+            TextView d = text((String) all[i][1], 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
             d.setPadding(0, dp(4), 0, 0);
             t.addView(d);
             t.setClickable(true);
@@ -762,7 +740,7 @@ public class MainActivity extends Activity {
             });
             // as tall as what's in it (3.2; 150 dp until then), and as tall as the other in its row
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-            lp.leftMargin = i % 2 == 0 ? 0 : dp(10);
+            lp.leftMargin = i % 2 == 0 ? 0 : dp(12);
             row.addView(t, lp);
         }
 
@@ -775,21 +753,43 @@ public class MainActivity extends Activity {
                     redrawWidgets(SbbWidgetProvider::updateAll);
                 });
         add(col, modes);
-        hint(col, Say.s("Smooth: the second hand runs a lap in 58.5 s and the minute hand swings like the real clock. Second: one "
-                + "picture a second. Minute: a still picture each minute, with no notification. The clock always shows the "
-                + "time where you are."));
+        hint(col, Say.s("Smooth runs like the real clock, Second moves once a second, and Minute once a minute, with no notification."));
     }
 
     /** Status: what the widgets are allowed to use, and how the live data is doing. */
     private void buildStatus(LinearLayout col) {
-        header(col, Say.s("Status"), Say.s("Access and live data"));
+        LinearLayout last = listCard(col); // when everything last came in, and the button that asks again
+        last.setPadding(dp(16), dp(16), dp(16), dp(14));
+        TextView l = text(Say.s("Last refresh"), 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
+        l.setAllCaps(true);
+        l.setLetterSpacing(0.08f);
+        last.addView(l);
+        LinearLayout line = hbox();
+        lastWhen = chrome("", 22 / Theme.FONT_SCALE);
+        line.addView(lastWhen, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        lastFrom = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
+        line.addView(lastFrom);
+        last.addView(line, matchWrap(4));
+        refreshWord = text(Say.s("Refresh now"), 12 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
+        refreshWord.setAllCaps(true);
+        refreshWord.setLetterSpacing(0.1f);
+        refreshWord.setGravity(Gravity.CENTER);
+        refreshWord.setBackground(Theme.pressable(Theme.button(this, true, false), Theme.button(this, true, true)));
+        refreshWord.setClickable(true);
+        refreshWord.setOnClickListener(v -> {
+            Theme.feel(v, Theme.TAP);
+            save();
+        });
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
+        rp.topMargin = dp(16);
+        col.addView(refreshWord, rp);
+        seams[STATUS] = refreshWord;
         section(col, Say.s("Access"));
         accessList = listCard(col);
         section(col, Say.s("Live data"));
         liveList = listCard(col);
-        hint(col, Say.s("Clocks update every minute and rates and weather about every 30 minutes, with no notification. Only "
-                + "moving pictures (the SBB clock's second hand, animated skies, the Sound widget) need a small "
-                + "notification, because Android requires one for live animation."));
+        hint(col, Say.s("Clocks update every minute, rates and weather about every 30. Moving pictures need a small notification."));
+        hint(col, Say.s("Maps © OpenStreetMap contributors, Overture Maps (ODbL). Landmarks: alexwohlbruck/landmarks (CC0). Eiffel Tower after Florian Cassayre (MIT). Boats: Kenney (CC0). Terrain: Mapzen. Helicopter by pranav27, Sketchfab (CC BY 4.0), simplified."));
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -893,7 +893,7 @@ public class MainActivity extends Activity {
         });
         if (msg != null) {
             busy++;
-            pillWord.setText(msg);
+            if (refreshWord != null) refreshWord.setText(msg);
         }
         final boolean shown = msg != null;
         new Thread(() -> {
@@ -902,7 +902,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (shown && --busy <= 0) {
                     busy = 0;
-                    pillWord.setText(Say.s("Refresh"));
+                    if (refreshWord != null) refreshWord.setText(Say.s("Refresh now"));
                 }
                 updateStatus();
                 fillRates();
@@ -967,13 +967,13 @@ public class MainActivity extends Activity {
     private void accessRow(boolean first, int glyph, String name, String detail, boolean ok, View.OnClickListener allow) {
         LinearLayout row = listRow(accessList, first);
         ImageView g = new ImageView(this);
-        g.setImageDrawable(new Glyph(glyph, ok ? Theme.TEXT_SOFT : Theme.CLAY, false, 1.5f));
+        g.setImageDrawable(new Glyph(glyph, ok ? Theme.TEXT_SOFT : Theme.WARM, false, 1.5f));
         LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(dp(22), dp(22));
         gp.rightMargin = dp(14);
         row.addView(g, gp);
         LinearLayout words = vbox();
-        words.addView(text(name, 16, Theme.uiBook(this), Theme.TEXT));
-        TextView d = text(detail, 13, Theme.uiBook(this), Theme.TEXT_SOFT);
+        words.addView(text(name, 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT));
+        TextView d = text(detail, 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(2), 0, 0);
         words.addView(d);
         row.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -1023,27 +1023,19 @@ public class MainActivity extends Activity {
     private void updateStatus() {
         liveList.removeAllViews();
         long t = Store.lastFetch(this);
-        String last = t == 0 ? null
-                : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(t));
-        statusRow(true, Say.s("Data refresh"), last != null, last == null ? Say.s("Not refreshed yet") : Say.s("Last successful: %s", last));
+        long ago = Math.max(0, System.currentTimeMillis() - t) / 60_000L;
+        lastWhen.setText(t == 0 ? Say.s("Not yet") : ago < 1 ? Say.s("Just now") : ago < 60 ? Say.s("%d min ago", ago)
+                : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(t)));
+        lastFrom.setText(Say.s("Rates and weather"));
 
         String mktErr = Store.sp(this).getString("mktErr", "");
-        statusRow(false, Say.s("Market rate"), mktErr.isEmpty() && Store.marketAt(this) > 0,
+        statusRow(true, Say.s("Market rate"), mktErr.isEmpty() && Store.marketAt(this) > 0,
                 Store.marketAt(this) == 0 ? Say.s("Waiting for first update")
                         : mktErr.isEmpty() ? Say.s("Live mid-market rate from Wise") : Say.note(mktErr));
 
         String visaErr = Store.sp(this).getString("visaErr", "");
         statusRow(false, Say.s("Visa rate"), visaErr.isEmpty(), visaErr.isEmpty() ? Say.s("Live rate from Visa") : Say.note(visaErr));
 
-
-        int scenes = 0; // the real cities behind the clocks (2.31), and the credit their map data asks for
-        try {
-            String[] list = getAssets().list("scenes");
-            scenes = list == null ? 0 : list.length;
-        } catch (java.io.IOException ignored) { }
-        statusRow(false, Say.s("City scenes"), scenes > 0, Say.s("%d places · map © OpenStreetMap contributors, Overture Maps"
-                + " (ODbL) · landmarks CC0 (alexwohlbruck/landmarks) · Eiffel Tower after Florian Cassayre's drawing (MIT) · boats Kenney's Watercraft Kit (CC0) · terrain Mapzen"
-                + " · helicopter \u201cHELICOPTER\u201d by pranav27, Sketchfab (CC BY 4.0), simplified", scenes));
 
         SharedPreferences sp = Store.sp(this);
         long ok = sp.getLong("clockOkAt", 0), bad = sp.getLong("clockErrAt", 0);
@@ -1070,6 +1062,7 @@ public class MainActivity extends Activity {
      */
     private void fillClockTiles() {
         cityGrid.removeAllViews();
+        mainClock.removeAllViews();
         int n = Store.clockCount(this);
         LinearLayout row = null;
         for (int i = 0; i < n; i++) {
@@ -1077,21 +1070,36 @@ public class MainActivity extends Activity {
             boolean first = i == 0, starts = first || i % 2 == 1;
             if (starts) {
                 row = hbox();
-                cityGrid.addView(row, matchWrap(first ? 0 : 10));
+                (first ? mainClock : cityGrid).addView(row, matchWrap(first || i == 1 ? 0 : 12));
             }
             LinearLayout t = tile(false);
-            if (first) t.setBackground(Theme.pressable(new Light(this, Light.NAVY), Theme.box(this, Theme.PRESS, 0, 0)));
             t.setGravity(Gravity.START);
-            t.setPadding(dp(16), dp(14), dp(16), dp(12));
-            cityName[i] = text("", 17, Theme.uiBook(this), Theme.TEXT);
+            t.setPadding(dp(16), dp(first ? 16 : 14), dp(16), dp(first ? 14 : 12));
+            if (first) { // the main one: its name small over its time, its day opposite
+                cityName[i] = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
+                cityName[i].setSingleLine(true);
+                cityName[i].setAllCaps(true);
+                cityName[i].setLetterSpacing(0.08f);
+                t.addView(cityName[i]);
+                LinearLayout line = hbox();
+                line.setGravity(Gravity.BOTTOM);
+                cityTime[i] = chrome("", 40 / Theme.FONT_SCALE);
+                line.addView(cityTime[i], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                cityWhen[i] = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
+                cityWhen[i].setPadding(0, 0, 0, dp(4));
+                line.addView(cityWhen[i]);
+                t.addView(line, matchWrap(6));
+            } else {
+            cityName[i] = text("", 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT);
             cityName[i].setSingleLine(true);
             cityName[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(cityName[i]);
             t.addView(new View(this), new LinearLayout.LayoutParams(1, dp(8), 1f)); // a short gap; a taller neighbour's room goes here
-            cityWhen[i] = text("", 13, Theme.uiBook(this), first ? Light.soft(Light.NAVY) : Theme.TEXT_SOFT);
+            cityWhen[i] = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
             t.addView(cityWhen[i]);
-            cityTime[i] = chrome("", 38);
+            cityTime[i] = chrome("", 28 / Theme.FONT_SCALE);
             t.addView(cityTime[i]);
+            }
             t.setClickable(true);
             t.setOnClickListener(v -> {
                 Theme.feel(v, Theme.TAP);
@@ -1099,7 +1107,7 @@ public class MainActivity extends Activity {
             });
             // as tall as what's in it (3.2; 150 dp until then), and as tall as the other in its row
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-            lp.leftMargin = starts ? 0 : dp(10);
+            lp.leftMargin = starts ? 0 : dp(12);
             row.addView(t, lp);
         }
         updateClockTiles();
@@ -1108,7 +1116,7 @@ public class MainActivity extends Activity {
     /** The clock tiles: each city's name, day and offset, and its time now. */
     private void updateClockTiles() {
         if (cityName[0] == null || cityGrid == null) return;
-        int n = Math.min(Store.clockCount(this), Math.max(0, cityGrid.getChildCount() * 2 - 1)); // the first alone, then two a row
+        int n = Math.min(Store.clockCount(this), 1 + cityGrid.getChildCount() * 2); // the first alone, then two a row
         ClockView.Clock[] ks = ClockView.clocks(this, System.currentTimeMillis(), n);
         DateTimeFormatter timeF = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault());
         for (int i = 0; i < n; i++) {
@@ -1199,8 +1207,7 @@ public class MainActivity extends Activity {
         LinearLayout root = vbox();
         root.setPadding(dp(16), dp(18), dp(16), dp(10));
         root.setBackground(Theme.card(this, 0, 0xFF000000));
-        TextView t = text(title.toUpperCase(Locale.getDefault()), 22 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
-        t.setLetterSpacing(0.02f);
+        TextView t = text(title, 20 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT);
         t.setPadding(dp(4), 0, 0, dp(12));
         root.addView(t);
         final EditText q = input("", InputType.TYPE_CLASS_TEXT, false, Say.s("Search"));
@@ -1217,8 +1224,8 @@ public class MainActivity extends Activity {
                 LinearLayout r = vbox();
                 r.setPadding(dp(10), dp(10), dp(10), dp(10));
                 Item it = shown.get(i);
-                r.addView(text(it.title, 16, Theme.uiBook(MainActivity.this), Theme.TEXT));
-                if (!it.sub.isEmpty()) r.addView(text(it.sub, 13, Theme.uiBook(MainActivity.this), Theme.TEXT_SOFT));
+                r.addView(text(it.title, 16 / Theme.FONT_SCALE, Theme.uiBook(MainActivity.this), Theme.TEXT));
+                if (!it.sub.isEmpty()) r.addView(text(it.sub, 14 / Theme.FONT_SCALE, Theme.uiBook(MainActivity.this), Theme.TEXT_SOFT));
                 return r;
             }
         };
@@ -1246,7 +1253,7 @@ public class MainActivity extends Activity {
         d.setContentView(root);
         if (d.getWindow() != null) {
             d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
-            d.getWindow().setDimAmount(0.72f); // Nova's dialog: a #12110F square on black dimmed to 72%, no line
+            d.getWindow().setDimAmount(0.72f); // Nova's dialog: a card on black dimmed to 72%, no line
             d.getWindow().setLayout(Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f), ViewGroup.LayoutParams.WRAP_CONTENT);
             d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
@@ -1307,41 +1314,12 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * A page's head, as Nova's: a kicker in small spaced capitals (what the page is for) over the page's name, 34,
-     * Bold capitals. (Until 3.0 a face in a glass ring beside the name.)
-     */
-    private void header(LinearLayout col, String title, String sub) {
-        LinearLayout words = vbox();
-        TextView kicker = text(sub, 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
-        kicker.setSingleLine(true); // before the capitals, which it would undo
-        kicker.setAllCaps(true);
-        kicker.setLetterSpacing(0.08f);
-        kicker.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        words.addView(kicker);
-        TextView name = text(title.toUpperCase(Locale.getDefault()), 34 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
-        name.setLetterSpacing(0.02f);
-        name.setIncludeFontPadding(false);
-        name.setPadding(0, dp(10), 0, 0);
-        words.addView(name);
-        LinearLayout.LayoutParams lp = matchWrap(0);
-        lp.bottomMargin = dp(20);
-        words.setTag(HEAD);
-        col.addView(words, lp);
-    }
-
-    /** What marks a page's head, so a section right under it doesn't add its own room above. */
-    private static final Object HEAD = new Object();
-
-    /**
-     * A heading over a group: 13, medium capitals (only a page's title is Bold), soft, spaced +0.1em, as Nova's
-     * sections: 32 dp above it (none right under the page's head, which has its own 20) and 12 under it.
+     * A heading over a group: 12, medium capitals, soft, spaced +0.1em, as Nova's sections: 32 dp above it and 12 under it.
      */
     private void section(LinearLayout col, String s) {
-        TextView t = text(s.toUpperCase(Locale.getDefault()), 13 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        TextView t = text(s.toUpperCase(Locale.getDefault()), 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         t.setLetterSpacing(0.1f);
-        int n = col.getChildCount();
-        boolean underHead = n > 0 && col.getChildAt(n - 1).getTag() == HEAD;
-        t.setPadding(0, underHead ? 0 : dp(32), 0, dp(12));
+        t.setPadding(0, dp(32), 0, dp(12));
         col.addView(t);
     }
 
@@ -1352,14 +1330,37 @@ public class MainActivity extends Activity {
     }
 
     /** A note under a group: 13, the label grey, 12 dp under what it explains, as Nova's hint. */
+    /** A page's leading switch, on the picture's foot, with the disc that refreshes everything beside it. */
+    private View lead(LinearLayout col, Segmented s) {
+        LinearLayout line = hbox();
+        line.addView(s, new LinearLayout.LayoutParams(0, dp(44), 1f));
+        FrameLayout disc = new FrameLayout(this);
+        disc.setBackground(Theme.pressable(Theme.disc(this), Theme.pill(this, Theme.CHOSEN, false)));
+        ImageView g = new ImageView(this);
+        g.setImageDrawable(new Glyph(Glyph.REFRESH, Theme.TEXT, false, 1.5f));
+        disc.addView(g, new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
+        disc.setContentDescription(Say.s("Refresh"));
+        disc.setOnClickListener(v -> {
+            Theme.feel(v, Theme.TAP);
+            save();
+        });
+        LinearLayout.LayoutParams dp8 = new LinearLayout.LayoutParams(dp(44), dp(44));
+        dp8.leftMargin = dp(8);
+        line.addView(disc, dp8);
+        col.addView(line, matchWrap(16));
+        s.post(s::fit);
+        return line;
+    }
+
+    /** A note under a group. */
     private void hint(LinearLayout col, String s) {
-        TextView t = text(s, 13, Theme.uiBook(this), Theme.MUTED);
+        TextView t = text(s, 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
         t.setPadding(0, dp(12), 0, 0);
         t.setLineSpacing(dp(2), 1f);
         col.addView(t);
     }
 
-    /** A tile: a flat #12110F card, square; {@code lifted}, the chosen one, a step lighter. Pressed, #1B1A17. */
+    /** A tile: a flat card; {@code lifted}, the chosen one, a step lighter. Pressed, the ground. */
     private LinearLayout tile(boolean lifted) {
         LinearLayout t = vbox();
         t.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1370,7 +1371,20 @@ public class MainActivity extends Activity {
 
     /** A card holding lines (currencies, access, live data), hairlines between them. */
     private LinearLayout listCard(LinearLayout col) {
-        LinearLayout c = vbox();
+        LinearLayout c = new LinearLayout(this) {
+            private final android.graphics.Path shape = new android.graphics.Path();
+            @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+                shape.rewind();
+                shape.addRoundRect(0, 0, w, h, dp(Theme.R), dp(Theme.R), android.graphics.Path.Direction.CW);
+            }
+            @Override protected void dispatchDraw(android.graphics.Canvas canvas) {
+                canvas.save();
+                canvas.clipPath(shape);
+                super.dispatchDraw(canvas);
+                canvas.restore();
+            }
+        };
+        c.setOrientation(LinearLayout.VERTICAL);
         c.setBackground(Theme.card(this, 0));
         c.setPadding(0, 0, 0, 0);
         col.addView(c, matchWrap(0));
@@ -1400,7 +1414,7 @@ public class MainActivity extends Activity {
         return c;
     }
 
-    /** A box to type in: #22201D with a 2 dp bar along its foot that turns clay while typing; no frame. */
+    /** A box to type in, lighter while typing; no frame. */
     private EditText input(String value, int inputType, boolean mono, String hint) {
         final EditText e = new Theme.FringeEdit(this);
         e.setInputType(inputType);
@@ -1413,9 +1427,9 @@ public class MainActivity extends Activity {
         e.setHintTextColor(Theme.DIM);
         e.setHighlightColor(Scene.alpha(Theme.accent().key, 0.33f));
         e.setPadding(dp(12), dp(10), dp(12), dp(10));
-        e.setBackground(Theme.well(this, 0, false));
+        e.setBackground(Theme.well(this, Theme.INSIDE, false));
         e.setOnFocusChangeListener((v, focused) -> {
-            e.setBackground(Theme.well(this, 0, focused));
+            e.setBackground(Theme.well(this, Theme.INSIDE, focused));
             if (focused && typing) revealFocus();
         });
         return e;
@@ -1425,14 +1439,14 @@ public class MainActivity extends Activity {
     private void statusRow(boolean first, String name, boolean ok, String detail) {
         LinearLayout row = listRow(liveList, first);
         View dot = new View(this);
-        dot.setBackgroundColor(ok ? Theme.SAGE : Theme.CLAY);
+        dot.setBackgroundColor(ok ? Theme.SAGE : Theme.WARM);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(8), dp(8));
         lp.rightMargin = dp(16);
         lp.leftMargin = dp(7);
         row.addView(dot, lp);
         LinearLayout txt = vbox();
-        txt.addView(text(name, 16, Theme.uiBook(this), Theme.TEXT));
-        TextView d = text(detail, 13, Theme.uiBook(this), Theme.TEXT_SOFT);
+        txt.addView(text(name, 16 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT));
+        TextView d = text(detail, 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         d.setPadding(0, dp(2), 0, 0);
         txt.addView(d);
         row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
