@@ -61,7 +61,7 @@ public class ConverterActivity extends Activity {
                 getIntent().getIntExtra(EXTRA_ROW, Store.sp(this).getInt("convRow", 0))));
         reverse = Store.sp(this).getBoolean("convRev", false);
         setContentView(build());
-        int w = Math.min(Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f), dp(420));
+        int w = Math.min(Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f), dp(410));
         getWindow().setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT);
         refreshPair();
         amount.requestFocus();
@@ -94,14 +94,14 @@ public class ConverterActivity extends Activity {
     private View build() {
         LinearLayout whole = vbox(), card = vbox();
         whole.setBackground(room());
-        card.setPadding(dp(18), 0, dp(18), dp(18));
+        card.setPadding(dp(16), 0, dp(16), dp(16));
 
         // its head is the answer (3.10): what the amount is, large, on the app's picture; over it, in the
         // corner, what Visa makes it (3.14; the rate itself and its month are the app's and the widget's to say)
         setTitle(Say.s("CONVERTER")); // not drawn: what a screen reader calls it
         head = vbox();
         head.setBackground(new Light(this));
-        head.setPadding(dp(18), dp(18), dp(18), dp(18));
+        head.setPadding(dp(16), dp(16), dp(16), dp(16));
         asked = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         asked.setLetterSpacing(0.08f);
         asked.setFontFeatureSettings("tnum");
@@ -111,7 +111,7 @@ public class ConverterActivity extends Activity {
         LinearLayout first = hbox(); // on one line: what was asked, and in the corner what Visa makes it
         first.addView(asked, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         visa = hbox();
-        TextView visaName = text(Say.s("With Visa"), 12 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
+        TextView visaName = text(Say.s("With Visa"), 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         visaName.setIncludeFontPadding(false);
         visaName.setSingleLine(true);
         visaName.setPadding(dp(12), 0, dp(6), 0);
@@ -128,20 +128,20 @@ public class ConverterActivity extends Activity {
         result = new Theme.Chrome(this);
         result.setTypeface(Theme.fig(this));
         result.setTextColor(Theme.TEXT);
-        result.setLetterSpacing(-0.01f);
+        result.setLetterSpacing(-0.02f); // a card's main figure
         result.setIncludeFontPadding(false);
         result.setSingleLine(true);
         result.setGravity(Gravity.CENTER_VERTICAL);
         fit(result, BIG, 0);
-        result.setMinHeight(result.getLineHeight()); // as high whatever its size, and never less than its line (3.10 cut its foot)
+        result.setMinHeight(Math.round(Theme.dp(this, BIG))); // as high whatever its size
         answer.addView(result);
-        outCode = text("", 14 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        outCode = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         outCode.setLetterSpacing(0.08f);
         outCode.setIncludeFontPadding(false);
         outCode.setSingleLine(true);
         outCode.setPadding(dp(8), 0, 0, 0);
         answer.addView(outCode);
-        head.addView(answer, matchWrap(2));
+        head.addView(answer, matchWrap(4));
         head.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol) v.post(this::say);
         });
@@ -161,7 +161,7 @@ public class ConverterActivity extends Activity {
                 row = i;
                 refreshPair();
             });
-            card.addView(chips, matchWrap(18));
+            card.addView(chips, matchWrap(16));
             chips.post(chips::fit);
         }
 
@@ -257,7 +257,7 @@ public class ConverterActivity extends Activity {
         swap.setBackground(Theme.pressable(Theme.iconButton(this, false), Theme.iconButton(this, true)));
         ImageView arrows = new ImageView(this);
         arrows.setImageDrawable(new Glyph(Glyph.SWAP, Theme.TEXT, false, 1.5f));
-        swap.addView(arrows, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+        swap.addView(arrows, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
         swap.setContentDescription(Say.s("Swap direction"));
         swap.setClickable(true);
         swap.setOnClickListener(v -> {
@@ -270,7 +270,7 @@ public class ConverterActivity extends Activity {
         typed.addView(swap, sl);
 
         note = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
-        note.setPadding(0, dp(10), 0, 0);
+        note.setPadding(0, dp(12), 0, 0);
         note.setVisibility(View.GONE);
         card.addView(note);
         return whole;

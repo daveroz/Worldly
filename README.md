@@ -132,7 +132,10 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 
 - **Shapes**: one curve, 12 dp, on cards, switches and the page where it rises over the picture; 6 inside a card (a box to
   type in). Buttons with words are pills, a button for an icon a disc. No frames, no glass; hairlines between rows. The
-  page's sides are 22 dp, blocks 16 apart, tiles 12, a section 32 below the last and 12 over its own.
+  page's sides are 5.6% of the screen (16 to 24 dp), blocks 16 apart, tiles 12, a section 32 below the last and 12 over its own.
+- **Budgetwise's measures** (3.16.1), so a card is as tall in either app: 16 from a card's sides to its words, 4 from a label to its
+  figure, 12 between two things; rows 56, switches, boxes and buttons 44, the tab bar 72; icons 16, 22 leading a row; every line
+  of text as tall as there, whatever the font's own (`Theme.Ruled`).
 - **The picture** (`Silk`, since 3.16): silk falling in long folds, near black and plum with clay where they catch the light, under a film's grain, behind the
   top of every page (`StageView`) and the converter's head (`Light`). On Android 13 and later it is alive: each fold sways where
   it is at its own pace, so it never repeats, 30 pictures a second and only while it can be seen. Before that, or with the
@@ -151,7 +154,7 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 - **Sizes**: Nova's own: 34 for the main clock and the converter's answer, 22 for the other figures and a dialog's title, 16 for a row's
   name, 14 for details, notes and switches, 12 for labels and headings (spaced +0.08em and +0.1em), 11 for the tabs and the chart.
   Since 3.16 they are drawn as Budgetwise's and the trip planner's are: Futura 100 at 92.8% (it draws larger than Nova's sizes were set
-  for), and not by the phone's text size, as Nova's type is set to its layout (`Theme.sized`). Figures are Futura 100's
+  for), and not by the phone's text size, as Nova's type is set to its layout (`Theme.Ruled`). Figures are Futura 100's
   medium cut, tabular, a touch tighter (−0.01em).
 - **The Rates widget's mood** is an arrow in a 1 px ring: down in sage when the rate fell since the last day kept, a
   level line when it held, up in clay when it rose.

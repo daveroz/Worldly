@@ -107,7 +107,7 @@ final class Segmented extends LinearLayout {
     }
 
     /**
-     * Words that don't fit their cells close their letters up (0.03 em, 2 dp each side), as {@code .seg.tight} does on
+     * Words that don't fit their cells close up (12, 2 dp each side), as {@code .seg.tight} does on
      * the web. Call once laid out.
      */
     void fit() {
@@ -118,7 +118,7 @@ final class Segmented extends LinearLayout {
         }
         if (!tight) return;
         for (int i = 0; i < labels.length; i++) {
-            labels[i].setLetterSpacing(0.03f);
+            labels[i].setTextSize(12f / Theme.FONT_SCALE);
             ((android.view.View) labels[i].getParent()).setPadding(Math.round(2 * px), 0, Math.round(2 * px), 0);
         }
     }
