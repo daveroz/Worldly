@@ -172,10 +172,63 @@ final class Theme {
         return asDrawn;
     }
 
-    /** Sizes a text of the app's: in dp, as Nova's type is set to its layout; the phone's own text size would break it. */
-    private static float sized(Context c, int unit, float size) {
-        float px = unit == android.util.TypedValue.COMPLEX_UNIT_PX ? size : size * c.getResources().getDisplayMetrics().density;
-        return px * FONT_SCALE * asDrawn(c);
+    /**
+     * A text of the app's. Its size is in dp, as Nova's type is set to its layout (the phone's own text size would break it), and
+     * its lines are as tall as Budgetwise's and the trip planner's, whatever the font's own: so a card is as tall as theirs.
+     */
+    static class Ruled extends TextView {
+        private Line line; // made when first needed: the first text is set before this class's own fields are
+        private float by;
+
+        Ruled(Context c) {
+            super(c);
+            setIncludeFontPadding(false);
+        }
+
+        /** Sizes as tuned for Carbon+, drawn at the same capital height in Futura ({@link #FONT_SCALE}). */
+        @Override
+        public void setTextSize(int unit, float size) {
+            float px = (unit == android.util.TypedValue.COMPLEX_UNIT_PX ? size : size * getResources().getDisplayMetrics().density) * FONT_SCALE;
+            if (by == 0) by = usual(px / getResources().getDisplayMetrics().density);
+            line().tall = Math.round(px * by);
+            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px * asDrawn(getContext()));
+        }
+
+        /** Lines {@code times} the size, for the text that wants others than its size's own; set before the size. */
+        void lines(float times) { by = times; }
+
+        /** How tall its lines are, in sizes: what is read is looser, a label tighter. */
+        float usual(float dp) { return dp > 15 ? 1.25f : dp > 13 ? 1.4f : dp > 11.5f ? 1.2f : 1f; }
+
+        private Line line() {
+            if (line == null) line = new Line();
+            return line;
+        }
+
+        @Override
+        public void setText(CharSequence text, BufferType type) {
+            if (text == null || text.length() == 0) {
+                super.setText(text, type);
+                return;
+            }
+            android.text.SpannableString s = new android.text.SpannableString(text.toString());
+            s.setSpan(line(), 0, s.length(), android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE);
+            super.setText(s, type);
+        }
+    }
+
+    /** A line of a height of its own, what the font leaves or lacks shared over and under it, as CSS does. */
+    private static final class Line implements android.text.style.LineHeightSpan {
+        int tall;
+
+        @Override
+        public void chooseHeight(CharSequence text, int start, int end, int from, int at, Paint.FontMetricsInt fm) {
+            if (tall <= 0) return;
+            fm.descent += Math.round((tall - (fm.descent - fm.ascent)) / 2f);
+            fm.ascent = fm.descent - tall;
+            fm.top = fm.ascent;
+            fm.bottom = fm.descent;
+        }
     }
 
     private static synchronized void init(Context c) {
@@ -447,14 +500,8 @@ final class Theme {
         return g;
     }
 
-    /** A TextView in Futura, its size set for it ({@link #FONT_SCALE}). No fringe, no glow. */
-    static class FringeText extends TextView {
-        /** Sizes as tuned for Carbon+, drawn at the same capital height in Futura ({@link #FONT_SCALE}). */
-        @Override
-        public void setTextSize(int unit, float size) {
-            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sized(getContext(), unit, size));
-        }
-
+    /** Words in Futura ({@link Ruled}). No fringe, no glow. */
+    static class FringeText extends Ruled {
         FringeText(Context c) {
             super(c);
         }
@@ -467,23 +514,22 @@ final class Theme {
     }
 
     /** Figures: plain ink, tabular, never letter-spaced (the name is from when they were polished silver). */
-    static class Chrome extends TextView {
+    static class Chrome extends Ruled {
         Chrome(Context c) {
             super(c);
             setFontFeatureSettings("tnum");
         }
 
         @Override
-        public void setTextSize(int unit, float size) {
-            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sized(getContext(), unit, size));
-        }
+        float usual(float dp) { return dp > 17 ? 1f : 1.2f; }
     }
 
     /** An input in Futura, as {@link FringeText}. */
     static class FringeEdit extends android.widget.EditText {
         @Override
         public void setTextSize(int unit, float size) {
-            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sized(getContext(), unit, size));
+            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, (unit == android.util.TypedValue.COMPLEX_UNIT_PX ? size
+                    : size * getResources().getDisplayMetrics().density) * FONT_SCALE * asDrawn(getContext()));
         }
 
         FringeEdit(Context c) {
