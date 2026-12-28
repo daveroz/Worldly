@@ -48,11 +48,9 @@ public class ConverterActivity extends Activity {
     private LinearLayout amountBox, head, visa;
     private TextView inCode, asked, result, outCode, visaLine, note;
     private EditText amount;
-    private RateChart month;
     /** The result's size, where it fits. */
     private static final float BIG = 34;
-    /** The month it draws; the market rate now and when it was read; and what Visa makes the amount. */
-    private Trend.Month shown;
+    /** The market rate now, and what Visa makes the amount. */
     private double market = Double.NaN;
     private String visaNow = "";
 
@@ -66,7 +64,6 @@ public class ConverterActivity extends Activity {
         int w = Math.min(Math.round(getResources().getDisplayMetrics().widthPixels * 0.92f), dp(420));
         getWindow().setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT);
         refreshPair();
-        month.play(RateChart.SECTION);
         amount.requestFocus();
         amount.selectAll();
     }
@@ -100,10 +97,11 @@ public class ConverterActivity extends Activity {
         card.setPadding(dp(18), 0, dp(18), dp(18));
 
         // its head is the answer (3.10): what the amount is, large, on the app's picture; over it, in the
-        // corner, what Visa makes it (3.14; the rate itself is the widget's to say); and the rate's last 30 days as a line along its foot
+        // corner, what Visa makes it (3.14; the rate itself and its month are the app's and the widget's to say)
         setTitle(Say.s("CONVERTER")); // not drawn: what a screen reader calls it
         head = vbox();
         head.setBackground(new Light(this));
+        head.setPadding(dp(18), dp(18), dp(18), dp(18));
         asked = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         asked.setLetterSpacing(0.08f);
         asked.setFontFeatureSettings("tnum");
@@ -145,13 +143,8 @@ public class ConverterActivity extends Activity {
         answer.addView(outCode);
         head.addView(answer, matchWrap(2));
         head.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (r - l != or - ol) v.post(() -> say(-1));
+            if (r - l != or - ol) v.post(this::say);
         });
-        month = new RateChart(this, false);
-        month.read(false, this::say); // while the finger is on it
-        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(32));
-        ml.topMargin = dp(8);
-        head.addView(month, ml);
         whole.addView(head, matchWrap(0));
         whole.addView(card, matchWrap(0));
 
@@ -167,7 +160,6 @@ public class ConverterActivity extends Activity {
             chips = new Segmented(this, codes, flags, row, i -> {
                 row = i;
                 refreshPair();
-                month.play(RateChart.SECTION);
             });
             card.addView(chips, matchWrap(18));
             chips.post(chips::fit);
@@ -308,20 +300,15 @@ public class ConverterActivity extends Activity {
     }
 
     /**
-     * What the amount is now, or was on day {@code i} of the month (-1: now) at that day's market rate. Visa's is known only
-     * for now, so on another day it isn't shown.
+     * What the amount is at the market rate, as large as fits, and with Visa.
      */
-    private void say(int i) {
-        boolean now = i < 0;
-        double rate = now ? market : shown.rates[i];
+    private void say() {
         String from = from(row), to = to(), typed = group(amount.getText().toString());
-        asked.setText((typed.isEmpty() ? "0" : typed) + " " + (reverse ? to : from)
-                + (now ? " =" : " · " + Say.date(shown.days[i], "d MMM").toUpperCase(Locale.getDefault())));
+        asked.setText((typed.isEmpty() ? "0" : typed) + " " + (reverse ? to : from) + " =");
         int room = head.getWidth() - head.getPaddingLeft() - head.getPaddingRight();
-        result.setText(Util.fmtMoney(convert(amount(), rate)));
-        boolean said = now && !visaNow.isEmpty();
-        visa.setVisibility(said ? View.VISIBLE : View.GONE);
-        visaLine.setText(said ? visaNow : "");
+        result.setText(Util.fmtMoney(convert(amount(), market)));
+        visa.setVisibility(visaNow.isEmpty() ? View.GONE : View.VISIBLE);
+        visaLine.setText(visaNow);
         fit(result, BIG, room - outCode.getPaddingLeft() - outCode.getPaint().measureText(outCode.getText().toString()));
     }
 
@@ -348,10 +335,7 @@ public class ConverterActivity extends Activity {
         note.setText(estimate ? Say.s("Visa didn't answer: estimated as the market rate plus your bank's fee")
                 : Say.s("No rate yet · open Worldly to refresh"));
         note.setVisibility(estimate || Double.isNaN(market) ? View.VISIBLE : View.GONE);
-        shown = from.equals(to) ? null : Trend.month(Store.hist(this, to), from, market, java.time.LocalDate.now(java.time.ZoneOffset.UTC));
-        month.show(shown);
-        head.setPadding(dp(18), dp(18), dp(18), shown == null ? dp(18) : 0); // the line, when there is one, is its foot
-        say(-1);
+        say();
     }
 
     /** While the amount is being regrouped (its own change, not the user's). */
