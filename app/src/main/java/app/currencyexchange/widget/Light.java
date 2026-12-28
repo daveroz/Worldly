@@ -36,7 +36,7 @@ final class Light extends Drawable {
         shape.rewind();
         shape.addRoundRect(new RectF(b), new float[]{radius, radius, radius, radius, 0, 0, 0, 0}, android.graphics.Path.Direction.CW);
         to.set(b.left, b.top, b.right, b.top + b.width() * (float) picture.getHeight() / picture.getWidth());
-        shade.setShader(new LinearGradient(b.left, 0, b.right, 0, 0xB3000C0C, 0x59000C0C, Shader.TileMode.CLAMP));
+        shade.setShader(new LinearGradient(b.left, 0, b.right, 0, 0xB3020B0B, 0x59020B0B, Shader.TileMode.CLAMP));
     }
 
     @Override

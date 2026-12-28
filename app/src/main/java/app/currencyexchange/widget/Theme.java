@@ -17,8 +17,8 @@ import android.widget.TextView;
 /**
  * Worldly's look: Nova (see the Nova_Visuals repository) on a ground of its own, a deep teal as dark as Budgetwise's taupe
  * and the trip planner's navy. Each page's top stands on the app's picture ({@link StageView}); flat cards with one curve
- * ({@link #R}), hairlines between rows; ecru (#E9E0D0) for words and figures; one accent, teal, for what's chosen and
- * what's live; warm ({@link #WARM}) only for a rate that rose and what needs a look; sage for "fine". Labels are spaced
+ * ({@link #R}), hairlines between rows; ecru (#E9E0D0) for words and figures; one accent, sienna, for what's
+ * chosen or live, a rate that rose and what needs a look: 60 / 30 / 10; sage for "fine". Labels are spaced
  * capitals, everything you read and a switch's words ({@link Segmented}) sentence case. What can be tapped sits on a
  * lighter ground ({@link #GROUND}), what's chosen or held on a lighter one still ({@link #CHOSEN}). Buttons with words are
  * pills, a button for an icon a disc. Type is Futura 100: Text Medium for reading and figures, Bold for a button's words.
@@ -31,26 +31,26 @@ final class Theme {
     static final int R = 12, INSIDE = 6;
 
     // the grounds, near black to ink
-    static final int BG = 0xFF000C0C;        // the page: a near black of the app's own
+    static final int BG = 0xFF020B0B;        // the page: a near black of the app's own
     static final int SUNK = 0xFF000808;      // below a card
     /** A card: flat, no line round it. */
-    static final int CARD = 0xFF051515;
+    static final int CARD = 0xFF081414;
     /** What can be tapped: a switch's cells, a button, a round button's disc, a tag, a result. */
-    static final int GROUND = 0xFF0D1E1E;
-    static final int PRESS = 0xFF0D1E1E;     // a card or row while pressed
+    static final int GROUND = 0xFF111E1E;
+    static final int PRESS = 0xFF111E1E;     // a card or row while pressed
     /** A box to type in, the chosen tile. */
-    static final int RAISED = 0xFF132424;
+    static final int RAISED = 0xFF162323;
     /** A box being typed in. */
-    static final int TYPING = 0xFF1F3030;
+    static final int TYPING = 0xFF222F2F;
     /** A button while held, a tag on a card. */
-    static final int CHOSEN = 0xFF1F3030;
+    static final int CHOSEN = 0xFF222F2F;
     /** The chosen cell of a switch and today in the calendar, their word in ecru. */
-    static final int PICKED = 0xFF304141;
+    static final int PICKED = 0xFF334040;
     /** The accent, filled: the main button, a page's leading switch, play; their words in ecru. Held, darker. */
-    static final int FILL = 0xFF476767, FILL_DOWN = 0xFF2F4949;
-    static final int DIV = 0xFF152626;       // hairlines between rows
-    static final int EDGE = 0xFF1F3030;      // a line round something, where one is needed
-    static final int RING = 0xFF4A5C5C;      // the bar at a typed box's foot
+    static final int FILL = 0xFF8B5333, FILL_DOWN = 0xFF60402E;
+    static final int DIV = 0xFF182525;       // hairlines between rows
+    static final int EDGE = 0xFF222F2F;      // a line round something, where one is needed
+    static final int RING = 0xFF4D5B5B;      // the bar at a typed box's foot
     // text
     static final int TEXT = 0xFFE9E0D0;      // ecru, for words and figures only: titles, values
     static final int TEXT_SOFT = 0xFFBDB6A9; // soft: details
@@ -60,21 +60,21 @@ final class Theme {
     static final int ON = Segmented.ON, OFF = Segmented.OFF;
     /** Ink on lit things (the filled button, a lit tile): black. */
     static final int INK = 0xFF000000;
-    // the accent and the signals: teal for what's chosen or live (its name is from before 3.11), sage for "fine"
-    static final int CLAY = 0xFF82A3A1;
+    // the accent and the signals: clay for what's chosen, live or needs a look, sage for "fine"
+    static final int CLAY = 0xFFC18B68;
     static final int SAGE = 0xFFAAA58C;
-    /** Warm among the teal: a rate that rose, and what needs a look, always with words. */
-    static final int WARM = 0xFFC18B68, AMBER = WARM;
+    /** A rate that rose, and what needs a look: clay, always with words. */
+    static final int WARM = CLAY, AMBER = CLAY;
     /** "Fine": sage, always with words. */
     static final int GREEN = SAGE;
     /** A flag's place while it downloads: a step above a card. */
-    static final int SURFACE_HI = 0xFF0D1E1E;
+    static final int SURFACE_HI = 0xFF111E1E;
     /** The record's deepest black, under its grooves. */
     static final int DEEP = SUNK;
 
     private static final Scene LIGHT = Scene.idle();
 
-    /** The one accent everything is drawn in: teal. */
+    /** The one accent everything is drawn in: clay. */
     static Scene accent() {
         return LIGHT;
     }

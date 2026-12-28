@@ -75,7 +75,7 @@ Four tabs, in Nova on a deep teal of the app's own (since 3.11, see "Visual lang
   nodded along to the music (`Face`, `Groove`); they went with the glass.
 
 ## Widgets (6)
-Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's deep teal: flat #051515 cards, #152626 hairlines, round
+Since 3.0 the widgets are drawn in Nova, and since 3.11 in the app's deep teal: flat #081414 cards, #182525 hairlines, round
 buttons as discs, figures in ink, today in the Calendar a lighter piece, its events on a curved card, no glow or haze. The
 outer corners are left to the launcher. The notes below tell how each widget came to be; where they speak of #12110F, glass, glows, polished
 silver or the panels lit in the song's colour, that is an earlier look.
@@ -124,23 +124,26 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 
 | page | card | ground, pressed | raised | chosen | picked | hairline | ring | accent, filled | held | accent, as words |
 |---|---|---|---|---|---|---|---|---|---|---|
-| #000C0C | #051515 | #0D1E1E | #132424 | #1F3030 | #304141 | #152626 | #4A5C5C | #476767 | #2F4949 | #82A3A1 |
+| #020B0B | #081414 | #111E1E | #162323 | #222F2F | #334040 | #182525 | #4D5B5B | #8B5333 | #60402E | #C18B68 |
+
+- **60 / 30 / 10**: the teal is the ground alone (page, cards, picture), ecru the words, and sienna the tenth: a leading
+  switch's piece, the main button, the open tab, the chart's line and the edge of night in the picture.
 
 - **Shapes**: one curve, 12 dp, on cards, switches and the page where it rises over the picture; 6 inside a card (a box to
   type in). Buttons with words are pills, a button for an icon a disc. No frames, no glass; hairlines between rows. The
   page's sides are 22 dp, blocks 16 apart, tiles 12, a section 32 below the last and 12 over its own.
 - **The picture** (`ground.webp`, drawn by `tools/ground.py`): behind the top of every page (`StageView`) and the
   converter's head (`Light`). What stands on it is solid, so words never compete with it.
-- **The chart** (`RateChart`): Nova's area in the app's teal: a 2 dp line, dark under it, lit only where the day read is, its
+- **The chart** (`RateChart`): Nova's area: a 2 dp line in sienna, the ground's teal dark under it, lit only where the day read is, its
   dot in ecru; hairlines at two to five round values. It draws in from the left a little bright (2.05 times, 1.75 once
   whole) and settles to its own colours, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
   page, 160 to 900 when a currency is picked, or over 700 ms once it is scrolled to. With the phone's animations off it is simply there.
 - **Ecru is for words.** Text runs from ecru (#E9E0D0: titles, values; never a bar, a card or a button) through soft
   (#BDB6A9), label grey (#9C958A) and the quietest tick grey (#7F796F).
-- **Warm stands out**: clay (#C18B68) only for a rate that rose and what needs a look; sage (#AAA58C) means "fine" or a rate
+- **Signals**: clay (#C18B68) also marks a rate that rose and what needs a look; sage (#AAA58C) means "fine" or a rate
   that fell; always with words or a shape beside it.
 - **The song's light stays on the music.** The Sound widget's lights and the record keep the playing song's colour
-  (`Ambience`, `Scene`; teal when nothing plays), and the Sound, Music and Calendar widgets' few lit words follow it.
+  (`Ambience`, `Scene`; clay when nothing plays), and the Sound, Music and Calendar widgets' few lit words follow it.
 - **Sizes**: 16 for a row's name, 14 for details, notes and switches, 12 for labels and headings (spaced +0.08em and +0.1em);
   the main clock 40, the others 28. Figures are Futura 100's medium cut, tabular, a touch tighter (−0.01em).
 - **The Rates widget's mood** is an arrow in a 1 px ring: down in sage when the rate fell since the last day kept, a

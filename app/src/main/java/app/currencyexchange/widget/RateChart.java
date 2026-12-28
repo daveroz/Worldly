@@ -26,10 +26,10 @@ final class RateChart extends View {
     static final long[] PAGE = {380, Theme.SETTLED}, SECTION = {160, 900}, SEEN = {0, 700};
     /** The flash: how bright the line comes in, how bright it is once whole ({@link #WHOLE} of the way), and then its own colours. */
     private static final float BRIGHT = 2.05f, STILL_BRIGHT = 1.75f, WHOLE = 0.75f;
-    private static final int LINE = 0xFF6F9290;
-    private static final int UNDER = 0xFF243A3A, FOOT = 0xFF0B1919, DOT = Theme.TEXT;
-    /** The light where the day read is: the accent into the area's own teal, gone 78 dp off. */
-    private static final int[] LIT = {0xFF9CBDBA, 0xD96F9290, 0x80476767, 0x21476767, 0x00476767};
+    private static final int LINE = 0xFFA96C49;
+    private static final int UNDER = 0xFF222F2F, FOOT = 0xFF081414, DOT = Theme.TEXT;
+    /** The light where the day read is: the accent, gone 78 dp off. */
+    private static final int[] LIT = {0xFFA96C49, 0xD98B5333, 0x7360402E, 0x1F60402E, 0x0060402E};
     private static final float[] LIT_AT = {0, 0.2f, 0.48f, 0.76f, 1};
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
 

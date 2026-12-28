@@ -16,7 +16,7 @@ import android.widget.LinearLayout;
  * page, blurred; the name stays.)
  */
 final class GlassBar extends LinearLayout {
-    private static final int LINE = 0xFF1F3030;
+    private static final int LINE = 0xFF222F2F;
     private static final long GLIDE = 900;
 
     private final float px;
@@ -92,7 +92,7 @@ final class GlassBar extends LinearLayout {
             if (glideAlpha > 0) { // the accent, fading at its ends, 2 px
                 float tw = (float) w / count, x = glideAt * w;
                 paint.setShader(new LinearGradient(x, 0, x + tw, 0,
-                        new int[]{0x0082A3A1, Theme.CLAY, Theme.CLAY, 0x0082A3A1},
+                        new int[]{0x00C18B68, Theme.CLAY, Theme.CLAY, 0x00C18B68},
                         new float[]{0f, 0.3f, 0.7f, 1f}, Shader.TileMode.CLAMP));
                 paint.setAlpha(Math.round(255 * glideAlpha));
                 canvas.drawRect(x, 0, x + tw, 2 * line, paint);

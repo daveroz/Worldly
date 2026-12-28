@@ -9,8 +9,8 @@ import numpy as np
 from PIL import Image
 W,H=1080,1500
 def h(c): return (np.array([int(c[i:i+2],16) for i in (1,3,5)],float)/255)**2.2
-# its page, the dark of the light, the light (the accent), its warm edge and crest, and the far side
-COLOURS=('#03100F','#1D2F2F','#476767','#6F846D','#C8B499','#0B1720')
+# its page, the dark of the light, the light, its edge and crest in the accent, and the far side
+COLOURS=('#020B0B','#1D2F2F','#3C5655','#A96C49','#ECCDB9','#08161A')
 y,x=np.mgrid[0:H,0:W].astype(float); u=(x+.5)/W; v=y/W
 rng=np.random.default_rng(5)
 def ease(q,a,b):
