@@ -1,4 +1,4 @@
-"""Draws the app's picture: silk falling in long folds, grainy, out of near black, clay where they catch the light.
+"""Draws the app's picture: silk falling in long folds, grainy, out of near black and plum, clay where they catch the light.
 
     python3 tools/light.py            (needs numpy and Pillow)
 
@@ -14,7 +14,7 @@ from PIL import Image
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'app/src/main/res/drawable-nodpi')
 K = 3                        # pixels to each of its units (a phone's px)
-HEAT = [(0, '#080605'), (.18, '#1A1411'), (.34, '#463F3D'), (.50, '#806452'), (.62, '#C18B68'), (.75, '#ECCDB9'), (.90, '#8B5333'), (1, '#25150E')]
+HEAT = [(0, '#080506'), (.18, '#1B1217'), (.34, '#4A3440'), (.50, '#86605C'), (.62, '#C18B68'), (.75, '#ECCDB9'), (.90, '#8B5333'), (1, '#25150E')]
 MOMENT = 20                  # of the silk's time, in seconds: one that looks well still
 rng = np.random.default_rng(4)
 

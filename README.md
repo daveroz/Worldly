@@ -133,7 +133,7 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 - **Shapes**: one curve, 12 dp, on cards, switches and the page where it rises over the picture; 6 inside a card (a box to
   type in). Buttons with words are pills, a button for an icon a disc. No frames, no glass; hairlines between rows. The
   page's sides are 22 dp, blocks 16 apart, tiles 12, a section 32 below the last and 12 over its own.
-- **The picture** (`Silk`, since 3.16): silk falling in long folds, clay where they catch the light, under a film's grain, behind the
+- **The picture** (`Silk`, since 3.16): silk falling in long folds, near black and plum with clay where they catch the light, under a film's grain, behind the
   top of every page (`StageView`) and the converter's head (`Light`). On Android 13 and later it is alive: each fold sways where
   it is at its own pace, so it never repeats, 30 pictures a second and only while it can be seen. Before that, or with the
   phone's animations off, it is a still (`ground.webp`); `tools/light.py` draws it and the colours (`ramp.png`). On the pages what
@@ -148,8 +148,11 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
   that fell; always with words or a shape beside it.
 - **The song's light stays on the music.** The Sound widget's lights and the record keep the playing song's colour
   (`Ambience`, `Scene`; clay when nothing plays), and the Sound, Music and Calendar widgets' few lit words follow it.
-- **Sizes**: 16 for a row's name, 14 for details, notes and switches, 12 for labels and headings (spaced +0.08em and +0.1em);
-  the main clock 40, the others 28. Figures are Futura 100's medium cut, tabular, a touch tighter (−0.01em).
+- **Sizes**: Nova's own: 34 for the main clock and the converter's answer, 22 for the other figures and a dialog's title, 16 for a row's
+  name, 14 for details, notes and switches, 12 for labels and headings (spaced +0.08em and +0.1em), 11 for the tabs and the chart.
+  Since 3.16 they are drawn as Budgetwise's and the trip planner's are: Futura 100 at 92.8% (it draws larger than Nova's sizes were set
+  for), and not by the phone's text size, as Nova's type is set to its layout (`Theme.sized`). Figures are Futura 100's
+  medium cut, tabular, a touch tighter (−0.01em).
 - **The Rates widget's mood** is an arrow in a 1 px ring: down in sage when the rate fell since the last day kept, a
   level line when it held, up in clay when it rose.
 - **Motion**: Nova's ease (quick out of the gate, landing softly), and nothing longer than 1.2 s from the touch. The

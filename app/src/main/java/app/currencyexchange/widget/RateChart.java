@@ -70,7 +70,7 @@ final class RateChart extends View {
         line.setStrokeJoin(Paint.Join.ROUND);
         hair.setStrokeWidth(Math.max(1, Math.round(px)));
         words.setTypeface(Theme.uiBook(c));
-        words.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 10, c.getResources().getDisplayMetrics()));
+        words.setTextSize(11 * c.getResources().getDisplayMetrics().density * Theme.asDrawn(c));
         words.setFontFeatureSettings("tnum");
     }
 
