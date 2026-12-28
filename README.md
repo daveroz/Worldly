@@ -63,8 +63,8 @@ Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual lan
   without accents. Amounts keep the same digits in both (1,250,000.50). The words are in `Say`.
 - **Capitals where they label or act**: the headings over each group, buttons (REFRESH NOW, ALLOW) and the tab names are
   spaced capitals; a switch's choices and what you read (descriptions, list lines, notes) stay in sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
-- **The converter** (tap a currency row): a card over the dimmed home screen: what the amount is, large, Visa's across
-  from it (since 3.14; the rate itself is on the widget) and the rate's last 30 days at its foot, on the app's picture (a finger on the line reads the amount on
+- **The converter** (tap a currency row): a card over the dimmed home screen: what the amount is, large, Visa's in the
+  corner over it (since 3.14; the rate itself is on the widget) and the rate's last 30 days at its foot, on the app's picture (a finger on the line reads the amount on
   that day), the currencies as a switch with their flags, the amount in a box as tall as the switch, lighter while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
   as a disc at the box's right. A result too long for its size is set smaller, never cut.

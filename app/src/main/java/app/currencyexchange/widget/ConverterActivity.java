@@ -46,7 +46,7 @@ public class ConverterActivity extends Activity {
     private boolean reverse; // false: from-currency -> target, true: target -> from-currency
     private Segmented chips;
     private LinearLayout amountBox, head, visa;
-    private TextView inCode, asked, result, outCode, visaName, visaLine, note;
+    private TextView inCode, asked, result, outCode, visaLine, note;
     private EditText amount;
     private RateChart month;
     /** The result's size, where it fits. */
@@ -99,8 +99,8 @@ public class ConverterActivity extends Activity {
         whole.setBackground(room());
         card.setPadding(dp(18), 0, dp(18), dp(18));
 
-        // its head is the answer (3.10): what the amount is, large, on the app's picture; across from it
-        // what Visa makes it (3.14; the rate itself is the widget's to say); and the rate's last 30 days as a line along its foot
+        // its head is the answer (3.10): what the amount is, large, on the app's picture; over it, in the
+        // corner, what Visa makes it (3.14; the rate itself is the widget's to say); and the rate's last 30 days as a line along its foot
         setTitle(Say.s("CONVERTER")); // not drawn: what a screen reader calls it
         head = vbox();
         head.setBackground(new Light(this));
@@ -110,7 +110,22 @@ public class ConverterActivity extends Activity {
         asked.setIncludeFontPadding(false);
         asked.setSingleLine(true);
         asked.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        head.addView(asked, matchWrap(0));
+        LinearLayout first = hbox(); // on one line: what was asked, and in the corner what Visa makes it
+        first.addView(asked, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        visa = hbox();
+        TextView visaName = text(Say.s("With Visa"), 12 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
+        visaName.setIncludeFontPadding(false);
+        visaName.setSingleLine(true);
+        visaName.setPadding(dp(12), 0, dp(6), 0);
+        visa.addView(visaName);
+        visaLine = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT);
+        visaLine.setFontFeatureSettings("tnum");
+        visaLine.setIncludeFontPadding(false);
+        visaLine.setSingleLine(true);
+        visa.addView(visaLine);
+        visa.setBaselineAlignedChildIndex(0); // its words stand on the same line as what was asked
+        first.addView(visa);
+        head.addView(first, matchWrap(0));
         LinearLayout answer = hbox();
         result = new Theme.Chrome(this);
         result.setTypeface(Theme.fig(this));
@@ -128,23 +143,6 @@ public class ConverterActivity extends Activity {
         outCode.setSingleLine(true);
         outCode.setPadding(dp(8), 0, 0, 0);
         answer.addView(outCode);
-        answer.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        visa = vbox();
-        visaName = text(Say.s("With Visa"), 12 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
-        visaName.setIncludeFontPadding(false);
-        visaName.setSingleLine(true);
-        visaName.setGravity(Gravity.END);
-        visa.addView(visaName, matchWrap(0));
-        visaLine = text("", 14 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT);
-        visaLine.setFontFeatureSettings("tnum");
-        visaLine.setIncludeFontPadding(false);
-        visaLine.setSingleLine(true);
-        visaLine.setGravity(Gravity.END);
-        visa.addView(visaLine, matchWrap(1));
-        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        vl.gravity = Gravity.BOTTOM;
-        vl.bottomMargin = dp(5); // its figure stands on the total's line
-        answer.addView(visa, vl);
         head.addView(answer, matchWrap(2));
         head.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol) v.post(() -> say(-1));
@@ -324,11 +322,8 @@ public class ConverterActivity extends Activity {
         boolean said = now && !visaNow.isEmpty();
         visa.setVisibility(said ? View.VISIBLE : View.GONE);
         visaLine.setText(said ? visaNow : "");
-        float beside = said ? dp(14) + Math.max(wide(visaName), wide(visaLine)) : 0;
-        fit(result, BIG, room <= 0 ? 0 : room - beside - outCode.getPaddingLeft() - outCode.getPaint().measureText(outCode.getText().toString()));
+        fit(result, BIG, room - outCode.getPaddingLeft() - outCode.getPaint().measureText(outCode.getText().toString()));
     }
-
-    private static float wide(TextView t) { return t.getPaint().measureText(t.getText().toString()); }
 
     /**
      * {@code t} at {@code sp}, or as much smaller as it takes to be whole in {@code room} pixels. Set in pixels: from Android
