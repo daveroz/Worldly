@@ -180,7 +180,7 @@ public class ConverterActivity extends Activity {
         amount.setImeOptions(EditorInfo.IME_ACTION_DONE);
         amount.setSingleLine(true);
         amount.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        amount.setTextSize(20 / Theme.FONT_SCALE);
+        amount.setTextSize(22 / Theme.FONT_SCALE);
         amount.setTypeface(Theme.fig(this)); // a figure: the figures' cut, tabular, a touch tighter
         amount.setFontFeatureSettings("tnum");
         amount.setLetterSpacing(-0.01f);
@@ -313,11 +313,10 @@ public class ConverterActivity extends Activity {
     }
 
     /**
-     * {@code t} at {@code sp}, or as much smaller as it takes to be whole in {@code room} pixels. Set in pixels: from Android
-     * 14 sp do not grow in step with the phone's text size, so a share of them would not be that share of the width.
+     * {@code t} at {@code size} dp, or as much smaller as it takes to be whole in {@code room} pixels.
      */
-    private void fit(TextView t, float sp, float room) {
-        float px = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, sp, getResources().getDisplayMetrics());
+    private void fit(TextView t, float size, float room) {
+        float px = size * getResources().getDisplayMetrics().density;
         t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px / Theme.FONT_SCALE);
         float wide = t.getPaint().measureText(t.getText().toString()) + dp(2);
         if (room > 0 && wide > room) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px * room / wide / Theme.FONT_SCALE);

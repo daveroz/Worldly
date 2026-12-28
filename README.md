@@ -42,8 +42,8 @@ The **Status** tab shows what worked and what failed (cities, market rate, Visa,
 
 ### The app (since 2.20; Nova since 3.0)
 Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual language"):
-- **No titles** (3.11): a page starts right under the status bar with its main card on the app's picture, slanted lines
-  under a band of copper light. The picture runs corner to corner and ends halfway behind the
+- **No titles** (3.11): a page starts right under the status bar with its main card on the app's picture, silk
+  falling in long folds (3.16). The picture runs corner to corner and ends halfway behind the
   page's leading switch, where the solid page rises over it; scrolled, it drifts after the page a fifth as far (`StageView`).
 - **Tab bar**: the cards' near black across the bottom, no line (`GlassBar` docked), each tab a line icon over its name in
   small capitals (`Glyph`); the open tab in the accent, the others grey. On a new tab a light glides along the bar's top
@@ -133,8 +133,11 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 - **Shapes**: one curve, 12 dp, on cards, switches and the page where it rises over the picture; 6 inside a card (a box to
   type in). Buttons with words are pills, a button for an icon a disc. No frames, no glass; hairlines between rows. The
   page's sides are 22 dp, blocks 16 apart, tiles 12, a section 32 below the last and 12 over its own.
-- **The picture** (`ground.webp`; until 3.13 Budgetwise's, which took Worldly's in its place): behind the top of every page (`StageView`) and the
-  converter's head (`Light`). What stands on it is solid, so words never compete with it.
+- **The picture** (`Silk`, since 3.16): silk falling in long folds, near black and plum with clay where they catch the light, under a film's grain, behind the
+  top of every page (`StageView`) and the converter's head (`Light`). On Android 13 and later it is alive: each fold sways where
+  it is at its own pace, so it never repeats, 30 pictures a second and only while it can be seen. Before that, or with the
+  phone's animations off, it is a still (`ground.webp`); `tools/light.py` draws it and the colours (`ramp.png`). On the pages what
+  stands on it is solid, so words never compete with it; the converter's words stand on it under a shade.
 - **The chart** (`RateChart`): Nova's area: a 2 dp line in sienna, the ground's taupe dark under it, lit only where the day read is, its
   dot in ecru; hairlines at two to five round values. It draws in from the left a little bright (2.05 times, 1.75 once
   whole) and settles to its own colours, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
@@ -145,8 +148,11 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
   that fell; always with words or a shape beside it.
 - **The song's light stays on the music.** The Sound widget's lights and the record keep the playing song's colour
   (`Ambience`, `Scene`; clay when nothing plays), and the Sound, Music and Calendar widgets' few lit words follow it.
-- **Sizes**: 16 for a row's name, 14 for details, notes and switches, 12 for labels and headings (spaced +0.08em and +0.1em);
-  the main clock 40, the others 28. Figures are Futura 100's medium cut, tabular, a touch tighter (−0.01em).
+- **Sizes**: Nova's own: 34 for the main clock and the converter's answer, 22 for the other figures and a dialog's title, 16 for a row's
+  name, 14 for details, notes and switches, 12 for labels and headings (spaced +0.08em and +0.1em), 11 for the tabs and the chart.
+  Since 3.16 they are drawn as Budgetwise's and the trip planner's are: Futura 100 at 92.8% (it draws larger than Nova's sizes were set
+  for), and not by the phone's text size, as Nova's type is set to its layout (`Theme.sized`). Figures are Futura 100's
+  medium cut, tabular, a touch tighter (−0.01em).
 - **The Rates widget's mood** is an arrow in a 1 px ring: down in sage when the rate fell since the last day kept, a
   level line when it held, up in clay when it rose.
 - **Motion**: Nova's ease (quick out of the gate, landing softly), and nothing longer than 1.2 s from the touch. The

@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
             ImageView icon = new ImageView(this);
             tabIcon[i] = icon;
             item.addView(icon, new LinearLayout.LayoutParams(dp(22), dp(22)));
-            TextView word = text(Say.s(TABS[i]).toUpperCase(Locale.getDefault()), 10 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.OFF);
+            TextView word = text(Say.s(TABS[i]).toUpperCase(Locale.getDefault()), 11 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.OFF);
             word.setLetterSpacing(0.1f);
             word.setPadding(0, dp(6), 0, 0);
             word.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -426,10 +426,10 @@ public class MainActivity extends Activity {
         monthOf.setIncludeFontPadding(false);
         monthHead.addView(monthOf);
         LinearLayout figure = hbox();
-        monthFig = chrome("", 28 / Theme.FONT_SCALE);
+        monthFig = chrome("", 22 / Theme.FONT_SCALE);
         monthFig.setMaxLines(1);
         figure.addView(monthFig);
-        monthTo = text("", 13 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        monthTo = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
         monthTo.setLetterSpacing(0.08f);
         monthTo.setPadding(dp(8), 0, dp(12), 0);
         monthTo.setIncludeFontPadding(false);
@@ -477,7 +477,7 @@ public class MainActivity extends Activity {
         l.setAllCaps(true);
         l.setLetterSpacing(0.08f);
         cell.addView(l);
-        TextView v = chrome("", 17 / Theme.FONT_SCALE);
+        TextView v = chrome("", 16 / Theme.FONT_SCALE);
         cell.addView(v, matchWrap(4));
         two.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return v;
@@ -1083,7 +1083,7 @@ public class MainActivity extends Activity {
                 t.addView(cityName[i]);
                 LinearLayout line = hbox();
                 line.setGravity(Gravity.BOTTOM);
-                cityTime[i] = chrome("", 40 / Theme.FONT_SCALE);
+                cityTime[i] = chrome("", 34 / Theme.FONT_SCALE);
                 line.addView(cityTime[i], new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 cityWhen[i] = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
                 cityWhen[i].setPadding(0, 0, 0, dp(4));
@@ -1097,7 +1097,7 @@ public class MainActivity extends Activity {
             t.addView(new View(this), new LinearLayout.LayoutParams(1, dp(8), 1f)); // a short gap; a taller neighbour's room goes here
             cityWhen[i] = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
             t.addView(cityWhen[i]);
-            cityTime[i] = chrome("", 28 / Theme.FONT_SCALE);
+            cityTime[i] = chrome("", 22 / Theme.FONT_SCALE);
             t.addView(cityTime[i]);
             }
             t.setClickable(true);
@@ -1207,7 +1207,7 @@ public class MainActivity extends Activity {
         LinearLayout root = vbox();
         root.setPadding(dp(16), dp(18), dp(16), dp(10));
         root.setBackground(Theme.card(this, 0, 0xFF000000));
-        TextView t = text(title, 20 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT);
+        TextView t = text(title, 22 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT);
         t.setPadding(dp(4), 0, 0, dp(12));
         root.addView(t);
         final EditText q = input("", InputType.TYPE_CLASS_TEXT, false, Say.s("Search"));
@@ -1293,9 +1293,9 @@ public class MainActivity extends Activity {
 
     /** Dark text on something light (the floating pill): no fringe. */
     private TextView plain(String s, float sp, Typeface tf, int color) {
-        TextView t = new TextView(this);
+        TextView t = new Theme.Chrome(this);
         t.setText(s);
-        t.setTextSize(sp * Theme.FONT_SCALE);
+        t.setTextSize(sp);
         t.setTypeface(tf);
         t.setTextColor(color);
         return t;
@@ -1421,7 +1421,7 @@ public class MainActivity extends Activity {
         e.setSingleLine(true);
         e.setText(value);
         e.setHint(hint);
-        e.setTextSize(16);
+        e.setTextSize(16 / Theme.FONT_SCALE);
         e.setTypeface(mono ? Theme.fig(this) : Theme.uiBook(this)); // a figure, or words
         e.setTextColor(Theme.TEXT);
         e.setHintTextColor(Theme.DIM);

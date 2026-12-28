@@ -1,8 +1,6 @@
 package app.currencyexchange.widget;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
@@ -12,22 +10,23 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
 
 /**
- * The app's picture ({@code ground.webp}, as {@link StageView} has it behind the pages) as the ground of the converter's
+ * The app's picture ({@link Silk}, as {@link StageView} has it behind the pages) as the ground of the converter's
  * answer: its top, as wide as the card, under a shade so ecru reads all over it, with the card's upper corners.
+ * It moves while the card shows.
  */
 final class Light extends Drawable {
-    private final Bitmap picture;
+    private final Silk silk;
     private final float radius;
-    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG), shade = new Paint();
-    private final RectF to = new RectF();
+    private final Paint shade = new Paint();
+    private final Runnable frame = this::frame;
+    private boolean going;
     private final android.graphics.Path shape = new android.graphics.Path();
 
     Light(Context c) {
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inScaled = false;
-        picture = BitmapFactory.decodeResource(c.getResources(), R.drawable.ground, o);
+        silk = new Silk(c);
         radius = Theme.dp(c, Theme.R);
     }
 
@@ -35,8 +34,7 @@ final class Light extends Drawable {
     protected void onBoundsChange(Rect b) {
         shape.rewind();
         shape.addRoundRect(new RectF(b), new float[]{radius, radius, radius, radius, 0, 0, 0, 0}, android.graphics.Path.Direction.CW);
-        to.set(b.left, b.top, b.right, b.top + b.width() * (float) picture.getHeight() / picture.getWidth());
-        shade.setShader(new LinearGradient(b.left, 0, b.right, 0, 0xB3050404, 0x59050404, Shader.TileMode.CLAMP));
+        shade.setShader(new LinearGradient(b.left, 0, b.right, 0, 0xBF050404, 0xA6050404, Shader.TileMode.CLAMP));
     }
 
     @Override
@@ -45,12 +43,24 @@ final class Light extends Drawable {
         if (b.isEmpty()) return;
         canvas.save();
         canvas.clipPath(shape);
-        canvas.drawBitmap(picture, null, to, paint);
+        canvas.translate(b.left, b.top);
+        silk.draw(canvas, b.width(), b.height());
+        canvas.translate(-b.left, -b.top);
         canvas.drawRect(b, shade);
         canvas.restore();
+        if (!going && isVisible() && silk.alive()) {
+            going = true;
+            scheduleSelf(frame, SystemClock.uptimeMillis() + Silk.EVERY);
+        }
     }
 
-    @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
-    @Override public void setColorFilter(ColorFilter cf) { paint.setColorFilter(cf); }
+    private void frame() {
+        going = false;
+        silk.pass(SystemClock.uptimeMillis());
+        invalidateSelf(); // drawn, it asks for the next
+    }
+
+    @Override public void setAlpha(int alpha) { }
+    @Override public void setColorFilter(ColorFilter cf) { }
     @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 }

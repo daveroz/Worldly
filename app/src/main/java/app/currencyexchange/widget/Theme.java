@@ -154,6 +154,30 @@ final class Theme {
      */
     static final float FONT_SCALE = 0.58f / 0.754f;
 
+    private static float asDrawn;
+
+    /**
+     * What the app's sizes are drawn at, as in every Nova app (docs/03): Futura 100's capitals are 0.754 of its size and
+     * Nova's sizes were set for capitals of 0.70, so it is drawn at 92.8% of them. 1 where the system's sans stands in.
+     */
+    static float asDrawn(Context c) {
+        if (asDrawn == 0) {
+            Paint p = new Paint();
+            p.setTypeface(uiMedium(c));
+            p.setTextSize(1000);
+            android.graphics.Rect h = new android.graphics.Rect();
+            p.getTextBounds("H", 0, 1, h);
+            asDrawn = h.height() > 735 ? 0.928f : 1f;
+        }
+        return asDrawn;
+    }
+
+    /** Sizes a text of the app's: in dp, as Nova's type is set to its layout; the phone's own text size would break it. */
+    private static float sized(Context c, int unit, float size) {
+        float px = unit == android.util.TypedValue.COMPLEX_UNIT_PX ? size : size * c.getResources().getDisplayMetrics().density;
+        return px * FONT_SCALE * asDrawn(c);
+    }
+
     private static synchronized void init(Context c) {
         if (uiMedium != null) return;
         Context app = c.getApplicationContext();
@@ -428,7 +452,7 @@ final class Theme {
         /** Sizes as tuned for Carbon+, drawn at the same capital height in Futura ({@link #FONT_SCALE}). */
         @Override
         public void setTextSize(int unit, float size) {
-            super.setTextSize(unit, size * FONT_SCALE);
+            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sized(getContext(), unit, size));
         }
 
         FringeText(Context c) {
@@ -451,7 +475,7 @@ final class Theme {
 
         @Override
         public void setTextSize(int unit, float size) {
-            super.setTextSize(unit, size * FONT_SCALE);
+            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sized(getContext(), unit, size));
         }
     }
 
@@ -459,7 +483,7 @@ final class Theme {
     static class FringeEdit extends android.widget.EditText {
         @Override
         public void setTextSize(int unit, float size) {
-            super.setTextSize(unit, size * FONT_SCALE);
+            super.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, sized(getContext(), unit, size));
         }
 
         FringeEdit(Context c) {
