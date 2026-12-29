@@ -136,10 +136,12 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 - **Budgetwise's measures** (3.16.1), so a card is as tall in either app: 16 from a card's sides to its words, 4 from a label to its
   figure, 12 between two things; rows 56, switches, boxes and buttons 44, the tab bar 72; icons 16, 22 leading a row; every line
   of text as tall as there, whatever the font's own (`Theme.Ruled`).
-- **The picture** (`Silk`, since 3.16): silk falling in long folds, near black and plum with clay where they catch the light, under a film's grain, behind the
+- **The picture** (`Silk`, since 3.16): silk falling in long folds, near black that turns a vivid plum, meets a line of soft yellow and glows
+  sienna in the heart of each fold, so the two opposite colours never touch, under a fine sprayed grain that holds still, behind the
   top of every page (`StageView`) and the converter's head (`Light`). On Android 13 and later it is alive: each fold sways where
   it is at its own pace, so it never repeats, 30 pictures a second and only while it can be seen. Before that, or with the
-  phone's animations off, it is a still (`ground.webp`); `tools/light.py` draws it and the colours (`ramp.png`). On the pages what
+  phone's animations off, it is a still (`ground.webp`); `tools/light.py` draws it, the colours (`ramp.png`) and the grain (`grain.png`), which is that of
+  [Paper Shaders](https://github.com/paper-design/shaders)' Grain Gradient (Copyright 2026 Paper, Apache License 2.0, in `assets/paper/`). On the pages what
   stands on it is solid, so words never compete with it; the converter's words stand on it under a shade.
 - **The chart** (`RateChart`): Nova's area: a 2 dp line in sienna, the ground's taupe dark under it, lit only where the day read is, its
   dot in ecru; hairlines at two to five round values. It draws in from the left a little bright (2.05 times, 1.75 once
