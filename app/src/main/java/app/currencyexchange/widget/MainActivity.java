@@ -72,7 +72,8 @@ public class MainActivity extends Activity {
     /** The main button on Status, and the discs beside the switches: refresh everything. */
     private TextView refreshWord;
     private TextView lastWhen, lastFrom;
-    private View topShade, bottomFade;
+    private View bottomFade;
+    private Melt melt;
     private StageView stage;
 
     // clocks
@@ -139,12 +140,10 @@ public class MainActivity extends Activity {
         buildWidgets(cols[WIDGETS]);
         buildStatus(cols[STATUS]);
 
-        // once the page is scrolled, a shade under the status bar keeps the clock readable
-        topShade = new View(this);
-        topShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Scene.alpha(Theme.BG, 0.94f), Scene.alpha(Theme.BG, 0.6f), Theme.BG & 0xFFFFFF}));
-        topShade.setAlpha(0f);
+        // once the page is scrolled, what goes up under the clock melts into the dark
+        View topShade = new View(this);
         room.addView(topShade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(24), Gravity.TOP));
+        melt = new Melt(behind, topShade);
         bottomFade = new View(this);
         bottomFade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[]{Theme.BG, Theme.BG & 0xFFFFFF}));
         room.addView(bottomFade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(150), Gravity.BOTTOM));
@@ -246,9 +245,7 @@ public class MainActivity extends Activity {
         dock.setPadding(0, dp(16.5f), 0, dp(72) - dp(16.5f) - dp(22) - dp(4) - dp(15) + bottom);
         int below = typing ? ime + dp(24) : dockH + dp(40);
         for (LinearLayout col : cols) col.setPadding(side(), top + dp(8), side(), below);
-        ViewGroup.LayoutParams sp = topShade.getLayoutParams();
-        sp.height = top + dp(14);
-        topShade.setLayoutParams(sp);
+        melt.under(top);
         ViewGroup.LayoutParams fp = bottomFade.getLayoutParams();
         fp.height = dp(40);
         ((FrameLayout.LayoutParams) fp).bottomMargin = dockH;
@@ -303,7 +300,7 @@ public class MainActivity extends Activity {
     /** The picture follows the page, and the clock keeps its ground once words pass under it. */
     private void scrolled(ScrollView page) {
         stage.invalidate();
-        topShade.setAlpha(Math.min(1f, page.getScrollY() / (float) dp(14)));
+        melt.scrolled(page.getScrollY());
     }
 
     @Override

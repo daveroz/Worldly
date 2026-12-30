@@ -143,6 +143,9 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
   phone's animations off, it is a still (`ground.webp`); `tools/light.py` draws it, the colours (`ramp.png`) and the grain (`grain.png`), which is that of
   [Paper Shaders](https://github.com/paper-design/shaders)' Grain Gradient (Copyright 2026 Paper, Apache License 2.0, in `assets/paper/`). On the pages what
   stands on it is solid, so words never compete with it; the converter's words stand on it under a shade.
+- **The melt** (`Melt`, since 3.21; Nova's): once a page is scrolled, what goes up under the clock stretches toward the top edge, runs
+  together and sinks into the dark, in a strip 22 dp taller than the status bar. Each eases in from nothing, and all of it grows with the
+  first 56 dp scrolled; at rest there is none. On Android 13 and later; before that the strip only dims.
 - **The chart** (`RateChart`, since 3.18 in Nova's new light): a 2 dp line in a lively sienna (#C9794A), its light under it in grain of the
   same colour that thins out slowly until only the card is left, the brightest specks soft yellow. It is brightest at the day read, whose dot is
   ecru; on another day the specks stay where they are and only the brightness glides there. Hairlines at two to five round values. It draws in
