@@ -283,7 +283,7 @@ public class MainActivity extends Activity {
             pages[i].setVisibility(on ? View.VISIBLE : View.GONE);
             tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, on ? 2f : 1.5f));
             tabWord[i].setTextColor(on ? Theme.ON : Theme.OFF);
-            tabWord[i].setTypeface(Theme.uiMedium(this)); // the open tab changes colour, not weight
+            tabWord[i].setTypeface(on ? Theme.uiBold(this) : Theme.uiMedium(this)); // the open tab is bold
         }
         stage.follow(pages[t], seams[t]);
         scrolled(pages[t]);
@@ -418,10 +418,8 @@ public class MainActivity extends Activity {
         monthCard = listCard(col);
         monthHead = vbox();
         monthHead.setPadding(dp(16), dp(16), dp(16), 0); // the figure's own line leaves room over and under it
-        monthOf = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
-        monthOf.setSingleLine(true); // before the capitals, which it would undo
-        monthOf.setAllCaps(true);
-        monthOf.setLetterSpacing(0.08f);
+        monthOf = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
+        monthOf.setSingleLine(true);
         monthOf.setEllipsize(android.text.TextUtils.TruncateAt.END);
         monthOf.setIncludeFontPadding(false);
         monthHead.addView(monthOf);
@@ -429,8 +427,7 @@ public class MainActivity extends Activity {
         monthFig = chrome("", 22 / Theme.FONT_SCALE);
         monthFig.setMaxLines(1);
         figure.addView(monthFig);
-        monthTo = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
-        monthTo.setLetterSpacing(0.08f);
+        monthTo = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         monthTo.setPadding(dp(8), 0, dp(12), 0);
         monthTo.setIncludeFontPadding(false);
         figure.addView(monthTo);
@@ -473,9 +470,7 @@ public class MainActivity extends Activity {
     private TextView readout(LinearLayout two, String label) {
         LinearLayout cell = vbox();
         cell.setPadding(dp(16), dp(12), dp(16), dp(12));
-        TextView l = text(label, 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
-        l.setAllCaps(true);
-        l.setLetterSpacing(0.08f);
+        TextView l = text(label, 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
         cell.addView(l);
         TextView v = chrome("", 16 / Theme.FONT_SCALE);
         cell.addView(v, matchWrap(4));
@@ -759,9 +754,7 @@ public class MainActivity extends Activity {
     private void buildStatus(LinearLayout col) {
         LinearLayout last = listCard(col); // when everything last came in, and the button that asks again
         last.setPadding(dp(16), dp(16), dp(16), dp(16));
-        TextView l = text(Say.s("Last refresh"), 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED);
-        l.setAllCaps(true);
-        l.setLetterSpacing(0.08f);
+        TextView l = text(Say.s("Last refresh"), 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
         last.addView(l);
         LinearLayout line = hbox();
         lastWhen = chrome("", 22 / Theme.FONT_SCALE);
@@ -1076,10 +1069,8 @@ public class MainActivity extends Activity {
             LinearLayout t = tile(false);
             t.setGravity(Gravity.START);
             t.setPadding(dp(16), dp(16), dp(16), dp(16));
-            cityName[i] = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.MUTED); // the city, a label over its time, as Nova's tiles
+            cityName[i] = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED); // the city, a label over its time, as Nova's tiles
             cityName[i].setSingleLine(true);
-            cityName[i].setAllCaps(true);
-            cityName[i].setLetterSpacing(0.08f);
             cityName[i].setEllipsize(android.text.TextUtils.TruncateAt.END);
             t.addView(cityName[i]);
             cityTime[i] = chrome("", (first ? 34 : 22) / Theme.FONT_SCALE);
@@ -1312,10 +1303,10 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * A heading over a group: 12, medium capitals, soft, spaced +0.1em, as Nova's sections: 32 dp above it and 12 under it.
+     * A heading over a group: 12, bold capitals, soft, spaced +0.1em, as Nova's sections: 32 dp above it and 12 under it.
      */
     private void section(LinearLayout col, String s) {
-        TextView t = text(s.toUpperCase(Locale.getDefault()), 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        TextView t = text(s.toUpperCase(Locale.getDefault()), 12 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT_SOFT);
         t.setLetterSpacing(0.1f);
         t.setPadding(0, dp(32), 0, dp(12));
         col.addView(t);
