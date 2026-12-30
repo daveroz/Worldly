@@ -1,13 +1,13 @@
 package app.currencyexchange.widget;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.ColorMatrix;
-import android.graphics.ColorMatrixColorFilter;
-import android.graphics.LinearGradient;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.Shader;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.View;
@@ -16,25 +16,34 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * A currency's last 30 days as a line (3.7), as Nova's charts: 2 dp, brighter toward today, a soft light of its own colour
- * under it, today a dot, two to four round values as hairlines and the days under it. It starts with Nova's flash, at Nova's
- * speed ({@link #play}). Touch it or drag along it to read any of its days (3.9, {@link #read}), as Budgetwise's salary.
+ * A currency's last 30 days as a line (3.7), as Nova's charts: 2 dp, under it light in its own colour whose grain thins out
+ * slowly until only the card is left, brightest at the day read ({@link #spray}, 3.18); today a dot, two to four round values
+ * as hairlines and the days under it. It comes in at Nova's speed ({@link #play}). Touch it or drag along it to read any of
+ * its days (3.9, {@link #read}), as Budgetwise's salary.
  */
 final class RateChart extends View {
     /** Nova's times for a chart that comes in with its page, with a section just picked (from the touch, start and landing, ms) and scrolled to (from then). */
     static final long[] PAGE = {380, Theme.SETTLED}, SECTION = {160, 900}, SEEN = {0, 700};
-    /** The flash: how bright the line comes in, how bright it is once whole ({@link #WHOLE} of the way), and then its own colours. */
-    private static final float BRIGHT = 2.05f, STILL_BRIGHT = 1.75f, WHOLE = 0.75f;
-    private static final int LINE = 0xFFA96C49;
-    private static final int UNDER = 0xFF2A2421, FOOT = Theme.CARD, DOT = Theme.TEXT;
-    /** The light where the day read is: the accent, gone 78 dp off. */
-    private static final int[] LIT = {0xFFA96C49, 0xD98B5333, 0x7360402E, 0x1F60402E, 0x0060402E};
-    private static final float[] LIT_AT = {0, 0.2f, 0.48f, 0.76f, 1};
-    private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** How far along the start-up the line is whole. */
+    private static final float WHOLE = 0.75f;
+    private static final int LINE = 0xFFC9794A, YELLOW = 0xFFFFE08E, DOT = Theme.TEXT;
+    /** The light: how wide it gathers at the day read (dp), and how long it takes to another day (ms). */
+    private static final float GATHERS = 60;
+    private static final long OVER = 320;
+    /** How much of the light is left on its way down, by how much it gathers there. */
+    private static final float[][] FADES = new float[17][257];
+    static {
+        for (int g = 0; g <= 16; g++) for (int i = 0; i <= 256; i++) FADES[g][i] = (float) Math.pow(i / 256.0, 2.4 - 0.2 * g / 16);
+    }
 
     private final float px;
-    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), under = new Paint(Paint.ANTI_ALIAS_FLAG),
-            hair = new Paint(), words = new Paint(Paint.ANTI_ALIAS_FLAG), dot = new Paint(Paint.ANTI_ALIAS_FLAG), lit = new Paint();
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), hair = new Paint(), words = new Paint(Paint.ANTI_ALIAS_FLAG),
+            dot = new Paint(Paint.ANTI_ALIAS_FLAG), going = new Paint(), coming = new Paint(), within = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** The light as it is, the one it comes from while it goes to another day, and since when. */
+    private Bitmap light, before;
+    private long since;
+    /** How far down the line is in each column of the light, whose left is {@link #x0}'s. */
+    private float[] lineY = {};
     private final Path run = new Path(), area = new Path();
     private Trend.Month month;
     private float x0, x1, top, foot, lastX, lastY;
@@ -69,6 +78,8 @@ final class RateChart extends View {
         line.setStrokeWidth(2 * px);
         line.setStrokeJoin(Paint.Join.ROUND);
         hair.setStrokeWidth(Math.max(1, Math.round(px)));
+        within.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
+        coming.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
         words.setTypeface(Theme.uiBook(c));
         words.setTextSize(11 * c.getResources().getDisplayMetrics().density * Theme.asDrawn(c));
         words.setFontFeatureSettings("tnum");
@@ -130,7 +141,10 @@ final class RateChart extends View {
     private void readDay(int d) {
         invalidate();
         if (d == day) return;
+        before = shown();
+        since = SystemClock.uptimeMillis();
         day = d;
+        light = spray();
         Theme.feel(this, Theme.STEP);
         reader.at(d);
     }
@@ -143,7 +157,7 @@ final class RateChart extends View {
     }
 
     /**
-     * Draws the line in from the left, bright, then settling to its own colours, at {@code times} ({@link #PAGE} or
+     * Draws the line in from the left, with its light, at {@code times} ({@link #PAGE} or
      * {@link #SECTION}) after the touch that brought it in; out of sight, it waits and starts when it is scrolled to
      * ({@link #SEEN}). With the phone's animations off it is simply there.
      */
@@ -219,7 +233,7 @@ final class RateChart extends View {
             valueY[i] = foot - (foot - top) * i / (n - 1);
             wide = Math.max(wide, words.measureText(values[i]));
         }
-        x0 = wide + 8 * px;
+        x0 = Math.round(wide + 8 * px); // whole, so the grain stays sharp
         n = month.rates.length;
         float[] x = new float[n], y = new float[n], m = new float[n];
         long first = month.days[0].toEpochDay(), span = Math.max(1, month.span());
@@ -237,6 +251,13 @@ final class RateChart extends View {
             float d = (x[i] - x[i - 1]) / 3;
             run.cubicTo(x[i - 1] + d, y[i - 1] + m[i - 1] * d, x[i] - d, y[i] - m[i] * d, x[i], y[i]);
         }
+        lineY = new float[(int) Math.ceil(x1 - x0)];
+        for (int c = 0, i = 1; c < lineY.length; c++) { // the curve above, at each column's middle
+            while (i < n - 1 && x[i] < x0 + c + 0.5f) i++;
+            float wideOne = x[i] - x[i - 1], t = Math.max(0, Math.min(1, (x0 + c + 0.5f - x[i - 1]) / wideOne)), u = 1 - t;
+            float d = wideOne / 3;
+            lineY[c] = u * u * u * y[i - 1] + 3 * u * u * t * (y[i - 1] + m[i - 1] * d) + 3 * u * t * t * (y[i] - m[i] * d) + t * t * t * y[i];
+        }
         area.set(run);
         area.lineTo(x[n - 1], foot);
         area.lineTo(x[0], foot);
@@ -246,7 +267,66 @@ final class RateChart extends View {
         lastX = x[n - 1];
         lastY = y[n - 1];
         line.setColor(LINE);
-        under.setShader(new LinearGradient(0, top, 0, foot, UNDER, FOOT, Shader.TileMode.CLAMP));
+        before = null;
+        light = spray();
+    }
+
+    /**
+     * The light under the line, by the figures of Budgetwise's salary (its js/light.js): only its specks grow fewer on the way
+     * down to the axis, their colour stays the line's, so it ends in the card itself; its brightest reach soft yellow. It
+     * gathers at the day read.
+     */
+    private Bitmap spray() {
+        int w = lineY.length, h = Math.round(foot);
+        if (w < 1 || h < 1) return null;
+        float near = (day >= 0 && day < dayX.length ? dayX[day] : lastX) - x0;
+        int[] out = new int[w * h];
+        float[] glows = new float[w];
+        for (int x = 0; x < w; x++) glows[x] = (float) Math.exp(-Math.pow((x + 0.5f - near) / (GATHERS * px), 2));
+        float[] from = eased(lineY, 12 * px); // where it starts to thin out: the line without its small waves, which would leave streaks
+        java.util.SplittableRandom chance = new java.util.SplittableRandom(7919); // the same each time
+        for (int y = 0; y < h; y++) {
+            float bright = 0;
+            for (int x = 0; x < w; x++) {
+                bright = chance.nextInt(20) == 0 ? (float) chance.nextDouble() : bright * 0.45f;
+                if (y < lineY[x] - 2 * px) continue;
+                float left = 1 - Math.min(1, Math.max(0, (y - from[x]) / Math.max(1, foot - from[x]))), glow = glows[x];
+                float much = (0.62f + 0.75f * glow) * FADES[Math.round(glow * 16)][Math.round(left * 256)], glint = (bright * 0.5f + glow * 0.3f * left) * left;
+                float there = Math.min(0.95f, much * (0.35f + 0.25f * glow))
+                        + (chance.nextDouble() < much * 0.8f ? (0.6f - 0.25f * glow) * (0.45f + 0.55f * left) : 0);
+                out[y * w + x] = Math.min(255, Math.round(255 * there)) << 24 | mix(16, glint) | mix(8, glint) | mix(0, glint);
+            }
+        }
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        b.setPixels(out, 0, w, 0, 0, w, h);
+        Canvas c = new Canvas(b); // within the line, its edge smooth
+        c.translate(-x0, 0);
+        c.saveLayer(null, within);
+        c.drawPath(area, dot);
+        c.restore();
+        return b;
+    }
+
+    /** {@code line} without the waves narrower than {@code wide}. */
+    static float[] eased(float[] line, float wide) {
+        float[] out = new float[line.length];
+        int far = Math.round(2.5f * wide);
+        float[] much = new float[far + 1];
+        for (int d = 0; d <= far; d++) much[d] = (float) Math.exp(-d * d / (2 * wide * wide));
+        for (int i = 0; i < line.length; i++) {
+            float sum = 0, all = 0;
+            for (int j = Math.max(0, i - far); j <= Math.min(line.length - 1, i + far); j++) {
+                sum += much[Math.abs(i - j)] * line[j];
+                all += much[Math.abs(i - j)];
+            }
+            out[i] = sum / all;
+        }
+        return out;
+    }
+
+    private static int mix(int at, float glint) {
+        int a = LINE >> at & 255, b = YELLOW >> at & 255;
+        return Math.round(a + (b - a) * glint) << at;
     }
 
     @Override
@@ -266,31 +346,50 @@ final class RateChart extends View {
             }
         }
         float drawn = Math.min(1, k / WHOLE);
-        int layer = -1;
         if (k < 1) {
             c.save();
             c.clipRect(0, 0, x0 - 2 * px + (x1 - x0 + 4 * px) * drawn, getHeight());
-            float bright = k < WHOLE ? BRIGHT + (STILL_BRIGHT - BRIGHT) * drawn : STILL_BRIGHT + (1 - STILL_BRIGHT) * (k - WHOLE) / (1 - WHOLE);
-            ColorMatrix by = new ColorMatrix();
-            by.setScale(bright, bright, bright, 1);
-            lit.setColorFilter(new ColorMatrixColorFilter(by));
-            layer = c.saveLayer(0, 0, getWidth(), getHeight(), lit);
         }
-        c.drawPath(area, under);
-        boolean past = day >= 0 && day < dayX.length;
-        glow.setShader(new android.graphics.RadialGradient(past ? dayX[day] : lastX, past ? dayY[day] : lastY, 78 * px, LIT, LIT_AT, Shader.TileMode.CLAMP));
-        c.drawPath(area, glow);
+        float over = over();
+        if (over >= 1) before = null;
+        else postInvalidateOnAnimation();
+        light(c, x0, over);
         c.drawPath(run, line);
-        if (layer >= 0) {
-            c.restoreToCount(layer);
-            c.restore();
-        }
+        if (k < 1) c.restore();
         float pop = k >= 1 ? 1 : Math.max(0, Math.min(1, (k - WHOLE) / 0.15f)); // today's dot, as the line reaches it
         if (pop > 0) {
             boolean read = day >= 0 && day < dayX.length;
             if (read) point(c, lastX, lastY, 2.5f * px); // today steps back while another day is read
             point(c, read ? dayX[day] : lastX, read ? dayY[day] : lastY, 4.5f * px * pop);
         }
+    }
+
+    /** How far the light is on its way to the day read. */
+    private float over() {
+        return before == null ? 1 : Count.LAND.getInterpolation(Math.min(1, (SystemClock.uptimeMillis() - since) / (float) OVER));
+    }
+
+    /** The light at {@code x}, or as much of the last one still as is left of it. */
+    private void light(Canvas c, float x, float over) {
+        if (light == null) return;
+        if (before == null) {
+            c.drawBitmap(light, x, 0, null);
+            return;
+        }
+        c.saveLayer(x, 0, x + light.getWidth(), light.getHeight(), null);
+        going.setAlpha(Math.round(255 * (1 - over)));
+        coming.setAlpha(Math.round(255 * over));
+        c.drawBitmap(before, x, 0, going);
+        c.drawBitmap(light, x, 0, coming);
+        c.restore();
+    }
+
+    /** The light as it is seen now: on its way, one picture of both. */
+    private Bitmap shown() {
+        if (before == null || light == null || over() >= 1) return light;
+        Bitmap both = Bitmap.createBitmap(light.getWidth(), light.getHeight(), Bitmap.Config.ARGB_8888);
+        light(new Canvas(both), 0, over());
+        return both;
     }
 
     private void point(Canvas c, float x, float y, float r) {
