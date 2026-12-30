@@ -61,8 +61,8 @@ Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual lan
   English otherwise. On Android 13 and later the app can have its own language in Settings, Apps, Worldly, Language.
   Cities, countries, currencies and days have their Spanish names, and a search finds them in either language, with or
   without accents. Amounts keep the same digits in both (1,250,000.50). The words are in `Say`.
-- **Capitals where they label or act**: the headings over each group, buttons (REFRESH NOW, ALLOW) and the tab names are
-  spaced capitals; a switch's choices and what you read (descriptions, list lines, notes) stay in sentence case. The clocks keep their day and city as written ("Wednesday", "Mexico City").
+- **Capitals and bold by Nova's rules** (since 3.22): the headings over each group, buttons (REFRESH NOW, ALLOW) and the tab names are
+  spaced capitals; a figure's label, a switch's choices and what you read stay in sentence case. Bold is for headings, buttons and what's chosen. The clocks keep their day and city as written ("Wednesday", "Mexico City").
 - **The converter** (tap a currency row): a card over the dimmed home screen: what the amount is, large, Visa's in the
   corner over it (since 3.14; the rate itself is on the widget, its month in the app: no chart here since 3.15), on the app's picture, the currencies as a switch with their flags, the amount in a box as tall as the switch, lighter while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap

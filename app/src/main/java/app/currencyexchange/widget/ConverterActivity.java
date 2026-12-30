@@ -102,8 +102,8 @@ public class ConverterActivity extends Activity {
         head = vbox();
         head.setBackground(new Light(this));
         head.setPadding(dp(16), dp(16), dp(16), dp(16));
-        asked = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
-        asked.setLetterSpacing(0.08f);
+        float line = getResources().getConfiguration().screenWidthDp < 350 ? 12 : 14; // both amounts fit on a narrow phone
+        asked = text("", line / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         asked.setFontFeatureSettings("tnum");
         asked.setIncludeFontPadding(false);
         asked.setSingleLine(true);
@@ -111,12 +111,12 @@ public class ConverterActivity extends Activity {
         LinearLayout first = hbox(); // on one line: what was asked, and in the corner what Visa makes it
         first.addView(asked, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         visa = hbox();
-        TextView visaName = text(Say.s("With Visa"), 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT_SOFT);
+        TextView visaName = text(Say.s("With Visa"), line / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         visaName.setIncludeFontPadding(false);
         visaName.setSingleLine(true);
         visaName.setPadding(dp(12), 0, dp(6), 0);
         visa.addView(visaName);
-        visaLine = text("", 12 / Theme.FONT_SCALE, Theme.uiMedium(this), Theme.TEXT);
+        visaLine = text("", line / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT);
         visaLine.setFontFeatureSettings("tnum");
         visaLine.setIncludeFontPadding(false);
         visaLine.setSingleLine(true);
