@@ -62,7 +62,7 @@ Four tabs, in Nova on a deep taupe of the app's own (since 3.13, see "Visual lan
   Cities, countries, currencies and days have their Spanish names, and a search finds them in either language, with or
   without accents. Amounts keep the same digits in both (1,250,000.50). The words are in `Say`.
 - **Capitals and bold by Nova's rules** (since 3.22): the headings over each group, buttons (REFRESH NOW, ALLOW) and the tab names are
-  spaced capitals; a figure's label, a switch's choices and what you read stay in sentence case. Bold is for headings, buttons and what's chosen. The clocks keep their day and city as written ("Wednesday", "Mexico City").
+  spaced capitals; a figure's label, a switch's choices and what you read stay in sentence case. Demibold is for headings and what's chosen, Bold for buttons alone (since 3.23). The clocks keep their day and city as written ("Wednesday", "Mexico City").
 - **The converter** (tap a currency row): a card over the dimmed home screen: what the amount is, large, Visa's in the
   corner over it (since 3.14; the rate itself is on the widget, its month in the app: no chart here since 3.15), on the app's picture, the currencies as a switch with their flags, the amount in a box as tall as the switch, lighter while typing (with a comma
   between each group of three digits as you type: "1,250,000"; a typed comma counts as the decimal point), the swap
@@ -167,10 +167,10 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 - **Motion**: Nova's ease (quick out of the gate, landing softly), and nothing longer than 1.2 s from the touch. The
   widgets' own motion (the SBB clock's hands, the skies, the Sound widget's lights) is what they show, not decoration.
 
-The type is Futura 100 in its four cuts, as in every Nova app: Text Book for what you read (a row's name and detail,
-a note), Text Medium for labels, switches, tabs and headings, Medium (the display cut) for figures, and Bold for
-a button's words and a widget's one figure. Futura 100 is a licensed face, so its files are never in
-the repository (since 3.5; before, two cuts sat in `assets/fonts`): `.github/futura100.tar.enc` holds the four cuts
+The type is Futura 100 in its five cuts, as in every Nova app: Text Book for what you read (a row's name and detail,
+a note), Text Medium for tabs and small capitals, Medium (the display cut) for figures, Demibold for titles,
+headings and what's chosen, and Bold for a button's words alone. Futura 100 is a licensed face, so its files are never in
+the repository (since 3.5; before, two cuts sat in `assets/fonts`): `.github/futura100.tar.enc` holds the five cuts
 locked with AES-256, and the build unlocks them into `app/src/main/assets/fonts` with the `FUTURA100_KEY` secret,
 the same one Budgetwise and the trip planner use. Without the secret the APK shows the system's sans. It replaced Carbon+ in 1.85; every size was tuned for Carbon+, so text is drawn at
 Carbon+'s capital height (`Theme.FONT_SCALE`, and `TextBmp` lays text out by its capitals). Colours, cards, wells,
