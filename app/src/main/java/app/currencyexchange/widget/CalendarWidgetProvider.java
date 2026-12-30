@@ -166,7 +166,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         // the day's number, cropped to its digits, its view as tall as from the top of the month's capitals to the
         // bottom of the line under it (the layouts place it there)
         // a figure, as the app's: Bold, in ink
-        rv.setImageViewBitmap(R.id.cal_day, TextBmp.chrome(Theme.uiBold(ctx), 48 * 2.5f, String.valueOf(today.getDayOfMonth())));
+        rv.setImageViewBitmap(R.id.cal_day, TextBmp.chrome(Theme.uiDemi(ctx), 48 * 2.5f, String.valueOf(today.getDayOfMonth())));
         rv.setImageViewBitmap(R.id.btn_add, addButton(scene));
         t(rv, tf, R.id.cal_month, today.format(java.time.format.DateTimeFormatter.ofPattern("MMMM", loc)).toUpperCase(loc), white, 16, 0.82f, false);
         int week = today.get(java.time.temporal.WeekFields.of(java.time.DayOfWeek.SUNDAY, 1).weekOfYear());

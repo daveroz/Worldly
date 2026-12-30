@@ -283,7 +283,7 @@ public class MainActivity extends Activity {
             pages[i].setVisibility(on ? View.VISIBLE : View.GONE);
             tabIcon[i].setImageDrawable(new Glyph(TAB_GLYPHS[i], on ? Theme.ON : Theme.OFF, on, on ? 2f : 1.5f));
             tabWord[i].setTextColor(on ? Theme.ON : Theme.OFF);
-            tabWord[i].setTypeface(on ? Theme.uiBold(this) : Theme.uiMedium(this)); // the open tab is bold
+            tabWord[i].setTypeface(on ? Theme.uiDemi(this) : Theme.uiMedium(this)); // the open tab is Demibold
         }
         stage.follow(pages[t], seams[t]);
         scrolled(pages[t]);
@@ -1193,7 +1193,7 @@ public class MainActivity extends Activity {
         LinearLayout root = vbox();
         root.setPadding(dp(16), dp(20), dp(16), dp(16));
         root.setBackground(Theme.card(this, 0, 0xFF000000));
-        TextView t = text(title.toUpperCase(Locale.getDefault()), 22 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT);
+        TextView t = text(title.toUpperCase(Locale.getDefault()), 22 / Theme.FONT_SCALE, Theme.uiDemi(this), Theme.TEXT);
         t.setLetterSpacing(0.04f);
         t.setPadding(0, 0, 0, dp(16));
         root.addView(t);
@@ -1303,10 +1303,10 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * A heading over a group: 12, bold capitals, soft, spaced +0.1em, as Nova's sections: 32 dp above it and 12 under it.
+     * A heading over a group: 12, Demibold capitals, soft, spaced +0.1em, as Nova's sections: 32 dp above it and 12 under it.
      */
     private void section(LinearLayout col, String s) {
-        TextView t = text(s.toUpperCase(Locale.getDefault()), 12 / Theme.FONT_SCALE, Theme.uiBold(this), Theme.TEXT_SOFT);
+        TextView t = text(s.toUpperCase(Locale.getDefault()), 12 / Theme.FONT_SCALE, Theme.uiDemi(this), Theme.TEXT_SOFT);
         t.setLetterSpacing(0.1f);
         t.setPadding(0, dp(32), 0, dp(12));
         col.addView(t);

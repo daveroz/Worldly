@@ -40,7 +40,7 @@ final class PlayerPicture {
             note.draw(c);
             float tx = x + 2 * r + 14 * dp, room = w - tx - 18 * dp;
             TextPaint text = Words.paint();
-            text.setTypeface(Theme.uiBold(ctx));
+            text.setTypeface(Theme.uiDemi(ctx));
             text.setTextSize(Theme.FONT_SCALE * Words.LABEL_DP * dp); // the family's label size (2.26)
             text.setLetterSpacing(0.08f);
             String head = TextUtils.ellipsize(title, text, room, TextUtils.TruncateAt.END).toString();
