@@ -143,9 +143,10 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
   phone's animations off, it is a still (`ground.webp`); `tools/light.py` draws it, the colours (`ramp.png`) and the grain (`grain.png`), which is that of
   [Paper Shaders](https://github.com/paper-design/shaders)' Grain Gradient (Copyright 2026 Paper, Apache License 2.0, in `assets/paper/`). On the pages what
   stands on it is solid, so words never compete with it; the converter's words stand on it under a shade.
-- **The chart** (`RateChart`): Nova's area: a 2 dp line in sienna, the ground's taupe dark under it, lit only where the day read is, its
-  dot in ecru; hairlines at two to five round values. It draws in from the left a little bright (2.05 times, 1.75 once
-  whole) and settles to its own colours, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
+- **The chart** (`RateChart`, since 3.18 in Nova's new light): a 2 dp line in a lively sienna (#C9794A), its light under it in grain of the
+  same colour that thins out slowly until only the card is left, the brightest specks soft yellow. It is brightest at the day read, whose dot is
+  ecru; on another day the specks stay where they are and only the brightness glides there. Hairlines at two to five round values. It draws in
+  from the left in its own colours, no flash, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
   page, 160 to 900 when a currency is picked, or over 700 ms once it is scrolled to. With the phone's animations off it is simply there.
 - **Ecru is for words.** Text runs from ecru (#E9E0D0: titles, values; never a bar, a card or a button) through soft
   (#BDB6A9), label grey (#9C958A) and the quietest tick grey (#7F796F).
