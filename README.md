@@ -5,9 +5,9 @@ keys and no accounts. Install the APK, add the widget, done.
 
 ## Icon
 
-Its widgets: three solid tiles and the fourth turned 45°, in the app's sienna light on its deep taupe, with the lines of its picture
-behind (since 3.12; for a day on teal). It's an adaptive icon with a themed monochrome layer, all of it drawn by `tools/icon.py`
-(numpy, Pillow, shapely). From 3.0 the same tiles in a white line on red; from 2.05 to 2.62 a crystal ball on deep space.
+Its widgets, since 3.19: two white tiles, one see-through and the fourth turned 45° in sienna, on the plum of its silk. It's an adaptive
+icon with a themed monochrome layer, all of it drawn by `tools/icon.js` (Playwright and its Chromium). From 3.12 the tiles were sienna
+on taupe, for a day on teal; from 3.0 the same tiles in a white line on red; from 2.05 to 2.62 a crystal ball on deep space.
 
 ## Get the APK
 The newest build is always at
