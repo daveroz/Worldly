@@ -139,7 +139,7 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 - **The picture** (`Silk`, since 3.16): silk falling in long folds, near black that turns a vivid plum, meets a line of soft yellow and glows
   sienna in the heart of each fold, so the two opposite colours never touch, under a fine sprayed grain that holds still, behind the
   top of every page (`StageView`) and the converter's head (`Light`). On Android 13 and later it is alive: each fold sways where
-  it is at its own pace, so it never repeats, 30 pictures a second and only while it can be seen. Before that, or with the
+  it is at its own pace (once in 15 to 26 seconds since 3.20, as in Budgetwise and the trip planner), so it never repeats, 30 pictures a second and only while it can be seen. Before that, or with the
   phone's animations off, it is a still (`ground.webp`); `tools/light.py` draws it, the colours (`ramp.png`) and the grain (`grain.png`), which is that of
   [Paper Shaders](https://github.com/paper-design/shaders)' Grain Gradient (Copyright 2026 Paper, Apache License 2.0, in `assets/paper/`). On the pages what
   stands on it is solid, so words never compete with it; the converter's words stand on it under a shade.
