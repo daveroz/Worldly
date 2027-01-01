@@ -295,6 +295,7 @@ public class MainActivity extends Activity {
             pages[t].animate().alpha(1f).translationY(0).setDuration(520).setInterpolator(Theme.ease()).start();
         }
         if (t == RATES && !same) fillMonth(RateChart.PAGE);
+        if (t == CLOCKS && !same) rollClocks();
     }
 
     /** The picture follows the page, and the clock keeps its ground once words pass under it. */
@@ -431,6 +432,7 @@ public class MainActivity extends Activity {
         monthTo.setPadding(dp(8), 0, dp(12), 0);
         monthTo.setIncludeFontPadding(false);
         figure.addView(monthTo);
+        ((Theme.Ruled) monthFig).rolling().after(monthTo);
         monthNote = text("", 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.TEXT_SOFT);
         monthNote.setIncludeFontPadding(false);
         monthNote.setSingleLine(true);
@@ -473,6 +475,7 @@ public class MainActivity extends Activity {
         TextView l = text(label, 14 / Theme.FONT_SCALE, Theme.uiBook(this), Theme.MUTED);
         cell.addView(l);
         TextView v = chrome("", 16 / Theme.FONT_SCALE);
+        v.setTypeface(Theme.uiBook(this)); // read, as a row's value: only a main figure (22 and up) is Medium
         cell.addView(v, matchWrap(4));
         two.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         return v;
@@ -495,16 +498,29 @@ public class MainActivity extends Activity {
         monthWhy.setVisibility(m == null ? View.VISIBLE : View.GONE);
         monthWhy.setText(m != null ? "" : code.equals(to) ? Say.s("What your rates convert to")
                 : Say.s("Its last 30 days show here after a refresh"));
-        sayMonth(-1);
-        if (times != null) Count.up(monthFig, rate, times == RateChart.PAGE ? 300 : 100, times[1]);
+        String had = monthFig.getText().toString();
+        readDay = -1;
+        nameMonth();
+        rollMonth(monthFig, had, rate, times);
+        noteMonth();
         monthChart.show(m);
         lowHigh.setVisibility(m == null ? View.GONE : View.VISIBLE);
         if (m == null) return;
-        monthLow.setText(Util.fmtRate(m.low));
-        monthHigh.setText(Util.fmtRate(m.high));
+        rollMonth(monthLow, monthLow.getText().toString(), m.low, times);
+        rollMonth(monthHigh, monthHigh.getText().toString(), m.high, times);
         monthChart.setContentDescription(Say.s("%s in %s over the last %d days: from %s to %s", code, to, m.span(),
                 Util.fmtRate(m.rates[0]), Util.fmtRate(m.last())));
         if (times != null) monthChart.play(times);
+    }
+
+    /** A figure of the month's card: in from nothing with the page, else from the one it shows; it lands with the chart. */
+    private static void rollMonth(TextView t, String was, double v, long[] times) {
+        String to = Util.fmtRate(v);
+        boolean page = times == RateChart.PAGE;
+        if (page) was = "";
+        boolean up = was.isEmpty() || !(v < Util.parseNum(was));
+        if (times == null) Count.to(t, to, up);
+        else Count.in(t, was, to, up, page ? 300 : 100, times[1]);
     }
 
     /** Which of your currencies the month is of. */
@@ -514,11 +530,19 @@ public class MainActivity extends Activity {
 
     /** The month's head: the rate now, or on day {@code i} of the month while that one is read (-1: now). */
     private void sayMonth(int i) {
+        int was = readDay;
         readDay = i;
-        boolean now = i < 0 || month == null;
-        monthOf.setText("1 " + monthName + (now ? "" : " \u00B7 " + Say.date(month.days[i], "d MMM")));
-        Count.set(monthFig, now ? monthRate : month.rates[i]);
+        nameMonth();
+        double v = i < 0 || month == null ? monthRate : month.rates[i];
+        // under the finger it's the day's at once; let go, it rolls back to today's
+        if (i >= 0 || was < 0 || month == null) Count.set(monthFig, Util.fmtRate(v));
+        else Count.to(monthFig, Util.fmtRate(v), v >= month.rates[was]);
         noteMonth();
+    }
+
+    /** What the figure is of: the currency, and the day read. */
+    private void nameMonth() {
+        monthOf.setText("1 " + monthName + (readDay < 0 || month == null ? "" : " \u00B7 " + Say.date(month.days[readDay], "d MMM")));
     }
 
     /** Beside the figure, how it moved over the month, or how the day read is beside today; in short where it's tight. */
@@ -1113,7 +1137,14 @@ public class MainActivity extends Activity {
             String utc = "UTC" + (off < 0 ? "−" : "+") + Math.abs(off) / 60 + (Math.abs(off) % 60 == 0 ? ""
                     : String.format(Locale.US, ":%02d", Math.abs(off) % 60));
             cityWhen[i].setText(Say.date(now, "EEEE") + " · " + utc);
-            cityTime[i].setText(now.format(timeF));
+            Count.to(cityTime[i], now.format(timeF), true); // a minute gone by rolls
+        }
+    }
+
+    /** The times roll in as the page opens, all landing together. */
+    private void rollClocks() {
+        for (TextView t : cityTime) {
+            if (t != null && t.getText().length() > 0) Count.in(t, "", t.getText().toString(), true, 300, Theme.SETTLED);
         }
     }
 

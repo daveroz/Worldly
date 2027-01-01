@@ -38,7 +38,7 @@ final class Words {
      * line), whatever the band's height.
      */
     static float titleBaseline(Context ctx, TextPaint text, float top, float dp) {
-        text.setTypeface(Theme.uiMedium(ctx));
+        text.setTypeface(Theme.uiBook(ctx));
         text.setTextSize(Theme.FONT_SCALE * TITLE_DP * dp);
         text.setLetterSpacing(0f);
         Rect caps = new Rect();
@@ -48,7 +48,7 @@ final class Words {
 
     /** How wide the title is drawn. */
     static float titleWidth(Context ctx, TextPaint text, String title, float dp) {
-        text.setTypeface(Theme.uiMedium(ctx));
+        text.setTypeface(Theme.uiBook(ctx));
         text.setTextSize(Theme.FONT_SCALE * TITLE_DP * dp);
         text.setLetterSpacing(0f);
         return text.measureText(title == null ? "" : title);
@@ -62,7 +62,7 @@ final class Words {
                      float width, float dp) {
         String title = w[2], detail = w[3];
         boolean two = detail != null && !detail.isEmpty() && band >= 36 * dp;
-        Typeface regular = Theme.uiMedium(ctx);
+        Typeface regular = Theme.uiBook(ctx);
         float titleY = titleBaseline(ctx, text, top, dp), detailY = titleY + 20 * dp;
         boolean fits = titleWidth(ctx, text, title, dp) <= width;
         String more = null;
@@ -92,7 +92,7 @@ final class Words {
      * width less one copy, it comes back to where it started.
      */
     static Bitmap strip(Context ctx, TextPaint text, String title, float gap, float dp, float[] baseline) {
-        text.setTypeface(Theme.uiMedium(ctx));
+        text.setTypeface(Theme.uiBook(ctx));
         text.setTextSize(Theme.FONT_SCALE * TITLE_DP * dp);
         text.setLetterSpacing(0f);
         Paint.FontMetrics fm = text.getFontMetrics();

@@ -138,7 +138,7 @@ final class ClockView {
 
     /** The widget with {@code n} clocks, {@code widthDp} by {@code heightDp} (0 when unknown). */
     static RemoteViews build(Context ctx, int n, int widthDp, int heightDp) {
-        Typeface reg = Theme.uiMedium(ctx);
+        Typeface reg = Theme.uiBook(ctx), fig = Theme.fig(ctx); // the time is the figure, the rest is read
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), layout(n));
         int rowW = width(widthDp), cardH = cardH(n, widthDp, heightDp);
         if (android.os.Build.VERSION.SDK_INT >= 31) {
@@ -159,7 +159,7 @@ final class ClockView {
                     cell(k, i, n, widthDp, heightDp).frame(nowMs).copy(Bitmap.Config.ARGB_8888, false));
             // the day, time and city in front of the sky stay white whatever is playing
             rv.setImageViewBitmap(id(ctx, "clk_day_" + i), TextBmp.fringed(reg, 11 * 2.5f, 0.8f, Say.date(now, "EEEE"), white));
-            rv.setImageViewBitmap(id(ctx, "clk_time_" + i), TextBmp.fringed(reg, 22 * 2.5f, 0.8f, now.format(timeF), white));
+            rv.setImageViewBitmap(id(ctx, "clk_time_" + i), TextBmp.fringed(fig, 22 * 2.5f, 0.8f, now.format(timeF), white));
             rv.setImageViewBitmap(id(ctx, "clk_city_" + i), TextBmp.fringed(reg, 11 * 2.5f, 0.8f, Say.city(k.city), white));
         }
         return rv;

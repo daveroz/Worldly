@@ -1,13 +1,10 @@
 package app.currencyexchange.widget;
 
-import android.animation.ValueAnimator;
 import android.os.SystemClock;
 import android.view.animation.PathInterpolator;
 import android.widget.TextView;
 
-import java.text.NumberFormat;
-
-/** A figure that counts up beside its chart as it comes in (3.7), landing just before the chart does, as Nova's. */
+/** When a figure rolls ({@link Rolling}): in from nothing as its page comes in, and from what it showed when it changes. */
 final class Count {
     private Count() {}
 
@@ -16,30 +13,32 @@ final class Count {
     /** Figures land this much before the chart beside them (ms). */
     private static final long EARLY = 40;
 
-    /** Shows {@code v} in {@code t} at once, stopping any count. */
-    static void set(TextView t, double v) {
-        if (t.getTag() instanceof ValueAnimator) ((ValueAnimator) t.getTag()).cancel();
-        t.setTag(null);
-        t.setText(Util.fmtRate(v));
+    /** Shows {@code to} at once, stopping any roll. */
+    static void set(TextView t, String to) {
+        ((Theme.Ruled) t).rolling().end();
+        t.setText(to);
     }
 
-    /** Counts {@code t} up to {@code v}, from {@code start} to {@code end} ms after the touch that brought it in. */
-    static void up(TextView t, double v, long start, long end) {
-        set(t, v);
-        if (!(v > 0) || Double.isInfinite(v) || !ValueAnimator.areAnimatorsEnabled()) return;
-        final NumberFormat f = Util.rateFormat(v); // the decimals it lands with, all the way
+    /** {@code to} where it stands: it rolls there from what it shows, if that's something else and it's in view. */
+    static void to(TextView t, String to, boolean up) {
+        String was = t.getText().toString();
+        if (was.equals(to)) return; // and if it's rolling there, it goes on
+        if (was.isEmpty() || !t.isShown()) {
+            set(t, to);
+            return;
+        }
+        Rolling r = ((Theme.Ruled) t).rolling();
+        if (r.comingIn(to)) return;
+        r.hold(was, to, up);
+        r.start(0, Rolling.CHANGE);
+    }
+
+    /** Rolls {@code to} in from {@code was} (nothing: ""), from {@code start} to {@code end} ms after the touch that brought it. */
+    static void in(TextView t, String was, String to, boolean up, long start, long end) {
         long touch = RateChart.touched(), gone = touch == 0 ? 0 : SystemClock.uptimeMillis() - touch;
-        long wait = Math.max(0, start - gone), left = Math.max(1, end - EARLY - gone - wait);
-        ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setStartDelay(wait);
-        a.setDuration(left);
-        a.setInterpolator(LAND);
-        a.addUpdateListener(x -> {
-            float k = x.getAnimatedFraction();
-            t.setText(k >= 1 ? Util.fmtRate(v) : f.format(v * k));
-        });
-        t.setTag(a);
-        t.setText(f.format(0));
-        a.start();
+        long wait = Math.max(0, start - gone);
+        Rolling r = ((Theme.Ruled) t).rolling();
+        r.hold(was, to, up);
+        r.start(wait, Math.max(240, end - EARLY - gone - wait));
     }
 }

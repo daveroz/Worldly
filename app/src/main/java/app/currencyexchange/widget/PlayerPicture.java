@@ -47,7 +47,7 @@ final class PlayerPicture {
             Lens.text(c, text, head, tx, cy - 4 * dp, dp); // the fringe all text has, no glow
             text.setColor(Theme.TEXT);
             c.drawText(head, tx, cy - 4 * dp, text);
-            text.setTypeface(Theme.uiMedium(ctx));
+            text.setTypeface(Theme.uiBook(ctx));
             text.setTextSize(Theme.FONT_SCALE * Words.DETAIL_DP * dp);
             text.setLetterSpacing(0f);
             String more = TextUtils.ellipsize(detail, text, room, TextUtils.TruncateAt.END).toString();
