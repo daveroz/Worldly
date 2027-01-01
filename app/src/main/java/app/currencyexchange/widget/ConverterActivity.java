@@ -48,6 +48,8 @@ public class ConverterActivity extends Activity {
     private LinearLayout amountBox, head, visa;
     private TextView inCode, asked, result, outCode, visaLine, note;
     private EditText amount;
+    /** The amount {@link #result} says. */
+    private double said;
     /** The result's size, where it fits. */
     private static final float BIG = 34;
     /** The market rate now, and what Visa makes the amount. */
@@ -141,6 +143,7 @@ public class ConverterActivity extends Activity {
         outCode.setSingleLine(true);
         outCode.setPadding(dp(8), 0, 0, 0);
         answer.addView(outCode);
+        ((Theme.Ruled) result).rolling().after(outCode);
         head.addView(answer, matchWrap(4));
         head.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (r - l != or - ol) v.post(this::say);
@@ -306,7 +309,10 @@ public class ConverterActivity extends Activity {
         String from = from(row), to = to(), typed = group(amount.getText().toString());
         asked.setText((typed.isEmpty() ? "0" : typed) + " " + (reverse ? to : from) + " =");
         int room = head.getWidth() - head.getPaddingLeft() - head.getPaddingRight();
-        result.setText(Util.fmtMoney(convert(amount(), market)));
+        double v = convert(amount(), market);
+        if (result.length() == 0) Count.in(result, "", Util.fmtMoney(v), true, 100, 900);
+        else Count.to(result, Util.fmtMoney(v), !(v < said)); // it rolls as you type, and when you swap
+        said = v;
         visa.setVisibility(visaNow.isEmpty() ? View.GONE : View.VISIBLE);
         visaLine.setText(visaNow);
         fit(result, BIG, room - outCode.getPaddingLeft() - outCode.getPaint().measureText(outCode.getText().toString()));

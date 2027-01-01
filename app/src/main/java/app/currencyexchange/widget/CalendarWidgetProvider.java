@@ -154,7 +154,8 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         // The light all the widgets share (the playing song's colour, or amber): the panel's washes, today, the accents.
         Scene scene = Ambience.scene();
         if (bg != null) rv.setImageViewBitmap(R.id.cal_bg, bg);
-        android.graphics.Typeface tf = Theme.uiMedium(ctx);
+        // Book for what's read, Medium for the days' small capitals, Demibold for the month (a title) and today (chosen)
+        android.graphics.Typeface tf = Theme.uiBook(ctx), caps = Theme.uiMedium(ctx), demi = Theme.uiDemi(ctx);
         LocalDate today = LocalDate.now();
         long now = System.currentTimeMillis();
         java.util.Locale loc = Say.dates();
@@ -165,10 +166,10 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
         int white = Theme.TEXT, soft = Theme.TEXT_SOFT, muted = Theme.MUTED, label = scene.label;
         // the day's number, cropped to its digits, its view as tall as from the top of the month's capitals to the
         // bottom of the line under it (the layouts place it there)
-        // a figure, as the app's: Bold, in ink
-        rv.setImageViewBitmap(R.id.cal_day, TextBmp.chrome(Theme.uiDemi(ctx), 48 * 2.5f, String.valueOf(today.getDayOfMonth())));
+        // a figure, as the app's: Medium, in the figures' cut, in ink
+        rv.setImageViewBitmap(R.id.cal_day, TextBmp.chrome(Theme.fig(ctx), 48 * 2.5f, String.valueOf(today.getDayOfMonth())));
         rv.setImageViewBitmap(R.id.btn_add, addButton(scene));
-        t(rv, tf, R.id.cal_month, today.format(java.time.format.DateTimeFormatter.ofPattern("MMMM", loc)).toUpperCase(loc), white, 16, 0.82f, false);
+        t(rv, demi, R.id.cal_month, today.format(java.time.format.DateTimeFormatter.ofPattern("MMMM", loc)).toUpperCase(loc), white, 16, 0.82f, false);
         int week = today.get(java.time.temporal.WeekFields.of(java.time.DayOfWeek.SUNDAY, 1).weekOfYear());
         t(rv, tf, R.id.cal_sub, Say.s("Today, %s  \u00B7  Week %d", today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", loc)), week), muted, 11, 0.8f, false);
 
@@ -184,11 +185,11 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
             if (isToday) { // solid, like a button; its text has the fringe all text has
                 rv.setInt(col, "setBackgroundResource", R.drawable.cal_today); // no colour of its own since 2.26
                 // its day name in the same weight as the other days' (2.59; it was bold), only white
-                rv.setImageViewBitmap(lab, TextBmp.fringed(tf, 9.5f * 2.5f, 0.8f, name, onTile));
-                rv.setImageViewBitmap(num, TextBmp.fringed(tf, 13 * 2.5f, NUMBER_FILL, day, onTile));
+                rv.setImageViewBitmap(lab, TextBmp.fringed(caps, 9.5f * 2.5f, 0.8f, name, onTile));
+                rv.setImageViewBitmap(num, TextBmp.fringed(demi, 13 * 2.5f, NUMBER_FILL, day, onTile));
             } else {
                 rv.setInt(col, "setBackgroundResource", 0);
-                t(rv, tf, lab, name, muted, 9.5f, 0.8f, false);
+                t(rv, caps, lab, name, muted, 9.5f, 0.8f, false);
                 t(rv, tf, num, day, soft, 13, NUMBER_FILL, false);
             }
         }
@@ -221,7 +222,7 @@ public class CalendarWidgetProvider extends AppWidgetProvider {
                 shownDay = day;
                 rv.setViewVisibility(dayCol, android.view.View.VISIBLE);
                 boolean isToday = day.equals(today);
-                t(rv, tf, dname, Say.date(day, "EEE").toUpperCase(loc),
+                t(rv, caps, dname, Say.date(day, "EEE").toUpperCase(loc),
                         isToday ? white : Theme.MUTED, 9.5f, 0.8f, false);
                 t(rv, tf, dnum, String.valueOf(day.getDayOfMonth()), isToday ? white : soft, 15, 0.8f, false);
             } else {

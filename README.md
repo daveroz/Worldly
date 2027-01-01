@@ -149,8 +149,14 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
 - **The chart** (`RateChart`, since 3.18 in Nova's new light): a 2 dp line in a lively sienna (#C9794A), its light under it in grain of the
   same colour that thins out slowly until only the card is left, the brightest specks soft yellow. It is brightest at the day read, whose dot is
   ecru; on another day the specks stay where they are and only the brightness glides there. Hairlines at two to five round values. It draws in
-  from the left in its own colours, no flash, its figure counting up beside it (`Count`): 380 to 1200 ms from the touch with its
+  from the left in its own colours, no flash, its figure rolling in beside it: 380 to 1200 ms from the touch with its
   page, 160 to 900 when a currency is picked, or over 700 ms once it is scrolled to. With the phone's animations off it is simply there.
+- **Figures roll** digit by digit (`Rolling`, since 3.24), as a car's speed does and as in Bóveda: in each place the old digit leaves
+  upwards and the ones before the new one switch by, dim and soft at the edges, quick at first and slow to settle, the last place a
+  moment ahead of the first; a digit that stays the same stays still, and an amount that falls rolls the other way. They roll in
+  from nothing with their page (the cities' times, the month's rate, lowest and highest) and from what they showed when they change: a
+  minute gone by, another currency, a refresh, the converter's result as you type or swap. Under the finger on the chart the
+  day's rate is there at once; let go, it rolls back to today's. `Count` says when.
 - **Ecru is for words.** Text runs from ecru (#E9E0D0: titles, values; never a bar, a card or a button) through soft
   (#BDB6A9), label grey (#9C958A) and the quietest tick grey (#7F796F).
 - **Signals**: clay (#C18B68) also marks a rate that rose and what needs a look; sage (#AAA58C) means "fine" or a rate
@@ -168,7 +174,7 @@ the trip planner (navy) it has a ground of its own, as dark as theirs:
   widgets' own motion (the SBB clock's hands, the skies, the Sound widget's lights) is what they show, not decoration.
 
 The type is Futura 100 in its five cuts, as in every Nova app: Text Book for what you read (a row's name and detail,
-a note), Text Medium for tabs and small capitals, Medium (the display cut) for figures, Demibold for titles,
+a note), Text Medium for tabs and small capitals, Medium (the display cut) for main figures (22 and up; the widgets too since 3.24), Demibold for titles,
 headings and what's chosen, and Bold for a button's words alone. Futura 100 is a licensed face, so its files are never in
 the repository (since 3.5; before, two cuts sat in `assets/fonts`): `.github/futura100.tar.enc` holds the five cuts
 locked with AES-256, and the build unlocks them into `app/src/main/assets/fonts` with the `FUTURA100_KEY` secret,

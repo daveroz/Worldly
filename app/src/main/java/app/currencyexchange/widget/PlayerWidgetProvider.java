@@ -295,9 +295,9 @@ public class PlayerWidgetProvider extends AppWidgetProvider {
             String longest = SoundControls.clock(Math.max(t.duration, at)).replaceAll("\\d", "0");
             // how far in is a live value; the song's length is a label
             // with the fringe all text has (their views are TextBmp.ROOM times as tall)
-            done = TextBmp.tightFixedFringed(Theme.uiMedium(ctx), TIME_DP, SoundControls.clock(at), longest, Theme.TEXT_SOFT,
+            done = TextBmp.tightFixedFringed(Theme.uiBook(ctx), TIME_DP, SoundControls.clock(at), longest, Theme.TEXT_SOFT,
                     true);
-            all = TextBmp.tightFixedFringed(Theme.uiMedium(ctx), TIME_DP, SoundControls.clock(t.duration), longest,
+            all = TextBmp.tightFixedFringed(Theme.uiBook(ctx), TIME_DP, SoundControls.clock(t.duration), longest,
                     Theme.MUTED, false); // a label, in the app's neutral grey (2.23)
             used += 8 + (done.getWidth() + all.getWidth()) / 2.5f; // the time pictures are 2.5 px per dp
         }

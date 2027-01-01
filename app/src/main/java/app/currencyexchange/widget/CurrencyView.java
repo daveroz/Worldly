@@ -75,7 +75,7 @@ final class CurrencyView {
 
     /** @param widthDp the widget's width as the launcher reports it (0 if unknown); sizes the cards' pictures */
     static RemoteViews build(Context ctx, int k, int widthDp) {
-        Typeface reg = Theme.uiMedium(ctx);
+        Typeface reg = Theme.uiBook(ctx); // rows: all Book, their figures too
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), LAYOUTS[k - 1]);
         // The light all the widgets share: the playing song's colour, or amber.
         Scene scene = Ambience.scene();

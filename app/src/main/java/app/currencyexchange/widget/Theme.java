@@ -21,7 +21,8 @@ import android.widget.TextView;
  * chosen or live, a rate that rose and what needs a look: 60 / 30 / 10; sage for "fine". Labels are spaced
  * capitals, everything you read and a switch's words ({@link Segmented}) sentence case. What can be tapped sits on a
  * lighter ground ({@link #GROUND}), what's chosen or held on a lighter one still ({@link #CHOSEN}). Buttons with words are
- * pills, a button for an icon a disc. Type is Futura 100: Text Medium for reading and figures, Bold for a button's words.
+ * pills, a button for an icon a disc. Type is Futura 100, one job a weight: Book for what's read, Medium for the
+ * main figures (the display cut) and tabs, Demibold for titles and what's chosen, Bold for a button's words.
  * Buttons and switches tick ({@link #feel}). The Sound widget's lights keep the playing song's colour ({@link Ambience}).
  */
 final class Theme {
@@ -199,6 +200,19 @@ final class Theme {
 
         /** How tall its lines are, in sizes: what is read is looser, a label tighter. */
         float usual(float dp) { return dp > 15 ? 1.25f : dp > 13 ? 1.4f : dp > 11.5f ? 1.2f : 1f; }
+
+        private Rolling rolling;
+
+        /** Its digits rolling when it changes or comes in ({@link Rolling}). */
+        Rolling rolling() {
+            if (rolling == null) rolling = new Rolling(this);
+            return rolling;
+        }
+
+        @Override
+        protected void onDraw(android.graphics.Canvas c) {
+            if (rolling == null || !rolling.draw(c)) super.onDraw(c);
+        }
 
         private Line line() {
             if (line == null) line = new Line();
